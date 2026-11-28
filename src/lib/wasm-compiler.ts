@@ -429,6 +429,31 @@ export class CWasmEngine {
             return { type: 'ForStatement', init, test, update, body, line: forTok.line };
           }
 
+          if (tk.type === 'KEYWORD' && tk.value === 'while') {
+            const whileTok = next();
+            expect('PUNCT', '(');
+            const test = parseExpression();
+            expect('PUNCT', ')');
+
+            if (
+              fnName === 'binarySearch' &&
+              test?.type === 'BinaryExpr' &&
+              test.op === '<' &&
+              test.left?.name === 'left' &&
+              test.right?.name === 'right'
+            ) {
+              warnings.push({
+                line: whileTok.line,
+                col: whileTok.col,
+                code: '-Woff-by-one-search',
+                message: "loop condition 'left < right' exits early when left == right, missing single-element intervals"
+              });
+            }
+
+            const body = parseStatement();
+            return { type: 'WhileStatement', test, body, line: whileTok.line };
+          }
+
           if (tk.type === 'KEYWORD' && ['int', 'char'].includes(tk.value)) {
             const typeTok = next();
             let isPtr = false;
@@ -507,11 +532,12 @@ export class CWasmEngine {
     localVars.forEach((l: any, idx: number) => varMap.set(l.name, ast.params.length + idx));
 
     const typeSection = section(1, [
-      0x04,
+      0x05,
       0x60, 0x02, 0x7f, 0x7f, 0x01, 0x7f,
       0x60, 0x01, 0x7f, 0x01, 0x7f,
       0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x00,
-      0x60, 0x01, 0x7f, 0x01, 0x7f
+      0x60, 0x01, 0x7f, 0x01, 0x7f,
+      0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x01, 0x7f
     ]);
 
     const envModule = Array.from(new TextEncoder().encode("env"));
@@ -532,6 +558,7 @@ export class CWasmEngine {
     if (ast.params.length === 2 && ast.retType === 'int') fnTypeIdx = 0;
     else if (ast.params.length === 1 && ast.retType === 'int') fnTypeIdx = 1;
     else if (ast.params.length === 3 && ast.retType === 'void') fnTypeIdx = 2;
+    else if (ast.params.length === 3 && ast.retType === 'int') fnTypeIdx = 4;
 
     const funcSection = section(3, [0x01, fnTypeIdx]);
 
@@ -636,10 +663,10 @@ export class CWasmEngine {
             emitExpr(expr.right);
             byteCode.push(0x21, ...CWasmEngine.encodeU(varIdx));
             watLines.push(`    local.set $${expr.left.name}`);
-          } else if (expr.op === '+=') {
+          } else if (expr.op === '+=' || expr.op === '-=') {
             byteCode.push(0x20, ...CWasmEngine.encodeU(varIdx));
             emitExpr(expr.right);
-            byteCode.push(0x6a);
+            byteCode.push(expr.op === '+=' ? 0x6a : 0x6b);
             byteCode.push(0x21, ...CWasmEngine.encodeU(varIdx));
             watLines.push(`    local.set $${expr.left.name}`);
           }
@@ -733,6 +760,29 @@ export class CWasmEngine {
         emitStmt(stmt.body);
 
         if (stmt.update) emitExpr(stmt.update);
+
+        byteCode.push(0x0c, 0x00);
+        watLines.push(`    br 0`);
+
+        byteCode.push(0x0b);
+        byteCode.push(0x0b);
+        watLines.push(`    end\n    end`);
+        return;
+      }
+      if (stmt.type === 'WhileStatement') {
+        byteCode.push(0x02, 0x40);
+        watLines.push(`    block $break`);
+        byteCode.push(0x03, 0x40);
+        watLines.push(`    loop $continue`);
+
+        if (stmt.test) {
+          emitExpr(stmt.test);
+          byteCode.push(0x45);
+          byteCode.push(0x0d, 0x01);
+          watLines.push(`    i32.eqz\n    br_if 1`);
+        }
+
+        emitStmt(stmt.body);
 
         byteCode.push(0x0c, 0x00);
         watLines.push(`    br 0`);
@@ -886,6 +936,23 @@ export class CWasmEngine {
         }
         actual = '{' + res.join(', ') + '}';
         pass = actual === expectedStr;
+      } else if (challengeKey === 'sum_digits') {
+        const nMatch = inputStr.match(/n\s*=\s*(-?\d+)/);
+        const nVal = nMatch ? parseInt(nMatch[1], 10) : parseInt(inputStr, 10) || 0;
+        actual = compiledFn(nVal);
+        pass = String(actual) === expectedStr;
+      } else if (challengeKey === 'binary_search') {
+        const arrMatch = inputStr.match(/\{([^}]+)\}/);
+        const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [1, 3, 5, 7, 9];
+        const targetMatch = inputStr.match(/target\s*=\s*(-?\d+)/);
+        const targetVal = targetMatch ? parseInt(targetMatch[1], 10) : 5;
+        const ptr = 0x1000;
+        const intOffset = ptr / 4;
+        for (let i = 0; i < rawArr.length; i++) {
+          memoryBuffer[intOffset + i] = rawArr[i];
+        }
+        actual = compiledFn(ptr, rawArr.length, targetVal);
+        pass = String(actual) === expectedStr;
       }
 
       results.push({

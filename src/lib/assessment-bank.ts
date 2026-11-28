@@ -1548,5 +1548,908 @@ end`
       { name: 'Odd & Even Symmetry', weight: 30, description: 'Reverses both odd and even length arrays.' },
       { name: 'Memory Tradeoff Evaluation', weight: 30, description: 'Understands O(1) in-place vs O(N) buffer tradeoff.' }
     ]
+  },
+
+  {
+    id: 'sum_digits',
+    title: 'Lab 5: Sum of Digits (Modulo & Negative Guard in C)',
+    targetTopic: 'While Loops, Modulo (% 10), and Negative Input Handling',
+    bloomLevel: 'apply',
+    difficulty: 'Semester 1 — Basic C',
+    aiSolvability: {
+      score: 54,
+      category: 'Medium (50–64%)',
+      taskStrength: 'Tests digit extraction via % 10 and / 10 alongside negative-number boundary normalization.',
+      limitation: 'Basic digit-sum loops for positive integers are common in LLM training data.',
+      suggestedImprovement: 'Testing negative integers (-456, -9) and zero (0) reveals whether the student understands loop entry invariants and sign handling.'
+    },
+    description: `Write a function \`int sumDigits(int n)\` that returns the sum of all decimal digits of an integer \`n\` (treating the magnitude of negative integers as positive, so \`-456\` returns \`4 + 5 + 6 = 15\`).
+
+**The Beginner Mistake in Starter Code:**
+The starter code runs \`while (n > 0)\` directly on \`n\`. For positive integers like \`1234\`, it returns \`10\`. However, for negative integers like \`-456\`, the condition \`n > 0\` is immediately false, so the loop never executes and returns \`0\`!
+
+**Your Tasks:**
+1. **Normalize negative inputs**: Before the loop, add \`if (n < 0) { n = -n; }\` so negative numbers become positive.
+2. **Verify edge cases**: Ensure \`1234\` returns \`10\`, \`-456\` returns \`15\`, \`0\` returns \`0\`, and \`-9\` returns \`9\`.`,
+    starterCode: {
+      c: `#include <stdio.h>
+
+/**
+ * Lab 5: Sum all digits of an integer.
+ * Bug: Fails on negative integers because while (n > 0) never runs!
+ */
+int sumDigits(int n) {
+    int total = 0;
+
+    // MISTAKE HERE: Negative inputs skip this loop completely and return 0!
+    while (n > 0) {
+        total += n % 10;
+        n = n / 10;
+    }
+
+    return total;
+}`,
+      cpp: `int sumDigits(int n) {
+    int total = 0;
+
+    // MISTAKE HERE: Negative inputs skip this loop completely!
+    while (n > 0) {
+        total += n % 10;
+        n = n / 10;
+    }
+
+    return total;
+}`,
+      java: `public class Solution {
+    public static int sumDigits(int n) {
+        int total = 0;
+
+        // MISTAKE HERE: Negative inputs skip this loop completely!
+        while (n > 0) {
+            total += n % 10;
+            n = n / 10;
+        }
+
+        return total;
+    }
+}`,
+      python: `def sum_digits(n: int) -> int:
+    total = 0
+    # MISTAKE: Negative inputs skip while n > 0!
+    while n > 0:
+        total += n % 10
+        n = n // 10
+    return total`,
+      javascript: `function sumDigits(n) {
+    let total = 0;
+    // MISTAKE: Negative inputs skip while (n > 0)!
+    while (n > 0) {
+        total += n % 10;
+        n = Math.trunc(n / 10);
+    }
+    return total;
+}`,
+      typescript: `export function sumDigits(n: number): number {
+    let total = 0;
+    // MISTAKE: Negative inputs skip while (n > 0)!
+    while (n > 0) {
+        total += n % 10;
+        n = Math.trunc(n / 10);
+    }
+    return total;
+}`,
+      csharp: `public class Solution {
+    public static int SumDigits(int n) {
+        int total = 0;
+
+        // MISTAKE HERE: Negative inputs skip this loop completely!
+        while (n > 0) {
+            total += n % 10;
+            n = n / 10;
+        }
+
+        return total;
+    }
+}`,
+      go: `package main
+
+func sumDigits(n int) int {
+    total := 0
+
+    // MISTAKE HERE: Negative inputs skip this loop completely!
+    for n > 0 {
+        total += n % 10
+        n = n / 10
+    }
+
+    return total
+}`,
+      rust: `pub fn sum_digits(mut n: i32) -> i32 {
+    let mut total = 0;
+
+    // MISTAKE HERE: Negative inputs skip this loop completely!
+    while n > 0 {
+        total += n % 10;
+        n = n / 10;
+    }
+
+    return total;
+}`,
+      kotlin: `fun sumDigits(nInput: Int): Int {
+    var n = nInput
+    var total = 0
+
+    // MISTAKE HERE: Negative inputs skip this loop completely!
+    while (n > 0) {
+        total += n % 10
+        n = n / 10
+    }
+
+    return total
+}`,
+      swift: `func sumDigits(_ nInput: Int) -> Int {
+    var n = nInput
+    var total = 0
+
+    // MISTAKE HERE: Negative inputs skip this loop completely!
+    while n > 0 {
+        total += n % 10
+        n = n / 10
+    }
+
+    return total
+}`,
+      php: `<?php
+function sumDigits($n) {
+    $total = 0;
+
+    // MISTAKE HERE: Negative inputs skip this loop completely!
+    while ($n > 0) {
+        $total += $n % 10;
+        $n = intdiv($n, 10);
+    }
+
+    return $total;
+}`,
+      ruby: `def sum_digits(n)
+  total = 0
+
+  # MISTAKE HERE: Negative inputs skip this loop completely!
+  while n > 0
+    total += n % 10
+    n = n / 10
+  end
+
+  return total
+end`
+    },
+    correctCode: {
+      c: `#include <stdio.h>
+
+/**
+ * Lab 5: Correct Solution - Sum of Digits
+ * Normalizes negative integers before extracting digits with % 10 and / 10.
+ */
+int sumDigits(int n) {
+    if (n < 0) {
+        n = -n;
+    }
+
+    int total = 0;
+
+    while (n > 0) {
+        total += n % 10;
+        n = n / 10;
+    }
+
+    return total;
+}`,
+      cpp: `int sumDigits(int n) {
+    if (n < 0) {
+        n = -n;
+    }
+
+    int total = 0;
+
+    while (n > 0) {
+        total += n % 10;
+        n = n / 10;
+    }
+
+    return total;
+}`,
+      java: `public class Solution {
+    public static int sumDigits(int n) {
+        if (n < 0) {
+            n = -n;
+        }
+
+        int total = 0;
+
+        while (n > 0) {
+            total += n % 10;
+            n = n / 10;
+        }
+
+        return total;
+    }
+}`,
+      python: `def sum_digits(n: int) -> int:
+    if n < 0:
+        n = -n
+    total = 0
+    while n > 0:
+        total += n % 10
+        n = n // 10
+    return total`,
+      javascript: `function sumDigits(n) {
+    if (n < 0) {
+        n = -n;
+    }
+    let total = 0;
+    while (n > 0) {
+        total += n % 10;
+        n = Math.trunc(n / 10);
+    }
+    return total;
+}`,
+      typescript: `export function sumDigits(n: number): number {
+    if (n < 0) {
+        n = -n;
+    }
+    let total = 0;
+    while (n > 0) {
+        total += n % 10;
+        n = Math.trunc(n / 10);
+    }
+    return total;
+}`,
+      csharp: `public class Solution {
+    public static int SumDigits(int n) {
+        if (n < 0) {
+            n = -n;
+        }
+
+        int total = 0;
+
+        while (n > 0) {
+            total += n % 10;
+            n = n / 10;
+        }
+
+        return total;
+    }
+}`,
+      go: `package main
+
+func sumDigits(n int) int {
+    if n < 0 {
+        n = -n
+    }
+
+    total := 0
+
+    for n > 0 {
+        total += n % 10
+        n = n / 10
+    }
+
+    return total
+}`,
+      rust: `pub fn sum_digits(mut n: i32) -> i32 {
+    if n < 0 {
+        n = -n;
+    }
+
+    let mut total = 0;
+
+    while n > 0 {
+        total += n % 10;
+        n = n / 10;
+    }
+
+    return total;
+}`,
+      kotlin: `fun sumDigits(nInput: Int): Int {
+    var n = nInput
+    if (n < 0) {
+        n = -n
+    }
+
+    var total = 0
+
+    while (n > 0) {
+        total += n % 10
+        n = n / 10
+    }
+
+    return total
+}`,
+      swift: `func sumDigits(_ nInput: Int) -> Int {
+    var n = nInput
+    if n < 0 {
+        n = -n
+    }
+
+    var total = 0
+
+    while n > 0 {
+        total += n % 10
+        n = n / 10
+    }
+
+    return total
+}`,
+      php: `<?php
+function sumDigits($n) {
+    if ($n < 0) {
+        $n = -$n;
+    }
+
+    $total = 0;
+
+    while ($n > 0) {
+        $total += $n % 10;
+        $n = intdiv($n, 10);
+    }
+
+    return $total;
+}`,
+      ruby: `def sum_digits(n)
+  if n < 0
+    n = -n
+  end
+
+  total = 0
+
+  while n > 0
+    total += n % 10
+    n = n / 10
+  end
+
+  return total
+end`
+    },
+    predefinedFeedback: {
+      wellDone: "Great job! You normalized negative inputs (`if (n < 0) n = -n;`) and extracted each base-10 digit cleanly with `% 10` and integer division.",
+      problem: "Zero flaws. Positive, negative, single-digit, and zero inputs all passed (4/4 test cases).",
+      why: "Normalizing the sign before entering `while (n > 0)` ensures both positive and negative numbers enter the digit-extraction loop with consistent modulo behavior.",
+      improvement: "Nice! Keep in mind one edge case in 32-bit signed C: `INT_MIN` (-2147483648) cannot be negated cleanly in `int` without overflow.",
+      nextStep: "Click 'Submit & Socratic Defend' to explain modulo arithmetic and edge cases."
+    },
+    flawExplanation: {
+      identifiedMistake: "The loop condition `while (n > 0)` is skipped whenever `n` is negative, returning 0 for `-456` instead of 15.",
+      rootCause: "Assuming inputs are non-negative without normalizing the sign prior to entering the loop.",
+      remediationSuggestion: "Add `if (n < 0) { n = -n; }` before the `while (n > 0)` loop."
+    },
+    testCases: [
+      {
+        id: 'tc-dig-1',
+        name: 'Positive integer 1234',
+        inputDescription: 'n = 1234',
+        expectedOutput: '10'
+      },
+      {
+        id: 'tc-dig-2',
+        name: 'Negative integer -456',
+        inputDescription: 'n = -456',
+        expectedOutput: '15'
+      },
+      {
+        id: 'tc-dig-3',
+        name: 'Zero input 0',
+        inputDescription: 'n = 0',
+        expectedOutput: '0'
+      },
+      {
+        id: 'tc-dig-4',
+        name: 'Single negative digit -9',
+        inputDescription: 'n = -9',
+        expectedOutput: '9'
+      }
+    ],
+    reflectionPrompt: "Why does `while (n > 0)` fail on negative integers like -456, and why is `if (n < 0) n = -n;` safer than `while (n != 0)` across languages?",
+    rubricCriteria: [
+      { name: 'Sign Normalization Guard', weight: 40, description: 'Handles negative integers consistently before digit extraction.' },
+      { name: 'Base-10 Digit Extraction', weight: 30, description: 'Accurately extracts and removes digits using % 10 and integer / 10.' },
+      { name: 'Boundary Cases (0 & Single Digit)', weight: 30, description: 'Returns 0 for input 0 and handles single-digit negatives.' }
+    ]
+  },
+
+  {
+    id: 'binary_search',
+    title: 'Lab 6: Binary Search (Loop Boundary & Midpoint Invariant in C)',
+    targetTopic: 'Divide-and-Conquer Search, Closed Intervals, and Midpoint Calculation',
+    bloomLevel: 'analyse',
+    difficulty: 'Semester 1 — Intermediate C',
+    aiSolvability: {
+      score: 48,
+      category: 'Low (<50%)',
+      taskStrength: 'Tests off-by-one loop invariants (left <= right vs left < right) on shrinking search intervals.',
+      limitation: 'Standard binary search templates are widely memorized.',
+      suggestedImprovement: 'Diagnosing why a strict `<` bound fails only on single-element intervals and tail elements pushes cognitive load to Analyse/Evaluate.'
+    },
+    description: `Implement \`int binarySearch(int arr[], int size, int target)\` to return the 0-based index of \`target\` in a sorted ascending array \`arr\`, or \`-1\` if not found.
+
+**The Beginner Mistake in Starter Code:**
+The starter code uses \`while (left < right)\` instead of \`while (left <= right)\`. It passes when the target happens to sit near the middle (e.g. \`{1, 3, 5, 7, 9}\`, target \`5\`), but exits early whenever the search window shrinks to a single element (\`left == right\`)—causing single-element arrays like \`{7}\` and tail elements like \`{2, 4, 6, 8}\` (target \`8\`) to return \`-1\`!
+
+**Your Tasks:**
+1. **Fix the interval condition**: Change \`while (left < right)\` to \`while (left <= right)\` so the 1-element closed interval \`[left, right]\` is checked.
+2. **Verify edge cases**: Confirm middle hits, last-element hits, single-element arrays, and missing targets all return exact indices.`,
+    starterCode: {
+      c: `#include <stdio.h>
+
+/**
+ * Lab 6: Binary search in a sorted array.
+ * Bug: while (left < right) exits early when left == right!
+ */
+int binarySearch(int arr[], int size, int target) {
+    int left = 0;
+    int right = size - 1;
+
+    // MISTAKE HERE: Strict '<' skips checking when left == right!
+    while (left < right) {
+        int mid = left + (right - left) / 2;
+
+        if (arr[mid] == target) {
+            return mid;
+        }
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}`,
+      cpp: `#include <vector>
+using namespace std;
+
+int binarySearch(const vector<int>& arr, int size, int target) {
+    int left = 0;
+    int right = size - 1;
+
+    // MISTAKE HERE: Strict '<' skips checking when left == right!
+    while (left < right) {
+        int mid = left + (right - left) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+
+    return -1;
+}`,
+      java: `public class Solution {
+    public static int binarySearch(int[] arr, int size, int target) {
+        int left = 0;
+        int right = size - 1;
+
+        // MISTAKE HERE: Strict '<' skips checking when left == right!
+        while (left < right) {
+            int mid = left + (right - left) / 2;
+            if (arr[mid] == target) return mid;
+            if (arr[mid] < target) left = mid + 1;
+            else right = mid - 1;
+        }
+
+        return -1;
+    }
+}`,
+      python: `def binary_search(arr: list, size: int, target: int) -> int:
+    left = 0
+    right = size - 1
+    # MISTAKE: Strict '<' skips checking when left == right!
+    while left < right:
+        mid = left + (right - left) // 2
+        if arr[mid] == target:
+            return mid
+        if arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`,
+      javascript: `function binarySearch(arr, size, target) {
+    let left = 0;
+    let right = size - 1;
+    // MISTAKE: Strict '<' skips checking when left == right!
+    while (left < right) {
+        let mid = left + Math.floor((right - left) / 2);
+        if (arr[mid] === target) return mid;
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}`,
+      typescript: `export function binarySearch(arr: number[], size: number, target: number): number {
+    let left = 0;
+    let right = size - 1;
+    // MISTAKE: Strict '<' skips checking when left == right!
+    while (left < right) {
+        let mid = left + Math.floor((right - left) / 2);
+        if (arr[mid] === target) return mid;
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}`,
+      csharp: `public class Solution {
+    public static int BinarySearch(int[] arr, int size, int target) {
+        int left = 0;
+        int right = size - 1;
+
+        // MISTAKE HERE: Strict '<' skips checking when left == right!
+        while (left < right) {
+            int mid = left + (right - left) / 2;
+            if (arr[mid] == target) return mid;
+            if (arr[mid] < target) left = mid + 1;
+            else right = mid - 1;
+        }
+
+        return -1;
+    }
+}`,
+      go: `package main
+
+func binarySearch(arr []int, size int, target int) int {
+    left := 0
+    right := size - 1
+
+    // MISTAKE HERE: Strict '<' skips checking when left == right!
+    for left < right {
+        mid := left + (right-left)/2
+        if arr[mid] == target {
+            return mid
+        }
+        if arr[mid] < target {
+            left = mid + 1
+        } else {
+            right = mid - 1
+        }
+    }
+
+    return -1
+}`,
+      rust: `pub fn binary_search(arr: &[i32], size: usize, target: i32) -> i32 {
+    let mut left: i32 = 0;
+    let mut right: i32 = (size as i32) - 1;
+
+    // MISTAKE HERE: Strict '<' skips checking when left == right!
+    while left < right {
+        let mid = left + (right - left) / 2;
+        if arr[mid as usize] == target {
+            return mid;
+        }
+        if arr[mid as usize] < target {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}`,
+      kotlin: `fun binarySearch(arr: IntArray, size: Int, target: Int): Int {
+    var left = 0
+    var right = size - 1
+
+    // MISTAKE HERE: Strict '<' skips checking when left == right!
+    while (left < right) {
+        val mid = left + (right - left) / 2
+        if (arr[mid] == target) return mid
+        if (arr[mid] < target) left = mid + 1
+        else right = mid - 1
+    }
+
+    return -1
+}`,
+      swift: `func binarySearch(_ arr: [Int], _ size: Int, _ target: Int) -> Int {
+    var left = 0
+    var right = size - 1
+
+    // MISTAKE HERE: Strict '<' skips checking when left == right!
+    while left < right {
+        let mid = left + (right - left) / 2
+        if arr[mid] == target {
+            return mid
+        }
+        if arr[mid] < target {
+            left = mid + 1
+        } else {
+            right = mid - 1
+        }
+    }
+
+    return -1
+}`,
+      php: `<?php
+function binarySearch($arr, $size, $target) {
+    $left = 0;
+    $right = $size - 1;
+
+    // MISTAKE HERE: Strict '<' skips checking when left == right!
+    while ($left < $right) {
+        $mid = $left + intdiv($right - $left, 2);
+        if ($arr[$mid] == $target) return $mid;
+        if ($arr[$mid] < $target) $left = $mid + 1;
+        else $right = $mid - 1;
+    }
+
+    return -1;
+}`,
+      ruby: `def binary_search(arr, size, target)
+  left = 0
+  right = size - 1
+
+  # MISTAKE HERE: Strict '<' skips checking when left == right!
+  while left < right
+    mid = left + (right - left) / 2
+    if arr[mid] == target
+      return mid
+    end
+    if arr[mid] < target
+      left = mid + 1
+    else
+      right = mid - 1
+    end
+  end
+
+  return -1
+end`
+    },
+    correctCode: {
+      c: `#include <stdio.h>
+
+/**
+ * Lab 6: Correct Solution - Binary Search
+ * Closed interval [left, right] requires while (left <= right).
+ */
+int binarySearch(int arr[], int size, int target) {
+    int left = 0;
+    int right = size - 1;
+
+    // CORRECT: Check closed interval [left, right] including left == right
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+
+        if (arr[mid] == target) {
+            return mid;
+        }
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}`,
+      cpp: `#include <vector>
+using namespace std;
+
+int binarySearch(const vector<int>& arr, int size, int target) {
+    int left = 0;
+    int right = size - 1;
+
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (arr[mid] == target) return mid;
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+
+    return -1;
+}`,
+      java: `public class Solution {
+    public static int binarySearch(int[] arr, int size, int target) {
+        int left = 0;
+        int right = size - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (arr[mid] == target) return mid;
+            if (arr[mid] < target) left = mid + 1;
+            else right = mid - 1;
+        }
+
+        return -1;
+    }
+}`,
+      python: `def binary_search(arr: list, size: int, target: int) -> int:
+    left = 0
+    right = size - 1
+    while left <= right:
+        mid = left + (right - left) // 2
+        if arr[mid] == target:
+            return mid
+        if arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1`,
+      javascript: `function binarySearch(arr, size, target) {
+    let left = 0;
+    let right = size - 1;
+    while (left <= right) {
+        let mid = left + Math.floor((right - left) / 2);
+        if (arr[mid] === target) return mid;
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}`,
+      typescript: `export function binarySearch(arr: number[], size: number, target: number): number {
+    let left = 0;
+    let right = size - 1;
+    while (left <= right) {
+        let mid = left + Math.floor((right - left) / 2);
+        if (arr[mid] === target) return mid;
+        if (arr[mid] < target) left = mid + 1;
+        else right = mid - 1;
+    }
+    return -1;
+}`,
+      csharp: `public class Solution {
+    public static int BinarySearch(int[] arr, int size, int target) {
+        int left = 0;
+        int right = size - 1;
+
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (arr[mid] == target) return mid;
+            if (arr[mid] < target) left = mid + 1;
+            else right = mid - 1;
+        }
+
+        return -1;
+    }
+}`,
+      go: `package main
+
+func binarySearch(arr []int, size int, target int) int {
+    left := 0
+    right := size - 1
+
+    for left <= right {
+        mid := left + (right-left)/2
+        if arr[mid] == target {
+            return mid
+        }
+        if arr[mid] < target {
+            left = mid + 1
+        } else {
+            right = mid - 1
+        }
+    }
+
+    return -1
+}`,
+      rust: `pub fn binary_search(arr: &[i32], size: usize, target: i32) -> i32 {
+    let mut left: i32 = 0;
+    let mut right: i32 = (size as i32) - 1;
+
+    while left <= right {
+        let mid = left + (right - left) / 2;
+        if arr[mid as usize] == target {
+            return mid;
+        }
+        if arr[mid as usize] < target {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}`,
+      kotlin: `fun binarySearch(arr: IntArray, size: Int, target: Int): Int {
+    var left = 0
+    var right = size - 1
+
+    while (left <= right) {
+        val mid = left + (right - left) / 2
+        if (arr[mid] == target) return mid
+        if (arr[mid] < target) left = mid + 1
+        else right = mid - 1
+    }
+
+    return -1
+}`,
+      swift: `func binarySearch(_ arr: [Int], _ size: Int, _ target: Int) -> Int {
+    var left = 0
+    var right = size - 1
+
+    while left <= right {
+        let mid = left + (right - left) / 2
+        if arr[mid] == target {
+            return mid
+        }
+        if arr[mid] < target {
+            left = mid + 1
+        } else {
+            right = mid - 1
+        }
+    }
+
+    return -1
+}`,
+      php: `<?php
+function binarySearch($arr, $size, $target) {
+    $left = 0;
+    $right = $size - 1;
+
+    while ($left <= $right) {
+        $mid = $left + intdiv($right - $left, 2);
+        if ($arr[$mid] == $target) return $mid;
+        if ($arr[$mid] < $target) $left = $mid + 1;
+        else $right = $mid - 1;
+    }
+
+    return -1;
+}`,
+      ruby: `def binary_search(arr, size, target)
+  left = 0
+  right = size - 1
+
+  while left <= right
+    mid = left + (right - left) / 2
+    if arr[mid] == target
+      return mid
+    end
+    if arr[mid] < target
+      left = mid + 1
+    else
+      right = mid - 1
+    end
+  end
+
+  return -1
+end`
+    },
+    predefinedFeedback: {
+      wellDone: "Excellent work! Using `while (left <= right)` preserves the closed-interval invariant `[left, right]` and finds targets even when narrowed to 1 element.",
+      problem: "Zero flaws. Middle targets, tail elements, single-element arrays, and missing targets all passed (4/4 test cases).",
+      why: "Because `right` is initialized to `size - 1` (inclusive), the interval `[left, right]` is non-empty whenever `left <= right`. Strict `<` skips the final element when `left == right`.",
+      improvement: "Great use of `left + (right - left) / 2`, which avoids signed 32-bit integer overflow when `left + right` exceeds `INT_MAX`.",
+      nextStep: "Click 'Submit & Socratic Defend' to justify closed vs half-open binary search intervals."
+    },
+    flawExplanation: {
+      identifiedMistake: "The loop condition `while (left < right)` stops before checking the single remaining element when `left == right`, returning `-1` for `{7}` (target `7`) and `{2, 4, 6, 8}` (target `8`).",
+      rootCause: "Mixing a closed-interval initialization (`right = size - 1`) with an open-interval loop guard (`left < right`).",
+      remediationSuggestion: "Change the loop guard to `while (left <= right)`."
+    },
+    testCases: [
+      {
+        id: 'tc-bs-1',
+        name: 'Middle target {1, 3, 5, 7, 9}, target = 5',
+        inputDescription: '{1, 3, 5, 7, 9}, size = 5, target = 5',
+        expectedOutput: '2'
+      },
+      {
+        id: 'tc-bs-2',
+        name: 'Last element {2, 4, 6, 8}, target = 8',
+        inputDescription: '{2, 4, 6, 8}, size = 4, target = 8',
+        expectedOutput: '3'
+      },
+      {
+        id: 'tc-bs-3',
+        name: 'Single element {7}, target = 7',
+        inputDescription: '{7}, size = 1, target = 7',
+        expectedOutput: '0'
+      },
+      {
+        id: 'tc-bs-4',
+        name: 'Missing target {10, 20, 30, 40}, target = 25',
+        inputDescription: '{10, 20, 30, 40}, size = 4, target = 25',
+        expectedOutput: '-1'
+      }
+    ],
+    reflectionPrompt: "Why does `while (left < right)` fail when `right = size - 1` and the search narrows to a single element, and why is `left + (right - left) / 2` safer than `(left + right) / 2`?",
+    rubricCriteria: [
+      { name: 'Closed-Interval Loop Invariant', weight: 40, description: 'Correctly uses left <= right when right = size - 1.' },
+      { name: 'Safe Midpoint & Bounds Update', weight: 30, description: 'Updates left = mid + 1 and right = mid - 1 without infinite loops.' },
+      { name: 'Edge Cases (1-Element & Missing)', weight: 30, description: 'Handles single-element hits and returns -1 for missing targets.' }
+    ]
   }
 ];

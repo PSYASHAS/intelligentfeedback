@@ -176,6 +176,34 @@ export async function POST(req: NextRequest) {
             passed = JSON.stringify(resArr) === JSON.stringify([99, 5]);
             actual = `{${resArr.join(', ')}}`;
           }
+        } else if (challenge.id === 'sum_digits') {
+          if (tc.id === 'tc-dig-1') {
+            actual = studentFn(1234);
+            passed = actual === 10;
+          } else if (tc.id === 'tc-dig-2') {
+            actual = studentFn(-456);
+            passed = actual === 15;
+          } else if (tc.id === 'tc-dig-3') {
+            actual = studentFn(0);
+            passed = actual === 0;
+          } else if (tc.id === 'tc-dig-4') {
+            actual = studentFn(-9);
+            passed = actual === 9;
+          }
+        } else if (challenge.id === 'binary_search') {
+          if (tc.id === 'tc-bs-1') {
+            actual = studentFn([1, 3, 5, 7, 9], 5, 5);
+            passed = actual === 2;
+          } else if (tc.id === 'tc-bs-2') {
+            actual = studentFn([2, 4, 6, 8], 4, 8);
+            passed = actual === 3;
+          } else if (tc.id === 'tc-bs-3') {
+            actual = studentFn([7], 1, 7);
+            passed = actual === 0;
+          } else if (tc.id === 'tc-bs-4') {
+            actual = studentFn([10, 20, 30, 40], 4, 25);
+            passed = actual === -1;
+          }
         }
 
         if (passed) passedCount++;

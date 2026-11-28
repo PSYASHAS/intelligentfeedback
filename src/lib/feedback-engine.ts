@@ -45,6 +45,9 @@ interface CodeFeatures {
   inclusiveSizeBound: boolean;
   hasCaseFold: boolean;
   usesReverseIndexing: boolean;
+  usesStrictBinarySearch: boolean;
+  hasWhilePositiveOnly: boolean;
+  hasNegNormalize: boolean;
 }
 
 export class IntelligentFeedbackEngine {
@@ -93,6 +96,9 @@ export class IntelligentFeedbackEngine {
     const hasCaseFold =
       /tolower|toLower|ToLower|lower\(|lowercase|downcase|strtolower/i.test(code);
     const usesReverseIndexing = /size\s*-\s*1\s*-\s*i|\blen\([^)]+\)\s*-\s*1\s*-\s*i/.test(code);
+    const usesStrictBinarySearch = /\b(?:while|for)\s*\(?\s*left\s*<\s*right\b/.test(code);
+    const hasWhilePositiveOnly = /\b(?:while|for)\s*\(?\s*n\s*>\s*0\b/.test(code);
+    const hasNegNormalize = /\bn\s*<\s*0\b/.test(code);
 
     return {
       lineCount: lines.length,
@@ -106,6 +112,9 @@ export class IntelligentFeedbackEngine {
       inclusiveSizeBound,
       hasCaseFold,
       usesReverseIndexing,
+      usesStrictBinarySearch,
+      hasWhilePositiveOnly,
+      hasNegNormalize,
     };
   }
 
@@ -383,6 +392,14 @@ ${code}
       if (features.inclusiveSizeBound) {
         reasons.push('Your loop condition includes `size` (`<= size`), which reads one element past the valid array bounds.');
         fixes.push('Use a strict `< size` upper bound (indices `0` through `size - 1`).');
+      }
+      if (challenge.id === 'binary_search' && features.usesStrictBinarySearch) {
+        reasons.push('Your search loop uses `left < right`, which exits before checking the 1-element closed interval when `left == right`.');
+        fixes.push('Change the loop condition to `left <= right` so single-element intervals and tail matches are checked.');
+      }
+      if (challenge.id === 'sum_digits' && features.hasWhilePositiveOnly && !features.hasNegNormalize) {
+        reasons.push('Your loop condition `n > 0` is skipped whenever `n` is negative, returning `0` instead of summing its digits.');
+        fixes.push('Normalize negative inputs before the loop (e.g., `if (n < 0) n = -n;`).');
       }
       if (features.literalInits.length > 0 && logicFailures.some((f) => f.actual === features.literalInits[0]?.value)) {
         const init = features.literalInits[0];

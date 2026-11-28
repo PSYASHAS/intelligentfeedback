@@ -39,6 +39,18 @@ const TEST_SPECS: Record<string, NativeTestSpec[]> = {
     { id: 'tc-rev-3', name: 'Single Element', input: '{100}, size = 1', expected: '{100}' },
     { id: 'tc-rev-4', name: 'Two Elements', input: '{5, 99}, size = 2', expected: '{99, 5}' },
   ],
+  sum_digits: [
+    { id: 'tc-dig-1', name: 'Positive integer 1234', input: 'n = 1234', expected: '10' },
+    { id: 'tc-dig-2', name: 'Negative integer -456', input: 'n = -456', expected: '15' },
+    { id: 'tc-dig-3', name: 'Zero input 0', input: 'n = 0', expected: '0' },
+    { id: 'tc-dig-4', name: 'Single negative digit -9', input: 'n = -9', expected: '9' },
+  ],
+  binary_search: [
+    { id: 'tc-bs-1', name: 'Middle target {1, 3, 5, 7, 9}, target = 5', input: '{1, 3, 5, 7, 9}, size = 5, target = 5', expected: '2' },
+    { id: 'tc-bs-2', name: 'Last element {2, 4, 6, 8}, target = 8', input: '{2, 4, 6, 8}, size = 4, target = 8', expected: '3' },
+    { id: 'tc-bs-3', name: 'Single element {7}, target = 7', input: '{7}, size = 1, target = 7', expected: '0' },
+    { id: 'tc-bs-4', name: 'Missing target {10, 20, 30, 40}, target = 25', input: '{10, 20, 30, 40}, size = 4, target = 25', expected: '-1' },
+  ],
 };
 
 function cleanCompilerOutput(raw: string, tempDir: string): string {
@@ -115,6 +127,22 @@ function buildCRunner(code: string, challengeId: string): string {
   printf("{%d}\\n", r3[0]);
   reverseArray(a4, 2, r4);
   printf("{%d, %d}\\n", r4[0], r4[1]);`;
+  } else if (challengeId === 'sum_digits') {
+    mainBody = `
+  printf("%d\\n", sumDigits(1234));
+  printf("%d\\n", sumDigits(-456));
+  printf("%d\\n", sumDigits(0));
+  printf("%d\\n", sumDigits(-9));`;
+  } else if (challengeId === 'binary_search') {
+    mainBody = `
+  int a1[] = {1, 3, 5, 7, 9};
+  int a2[] = {2, 4, 6, 8};
+  int a3[] = {7};
+  int a4[] = {10, 20, 30, 40};
+  printf("%d\\n", binarySearch(a1, 5, 5));
+  printf("%d\\n", binarySearch(a2, 4, 8));
+  printf("%d\\n", binarySearch(a3, 1, 7));
+  printf("%d\\n", binarySearch(a4, 4, 25));`;
   }
 
   // Put user code first so compiler line numbers match editor line numbers
@@ -163,6 +191,18 @@ function buildCppRunner(code: string, challengeId: string): string {
   std::cout << "{" << r3[0] << "}\\n";
   reverseArray({5, 99}, 2, r4);
   std::cout << "{" << r4[0] << ", " << r4[1] << "}\\n";`;
+  } else if (challengeId === 'sum_digits') {
+    mainBody = `
+  std::cout << sumDigits(1234) << "\\n";
+  std::cout << sumDigits(-456) << "\\n";
+  std::cout << sumDigits(0) << "\\n";
+  std::cout << sumDigits(-9) << "\\n";`;
+  } else if (challengeId === 'binary_search') {
+    mainBody = `
+  std::cout << binarySearch({1, 3, 5, 7, 9}, 5, 5) << "\\n";
+  std::cout << binarySearch({2, 4, 6, 8}, 4, 8) << "\\n";
+  std::cout << binarySearch({7}, 1, 7) << "\\n";
+  std::cout << binarySearch({10, 20, 30, 40}, 4, 25) << "\\n";`;
   }
 
   return `${code}\n${extraIncludes}\nint main() {\n${mainBody}\n  return 0;\n}\n`;
@@ -174,6 +214,8 @@ function buildPythonRunner(code: string, challengeId: string): string {
     count_vowels: ['count_vowels', 'countVowels'],
     even_sum: ['sum_even_numbers', 'sumEvenNumbers'],
     reverse_list: ['reverse_array', 'reverseArray'],
+    sum_digits: ['sum_digits', 'sumDigits'],
+    binary_search: ['binary_search', 'binarySearch'],
   };
   const candidates = fnCandidates[challengeId] || ['solution'];
 
@@ -202,6 +244,18 @@ for __arr in ([1, 2, 3, 4], [10, 20, 30], [100], [5, 99]):
     __res = [0] * len(__arr)
     __fn(__arr, len(__arr), __res)
     print("{" + ", ".join(str(x) for x in __res) + "}")`;
+  } else if (challengeId === 'sum_digits') {
+    testBlock = `
+print(__fn(1234))
+print(__fn(-456))
+print(__fn(0))
+print(__fn(-9))`;
+  } else if (challengeId === 'binary_search') {
+    testBlock = `
+print(__fn([1, 3, 5, 7, 9], 5, 5))
+print(__fn([2, 4, 6, 8], 4, 8))
+print(__fn([7], 1, 7))
+print(__fn([10, 20, 30, 40], 4, 25))`;
   }
 
   return `${code}
@@ -251,6 +305,18 @@ function buildJavaMain(challengeId: string): string {
       sb.append("}");
       System.out.println(sb.toString());
     }`;
+  } else if (challengeId === 'sum_digits') {
+    body = `
+    System.out.println(Solution.sumDigits(1234));
+    System.out.println(Solution.sumDigits(-456));
+    System.out.println(Solution.sumDigits(0));
+    System.out.println(Solution.sumDigits(-9));`;
+  } else if (challengeId === 'binary_search') {
+    body = `
+    System.out.println(Solution.binarySearch(new int[]{1, 3, 5, 7, 9}, 5, 5));
+    System.out.println(Solution.binarySearch(new int[]{2, 4, 6, 8}, 4, 8));
+    System.out.println(Solution.binarySearch(new int[]{7}, 1, 7));
+    System.out.println(Solution.binarySearch(new int[]{10, 20, 30, 40}, 4, 25));`;
   }
   return `public class Main {\n  public static void main(String[] args) {\n${body}\n  }\n}\n`;
 }

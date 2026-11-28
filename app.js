@@ -280,6 +280,151 @@ void reverseArray(int arr[], int size, int result[]) {
       enhancement: "Comparing `result[size - 1 - i]` with in-place two-pointer swapping pushes cognitive level to Evaluate (Level 5)."
     },
     reflectionPrompt: "In C, explain how the index formula `size - 1 - i` maps the first element (i=0) to the last element of the array."
+  },
+
+  sum_digits: {
+    id: 'sum_digits',
+    title: 'Lab 5: Sum of Digits (Modulo & Negative Guard in C)',
+    targetTopic: 'While Loops, Modulo (% 10), and Negative Input Handling',
+    bloomLevel: 'apply',
+    difficulty: 'Semester 1 — Basic C',
+    aiSolvability: 54,
+    aiSolvabilityCategory: 'Medium (50–64%)',
+    description: `Write a C function \`int sumDigits(int n)\` that returns the sum of all decimal digits of an integer \`n\` (treating negative inputs by magnitude, so \`-456\` returns \`4 + 5 + 6 = 15\`).\n\n**The Beginner Mistake in Starter Code:**\nThe starter code runs \`while (n > 0)\` directly. For positive numbers like \`1234\` it returns \`10\`, but for negative integers like \`-456\`, \`n > 0\` is false immediately and it returns \`0\`!\n\n**Your Tasks:**\n1. Normalize negative inputs before the loop: \`if (n < 0) { n = -n; }\`.\n2. Verify \`1234\` -> \`10\`, \`-456\` -> \`15\`, \`0\` -> \`0\`, and \`-9\` -> \`9\`.`,
+    starterCode: `#include <stdio.h>
+
+/**
+ * Lab 5: Sum all digits of an integer.
+ * Bug: Fails on negative integers because while (n > 0) never runs!
+ */
+int sumDigits(int n) {
+    int total = 0;
+
+    // MISTAKE HERE: Negative inputs skip this loop completely and return 0!
+    while (n > 0) {
+        total += n % 10;
+        n = n / 10;
+    }
+
+    return total;
+}`,
+    correctCode: `#include <stdio.h>
+
+/**
+ * Lab 5: Correct Solution - Sum of Digits
+ * Normalizes negative integers before extracting digits with % 10 and / 10.
+ */
+int sumDigits(int n) {
+    if (n < 0) {
+        n = -n;
+    }
+
+    int total = 0;
+
+    while (n > 0) {
+        total += n % 10;
+        n = n / 10;
+    }
+
+    return total;
+}`,
+    flawExplanation: {
+      identifiedMistake: "The loop condition `while (n > 0)` is skipped whenever `n` is negative, returning 0 for `-456` instead of 15.",
+      rootCause: "Assuming inputs are non-negative without normalizing the sign prior to entering the loop.",
+      remediationSuggestion: "Add `if (n < 0) { n = -n; }` before the `while (n > 0)` loop."
+    },
+    testCases: [
+      { id: 1, name: 'Positive integer 1234', input: 'n = 1234', expected: '10', execute: (fn) => fn(1234), check: (act) => act === 10 },
+      { id: 2, name: 'Negative integer -456', input: 'n = -456', expected: '15', execute: (fn) => fn(-456), check: (act) => act === 15 },
+      { id: 3, name: 'Zero input 0', input: 'n = 0', expected: '0', execute: (fn) => fn(0), check: (act) => act === 0 },
+      { id: 4, name: 'Single negative digit -9', input: 'n = -9', expected: '9', execute: (fn) => fn(-9), check: (act) => act === 9 }
+    ],
+    educatorFeedback: {
+      strength: "Tests base-10 digit extraction (% 10 and integer / 10) and sign boundary normalization.",
+      limitation: "Positive-only digit sum loops are easily solved by LLMs.",
+      enhancement: "Evaluating negative inputs (-456, -9) and zero tests loop entry invariants (54% AI-solvability)."
+    },
+    reflectionPrompt: "Why does `while (n > 0)` fail on negative integers like -456, and why is normalizing `if (n < 0) n = -n;` safer than `while (n != 0)` across languages?"
+  },
+
+  binary_search: {
+    id: 'binary_search',
+    title: 'Lab 6: Binary Search (Loop Boundary & Midpoint Invariant in C)',
+    targetTopic: 'Divide-and-Conquer Search, Closed Intervals, and Midpoint Calculation',
+    bloomLevel: 'analyse',
+    difficulty: 'Semester 1 — Intermediate C',
+    aiSolvability: 48,
+    aiSolvabilityCategory: 'Low (<50%)',
+    description: `Implement \`int binarySearch(int arr[], int size, int target)\` to return the 0-based index of \`target\` in a sorted array \`arr\`, or \`-1\` if not found.\n\n**The Beginner Mistake in Starter Code:**\nThe starter code uses \`while (left < right)\` instead of \`while (left <= right)\`. It exits early whenever the search window narrows to a single element (\`left == right\`), causing single-element arrays like \`{7}\` and tail elements like \`{2, 4, 6, 8}\` (target \`8\`) to return \`-1\`!\n\n**Your Tasks:**\n1. Update the loop guard to \`while (left <= right)\`.\n2. Verify middle, tail, single-element, and missing-target cases.`,
+    starterCode: `#include <stdio.h>
+
+/**
+ * Lab 6: Binary search in a sorted array.
+ * Bug: while (left < right) exits early when left == right!
+ */
+int binarySearch(int arr[], int size, int target) {
+    int left = 0;
+    int right = size - 1;
+
+    // MISTAKE HERE: Strict '<' skips checking when left == right!
+    while (left < right) {
+        int mid = left + (right - left) / 2;
+
+        if (arr[mid] == target) {
+            return mid;
+        }
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}`,
+    correctCode: `#include <stdio.h>
+
+/**
+ * Lab 6: Correct Solution - Binary Search
+ * Closed interval [left, right] requires while (left <= right).
+ */
+int binarySearch(int arr[], int size, int target) {
+    int left = 0;
+    int right = size - 1;
+
+    // CORRECT: Check closed interval [left, right] including left == right
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+
+        if (arr[mid] == target) {
+            return mid;
+        }
+        if (arr[mid] < target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+
+    return -1;
+}`,
+    flawExplanation: {
+      identifiedMistake: "The loop condition `while (left < right)` exits before checking the 1-element interval when `left == right`, returning `-1` for `{7}` (target `7`) and `{2, 4, 6, 8}` (target `8`).",
+      rootCause: "Mixing a closed-interval initialization (`right = size - 1`) with an open-interval loop guard (`left < right`).",
+      remediationSuggestion: "Change the loop guard to `while (left <= right)`."
+    },
+    testCases: [
+      { id: 1, name: 'Middle target {1, 3, 5, 7, 9}, target = 5', input: '{1, 3, 5, 7, 9}, size = 5, target = 5', expected: '2', execute: (fn) => fn([1, 3, 5, 7, 9], 5, 5), check: (act) => act === 2 },
+      { id: 2, name: 'Last element {2, 4, 6, 8}, target = 8', input: '{2, 4, 6, 8}, size = 4, target = 8', expected: '3', execute: (fn) => fn([2, 4, 6, 8], 4, 8), check: (act) => act === 3 },
+      { id: 3, name: 'Single element {7}, target = 7', input: '{7}, size = 1, target = 7', expected: '0', execute: (fn) => fn([7], 1, 7), check: (act) => act === 0 },
+      { id: 4, name: 'Missing target {10, 20, 30, 40}, target = 25', input: '{10, 20, 30, 40}, size = 4, target = 25', expected: '-1', execute: (fn) => fn([10, 20, 30, 40], 4, 25), check: (act) => act === -1 }
+    ],
+    educatorFeedback: {
+      strength: "Targets closed-interval invariants (`left <= right`) and overflow-safe midpoint arithmetic (`left + (right - left) / 2`).",
+      limitation: "Standard binary search code is common online.",
+      enhancement: "Diagnosing why `left < right` fails specifically on single-element intervals pushes cognitive demand to Analyse (48% AI-solvability)."
+    },
+    reflectionPrompt: "Why does `while (left < right)` fail when `right = size - 1` and the search narrows to a single element, and why is `left + (right - left) / 2` safer than `(left + right) / 2`?"
   }
 };
 
@@ -500,6 +645,106 @@ const MULTI_LANG_TEMPLATES = {
       buggy: `def reverse_array(arr, size, result)\n  for i in 0...size\n    result[i] = arr[i]\n  end\nend`,
       correct: `def reverse_array(arr, size, result)\n  for i in 0...size\n    result[i] = arr[size - 1 - i]\n  end\nend`
     }
+  },
+  sum_digits: {
+    cpp: {
+      buggy: `int sumDigits(int n) {\n    int total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = n / 10;\n    }\n    return total;\n}`,
+      correct: `int sumDigits(int n) {\n    if (n < 0) n = -n;\n    int total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = n / 10;\n    }\n    return total;\n}`
+    },
+    java: {
+      buggy: `public class Solution {\n    public static int sumDigits(int n) {\n        int total = 0;\n        while (n > 0) {\n            total += n % 10;\n            n = n / 10;\n        }\n        return total;\n    }\n}`,
+      correct: `public class Solution {\n    public static int sumDigits(int n) {\n        if (n < 0) n = -n;\n        int total = 0;\n        while (n > 0) {\n            total += n % 10;\n            n = n / 10;\n        }\n        return total;\n    }\n}`
+    },
+    python: {
+      buggy: `def sum_digits(n: int) -> int:\n    total = 0\n    while n > 0:\n        total += n % 10\n        n = n // 10\n    return total`,
+      correct: `def sum_digits(n: int) -> int:\n    if n < 0:\n        n = -n\n    total = 0\n    while n > 0:\n        total += n % 10\n        n = n // 10\n    return total`
+    },
+    javascript: {
+      buggy: `function sumDigits(n) {\n    let total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = Math.trunc(n / 10);\n    }\n    return total;\n}`,
+      correct: `function sumDigits(n) {\n    if (n < 0) n = -n;\n    let total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = Math.trunc(n / 10);\n    }\n    return total;\n}`
+    },
+    typescript: {
+      buggy: `export function sumDigits(n: number): number {\n    let total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = Math.trunc(n / 10);\n    }\n    return total;\n}`,
+      correct: `export function sumDigits(n: number): number {\n    if (n < 0) n = -n;\n    let total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = Math.trunc(n / 10);\n    }\n    return total;\n}`
+    },
+    csharp: {
+      buggy: `public class Solution {\n    public static int SumDigits(int n) {\n        int total = 0;\n        while (n > 0) {\n            total += n % 10;\n            n = n / 10;\n        }\n        return total;\n    }\n}`,
+      correct: `public class Solution {\n    public static int SumDigits(int n) {\n        if (n < 0) n = -n;\n        int total = 0;\n        while (n > 0) {\n            total += n % 10;\n            n = n / 10;\n        }\n        return total;\n    }\n}`
+    },
+    go: {
+      buggy: `package main\n\nfunc sumDigits(n int) int {\n    total := 0\n    for n > 0 {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`,
+      correct: `package main\n\nfunc sumDigits(n int) int {\n    if n < 0 {\n        n = -n\n    }\n    total := 0\n    for n > 0 {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`
+    },
+    rust: {
+      buggy: `pub fn sum_digits(mut n: i32) -> i32 {\n    let mut total = 0;\n    while n > 0 {\n        total += n % 10;\n        n = n / 10;\n    }\n    return total;\n}`,
+      correct: `pub fn sum_digits(mut n: i32) -> i32 {\n    if n < 0 {\n        n = -n;\n    }\n    let mut total = 0;\n    while n > 0 {\n        total += n % 10;\n        n = n / 10;\n    }\n    return total;\n}`
+    },
+    kotlin: {
+      buggy: `fun sumDigits(nInput: Int): Int {\n    var n = nInput\n    var total = 0\n    while (n > 0) {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`,
+      correct: `fun sumDigits(nInput: Int): Int {\n    var n = nInput\n    if (n < 0) n = -n\n    var total = 0\n    while (n > 0) {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`
+    },
+    swift: {
+      buggy: `func sumDigits(_ nInput: Int) -> Int {\n    var n = nInput\n    var total = 0\n    while n > 0 {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`,
+      correct: `func sumDigits(_ nInput: Int) -> Int {\n    var n = nInput\n    if n < 0 {\n        n = -n\n    }\n    var total = 0\n    while n > 0 {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`
+    },
+    php: {
+      buggy: `<?php\nfunction sumDigits($n) {\n    $total = 0;\n    while ($n > 0) {\n        $total += $n % 10;\n        $n = intdiv($n, 10);\n    }\n    return $total;\n}`,
+      correct: `<?php\nfunction sumDigits($n) {\n    if ($n < 0) $n = -$n;\n    $total = 0;\n    while ($n > 0) {\n        $total += $n % 10;\n        $n = intdiv($n, 10);\n    }\n    return $total;\n}`
+    },
+    ruby: {
+      buggy: `def sum_digits(n)\n  total = 0\n  while n > 0\n    total += n % 10\n    n = n / 10\n  end\n  return total\nend`,
+      correct: `def sum_digits(n)\n  if n < 0\n    n = -n\n  end\n  total = 0\n  while n > 0\n    total += n % 10\n    n = n / 10\n  end\n  return total\nend`
+    }
+  },
+  binary_search: {
+    cpp: {
+      buggy: `#include <vector>\nusing namespace std;\n\nint binarySearch(const vector<int>& arr, int size, int target) {\n    int left = 0;\n    int right = size - 1;\n    while (left < right) {\n        int mid = left + (right - left) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`,
+      correct: `#include <vector>\nusing namespace std;\n\nint binarySearch(const vector<int>& arr, int size, int target) {\n    int left = 0;\n    int right = size - 1;\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (arr[mid] == target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`
+    },
+    java: {
+      buggy: `public class Solution {\n    public static int binarySearch(int[] arr, int size, int target) {\n        int left = 0;\n        int right = size - 1;\n        while (left < right) {\n            int mid = left + (right - left) / 2;\n            if (arr[mid] == target) return mid;\n            if (arr[mid] < target) left = mid + 1;\n            else right = mid - 1;\n        }\n        return -1;\n    }\n}`,
+      correct: `public class Solution {\n    public static int binarySearch(int[] arr, int size, int target) {\n        int left = 0;\n        int right = size - 1;\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            if (arr[mid] == target) return mid;\n            if (arr[mid] < target) left = mid + 1;\n            else right = mid - 1;\n        }\n        return -1;\n    }\n}`
+    },
+    python: {
+      buggy: `def binary_search(arr: list, size: int, target: int) -> int:\n    left = 0\n    right = size - 1\n    while left < right:\n        mid = left + (right - left) // 2\n        if arr[mid] == target:\n            return mid\n        if arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1`,
+      correct: `def binary_search(arr: list, size: int, target: int) -> int:\n    left = 0\n    right = size - 1\n    while left <= right:\n        mid = left + (right - left) // 2\n        if arr[mid] == target:\n            return mid\n        if arr[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1`
+    },
+    javascript: {
+      buggy: `function binarySearch(arr, size, target) {\n    let left = 0;\n    let right = size - 1;\n    while (left < right) {\n        let mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`,
+      correct: `function binarySearch(arr, size, target) {\n    let left = 0;\n    let right = size - 1;\n    while (left <= right) {\n        let mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`
+    },
+    typescript: {
+      buggy: `export function binarySearch(arr: number[], size: number, target: number): number {\n    let left = 0;\n    let right = size - 1;\n    while (left < right) {\n        let mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`,
+      correct: `export function binarySearch(arr: number[], size: number, target: number): number {\n    let left = 0;\n    let right = size - 1;\n    while (left <= right) {\n        let mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`
+    },
+    csharp: {
+      buggy: `public class Solution {\n    public static int BinarySearch(int[] arr, int size, int target) {\n        int left = 0;\n        int right = size - 1;\n        while (left < right) {\n            int mid = left + (right - left) / 2;\n            if (arr[mid] == target) return mid;\n            if (arr[mid] < target) left = mid + 1;\n            else right = mid - 1;\n        }\n        return -1;\n    }\n}`,
+      correct: `public class Solution {\n    public static int BinarySearch(int[] arr, int size, int target) {\n        int left = 0;\n        int right = size - 1;\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            if (arr[mid] == target) return mid;\n            if (arr[mid] < target) left = mid + 1;\n            else right = mid - 1;\n        }\n        return -1;\n    }\n}`
+    },
+    go: {
+      buggy: `package main\n\nfunc binarySearch(arr []int, size int, target int) int {\n    left := 0\n    right := size - 1\n    for left < right {\n        mid := left + (right-left)/2\n        if arr[mid] == target {\n            return mid\n        }\n        if arr[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    return -1\n}`,
+      correct: `package main\n\nfunc binarySearch(arr []int, size int, target int) int {\n    left := 0\n    right := size - 1\n    for left <= right {\n        mid := left + (right-left)/2\n        if arr[mid] == target {\n            return mid\n        }\n        if arr[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    return -1\n}`
+    },
+    rust: {
+      buggy: `pub fn binary_search(arr: &[i32], size: usize, target: i32) -> i32 {\n    let mut left: i32 = 0;\n    let mut right: i32 = (size as i32) - 1;\n    while left < right {\n        let mid = left + (right - left) / 2;\n        if arr[mid as usize] == target {\n            return mid;\n        }\n        if arr[mid as usize] < target {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return -1;\n}`,
+      correct: `pub fn binary_search(arr: &[i32], size: usize, target: i32) -> i32 {\n    let mut left: i32 = 0;\n    let mut right: i32 = (size as i32) - 1;\n    while left <= right {\n        let mid = left + (right - left) / 2;\n        if arr[mid as usize] == target {\n            return mid;\n        }\n        if arr[mid as usize] < target {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return -1;\n}`
+    },
+    kotlin: {
+      buggy: `fun binarySearch(arr: IntArray, size: Int, target: Int): Int {\n    var left = 0\n    var right = size - 1\n    while (left < right) {\n        val mid = left + (right - left) / 2\n        if (arr[mid] == target) return mid\n        if (arr[mid] < target) left = mid + 1\n        else right = mid - 1\n    }\n    return -1\n}`,
+      correct: `fun binarySearch(arr: IntArray, size: Int, target: Int): Int {\n    var left = 0\n    var right = size - 1\n    while (left <= right) {\n        val mid = left + (right - left) / 2\n        if (arr[mid] == target) return mid\n        if (arr[mid] < target) left = mid + 1\n        else right = mid - 1\n    }\n    return -1\n}`
+    },
+    swift: {
+      buggy: `func binarySearch(_ arr: [Int], _ size: Int, _ target: Int) -> Int {\n    var left = 0\n    var right = size - 1\n    while left < right {\n        let mid = left + (right - left) / 2\n        if arr[mid] == target {\n            return mid\n        }\n        if arr[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    return -1\n}`,
+      correct: `func binarySearch(_ arr: [Int], _ size: Int, _ target: Int) -> Int {\n    var left = 0\n    var right = size - 1\n    while left <= right {\n        let mid = left + (right - left) / 2\n        if arr[mid] == target {\n            return mid\n        }\n        if arr[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    return -1\n}`
+    },
+    php: {
+      buggy: `<?php\nfunction binarySearch($arr, $size, $target) {\n    $left = 0;\n    $right = $size - 1;\n    while ($left < $right) {\n        $mid = $left + intdiv($right - $left, 2);\n        if ($arr[$mid] == $target) return $mid;\n        if ($arr[$mid] < $target) $left = $mid + 1;\n        else $right = $mid - 1;\n    }\n    return -1;\n}`,
+      correct: `<?php\nfunction binarySearch($arr, $size, $target) {\n    $left = 0;\n    $right = $size - 1;\n    while ($left <= $right) {\n        $mid = $left + intdiv($right - $left, 2);\n        if ($arr[$mid] == $target) return $mid;\n        if ($arr[$mid] < $target) $left = $mid + 1;\n        else $right = $mid - 1;\n    }\n    return -1;\n}`
+    },
+    ruby: {
+      buggy: `def binary_search(arr, size, target)\n  left = 0\n  right = size - 1\n  while left < right\n    mid = left + (right - left) / 2\n    if arr[mid] == target\n      return mid\n    end\n    if arr[mid] < target\n      left = mid + 1\n    else\n      right = mid - 1\n    end\n  end\n  return -1\nend`,
+      correct: `def binary_search(arr, size, target)\n  left = 0\n  right = size - 1\n  while left <= right\n    mid = left + (right - left) / 2\n    if arr[mid] == target\n      return mid\n    end\n    if arr[mid] < target\n      left = mid + 1\n    else\n      right = mid - 1\n    end\n  end\n  return -1\nend`
+    }
   }
 };
 
@@ -514,7 +759,9 @@ const masteryTracker = {
   find_max: 'identified',
   count_vowels: 'identified',
   even_sum: 'identified',
-  reverse_list: 'identified'
+  reverse_list: 'identified',
+  sum_digits: 'identified',
+  binary_search: 'identified'
 };
 
 let currentFeedbackReport = null;
@@ -736,7 +983,20 @@ function replaceMultiLangSignatures(code) {
     .replace(/(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|void|function)\s+(?:findMax|find_max|FindMax)\s*\([^)]*\)[^\{;\n]*(?=\{)/g, 'function findMax(numbers, size) ')
     .replace(/(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|void|function)\s+(?:countVowels|count_vowels|CountVowels)\s*\([^)]*\)[^\{;\n]*(?=\{)/g, 'function countVowels(text) ')
     .replace(/(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|void|function)\s+(?:sumEvenNumbers|sum_even_numbers|SumEvenNumbers)\s*\([^)]*\)[^\{;\n]*(?=\{)/g, 'function sumEvenNumbers(arr, size) ')
-    .replace(/(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:void|fn|func|fun|function)\s+(?:reverseArray|reverse_array|ReverseArray)\s*\([^)]*\)[^\{;\n]*(?=\{)/g, 'function reverseArray(arr, size, result) ');
+    .replace(/(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:void|fn|func|fun|function)\s+(?:reverseArray|reverse_array|ReverseArray)\s*\([^)]*\)[^\{;\n]*(?=\{)/g, 'function reverseArray(arr, size, result) ')
+    .replace(/(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:sumDigits|sum_digits|SumDigits)\s*\(([^)]*)\)[^\{;\n]*(?=\{)/g, (_, p) => (/\bnInput\b/.test(p) ? 'function sumDigits(nInput) ' : 'function sumDigits(n) '))
+    .replace(/(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:binarySearch|binary_search|BinarySearch)\s*\([^)]*\)[^\{;\n]*(?=\{)/g, 'function binarySearch(arr, size, target) ');
+}
+
+function applyIntDivForApp(js) {
+  const withoutComments = js
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((line) => stripLineCommentForLang(line, '//'))
+    .join('\n');
+  return withoutComments
+    .replace(/(\w+)\s*\/=\s*([^;\n]+)/g, '$1 = Math.trunc(($1) / ($2))')
+    .replace(/([A-Za-z_]\w*|\([^()]+\)|\d+)\s*\/\s*([A-Za-z_]\w*|\([^()]+\)|\d+)/g, 'Math.trunc(($1) / ($2))');
 }
 
 function transpilePythonToJs(code, challengeKey) {
@@ -744,13 +1004,17 @@ function transpilePythonToJs(code, challengeKey) {
     find_max: 'findMax(numbers, size)',
     count_vowels: 'countVowels(text)',
     even_sum: 'sumEvenNumbers(arr, size)',
-    reverse_list: 'reverseArray(arr, size, result)'
+    reverse_list: 'reverseArray(arr, size, result)',
+    sum_digits: 'sumDigits(n)',
+    binary_search: 'binarySearch(arr, size, target)'
   };
   const expr = (s) => s
     .replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null')
     .replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\s+/g, '!')
     .replace(/\blen\s*\(([^)]+)\)/g, '($1).length')
+    .replace(/\babs\s*\(([^)]+)\)/g, 'Math.abs($1)')
     .replace(/\.lower\s*\(\s*\)/g, '.toLowerCase()')
+    .replace(/([A-Za-z_]\w*|\([^()]+\)|\d+)\s*\/\/\s*([A-Za-z_]\w*|\([^()]+\)|\d+)/g, 'Math.floor(($1) / ($2))')
     .replace(/(\w+)\s+not\s+in\s+\(([^)]+)\)/g, '![$2].includes($1)')
     .replace(/(\w+)\s+in\s+\(([^)]+)\)/g, '[$2].includes($1)')
     .replace(/(\w+)\s+in\s+\[([^\]]+)\]/g, '[$2].includes($1)')
@@ -758,7 +1022,7 @@ function transpilePythonToJs(code, challengeKey) {
 
   const out = [];
   const indentStack = [0];
-  const declared = new Set(['numbers', 'size', 'text', 'arr', 'result']);
+  const declared = new Set(['numbers', 'size', 'text', 'arr', 'result', 'n', 'target']);
   for (const rawLine of code.split('\n')) {
     const clean = stripLineCommentForLang(rawLine, '#').replace(/\s+$/, '');
     if (!clean.trim()) continue;
@@ -779,6 +1043,9 @@ function transpilePythonToJs(code, challengeKey) {
       indentStack.push(indent + 1);
     } else if (t.startsWith('if ') && t.endsWith(':')) {
       out.push(`if (${expr(t.slice(3, -1).trim())}) {`);
+      indentStack.push(indent + 1);
+    } else if (t.startsWith('while ') && t.endsWith(':')) {
+      out.push(`while (${expr(t.slice(6, -1).trim())}) {`);
       indentStack.push(indent + 1);
     } else if (/^for\s+(\w+)\s+in\s+range\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*:$/.test(t)) {
       const m = t.match(/^for\s+(\w+)\s+in\s+range\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)\s*:$/);
@@ -817,10 +1084,12 @@ function transpileRubyToJs(code, challengeKey) {
     find_max: 'findMax(numbers, size)',
     count_vowels: 'countVowels(text)',
     even_sum: 'sumEvenNumbers(arr, size)',
-    reverse_list: 'reverseArray(arr, size, result)'
+    reverse_list: 'reverseArray(arr, size, result)',
+    sum_digits: 'sumDigits(n)',
+    binary_search: 'binarySearch(arr, size, target)'
   };
   const out = [];
-  const declared = new Set(['numbers', 'size', 'text', 'arr', 'result']);
+  const declared = new Set(['numbers', 'size', 'text', 'arr', 'result', 'n', 'target']);
   for (const rawLine of code.split('\n')) {
     const t = stripLineCommentForLang(rawLine, '#').trim();
     if (!t) continue;
@@ -834,6 +1103,8 @@ function transpileRubyToJs(code, challengeKey) {
       out.push(`} else if (${t.slice(6).replace(/\.downcase/g, '.toLowerCase()')}) {`);
     } else if (t.startsWith('if ')) {
       out.push(`if (${t.slice(3).replace(/\.downcase/g, '.toLowerCase()')}) {`);
+    } else if (t.startsWith('while ')) {
+      out.push(`while (${t.slice(6).replace(/\.downcase/g, '.toLowerCase()')}) {`);
     } else if (/^for\s+(\w+)\s+in\s+([^\s.]+)\.\.\.([^\s]+)$/.test(t)) {
       const m = t.match(/^for\s+(\w+)\s+in\s+([^\s.]+)\.\.\.([^\s]+)$/);
       declared.add(m[1]);
@@ -871,9 +1142,9 @@ function compileAndRunSolution(code, language, challengeKey) {
   } else if (language === 'python') {
     js = transpilePythonToJs(code, challengeKey);
   } else if (language === 'ruby') {
-    js = transpileRubyToJs(code, challengeKey);
+    js = applyIntDivForApp(transpileRubyToJs(code, challengeKey));
   } else if (language === 'go') {
-    js = replaceMultiLangSignatures(
+    js = applyIntDivForApp(replaceMultiLangSignatures(
       code.replace(/^\s*package\s+\w+\s*$/gm, '').replace(/^\s*import\s*\([\s\S]*?\)\s*$/gm, '').replace(/^\s*import\s+"[^"]+"\s*$/gm, '')
     )
       .replace(/unicode\.ToLower\s*\(/g, '__tolower(')
@@ -881,13 +1152,16 @@ function compileAndRunSolution(code, language, challengeKey) {
       .replace(/\blen\s*\(([^)]+)\)/g, '($1).length')
       .replace(/for\s+_,\s*(\w+)\s*:=\s*range\s+([^\{]+)\{/g, 'for (let $1 of $2) {')
       .replace(/for\s+(\w+)\s*:=\s*([^;]+);\s*([^;]+);\s*([^\{]+)\{/g, 'for (let $1 = $2; $3; $4) {')
+      .replace(/\bfor\s+(?!\()([^;\{]+)\{/g, 'while ($1) {')
       .replace(/\bvar\s+(\w+)\s+\w+\s*=/g, 'let $1 =')
       .replace(/^(\s*)(\w+)\s*:=/gm, '$1let $2 =')
       .replace(/\belse\s+if\s+([^\{]+)\{/g, 'else if ($1) {')
-      .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {');
+      .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {'));
   } else if (language === 'rust') {
-    js = replaceMultiLangSignatures(code)
+    js = applyIntDivForApp(replaceMultiLangSignatures(code)
+      .replace(/\blet\s+(?:mut\s+)?(\w+)\s*:\s*[A-Za-z0-9_]+\s*=/g, 'let $1 =')
       .replace(/\blet\s+mut\s+/g, 'let ')
+      .replace(/\s+as\s+(?:i32|usize|isize)\b/g, '')
       .replace(/\.to_ascii_lowercase\s*\(\s*\)/g, '.toLowerCase()')
       .replace(/\.to_lowercase\s*\(\s*\)/g, '.toLowerCase()')
       .replace(/\.chars\s*\(\s*\)/g, '')
@@ -895,31 +1169,34 @@ function compileAndRunSolution(code, language, challengeKey) {
       .replace(/for\s+(\w+)\s+in\s+([^.\s]+)\.\.=([^\{]+)\{/g, 'for (let $1 = $2; $1 <= $3; $1++) {')
       .replace(/for\s+(\w+)\s+in\s+([^.\s]+)\.\.([^\{]+)\{/g, 'for (let $1 = $2; $1 < $3; $1++) {')
       .replace(/for\s+(\w+)\s+in\s+([^\{]+)\{/g, 'for (let $1 of $2) {')
+      .replace(/\bwhile\s+([^\{]+)\{/g, 'while ($1) {')
       .replace(/\belse\s+if\s+([^\{]+)\{/g, 'else if ($1) {')
-      .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {');
+      .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {'));
   } else if (language === 'kotlin') {
-    js = replaceMultiLangSignatures(code)
+    js = applyIntDivForApp(replaceMultiLangSignatures(code)
       .replace(/\b(?:val|var)\s+/g, 'let ')
       .replace(/\.lowercaseChar\s*\(\s*\)/g, '.toLowerCase()')
       .replace(/\.lowercase\s*\(\s*\)/g, '.toLowerCase()')
       .replace(/(\w+)\.size\b/g, '$1.length')
       .replace(/for\s*\(\s*(\w+)\s+in\s+([^)]+?)\s+until\s+([^)]+)\s*\)/g, 'for (let $1 = $2; $1 < $3; $1++)')
       .replace(/for\s*\(\s*(\w+)\s+in\s+([^)]+?)\.\.([^)]+)\s*\)/g, 'for (let $1 = $2; $1 <= $3; $1++)')
-      .replace(/for\s*\(\s*(\w+)\s+in\s+([^)]+)\s*\)/g, 'for (let $1 of $2)');
+      .replace(/for\s*\(\s*(\w+)\s+in\s+([^)]+)\s*\)/g, 'for (let $1 of $2)'));
   } else if (language === 'swift') {
-    js = replaceMultiLangSignatures(code)
+    js = applyIntDivForApp(replaceMultiLangSignatures(code)
       .replace(/\b(?:var|let)\s+/g, 'let ')
       .replace(/\.lowercased\s*\(\s*\)/g, '.toLowerCase()')
       .replace(/\.count\b/g, '.length')
       .replace(/for\s+(\w+)\s+in\s+([^.\s]+)\.\.\.([^\{]+)\{/g, 'for (let $1 = $2; $1 <= $3; $1++) {')
       .replace(/for\s+(\w+)\s+in\s+([^.\s]+)\.\.<([^\{]+)\{/g, 'for (let $1 = $2; $1 < $3; $1++) {')
       .replace(/for\s+(\w+)\s+in\s+([^\{]+)\{/g, 'for (let $1 of $2) {')
+      .replace(/\bwhile\s+([^\{]+)\{/g, 'while ($1) {')
       .replace(/\belse\s+if\s+([^\{]+)\{/g, 'else if ($1) {')
-      .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {');
+      .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {'));
   } else if (language === 'php') {
-    const declared = new Set(['numbers', 'size', 'text', 'arr', 'result', 'i']);
+    const declared = new Set(['numbers', 'size', 'text', 'arr', 'result', 'i', 'n', 'target']);
     js = code
       .replace(/<\?php/gi, '').replace(/\?>/g, '').replace(/&\$/g, '$').replace(/\$([A-Za-z_]\w*)/g, '$1')
+      .replace(/\bintdiv\s*\(([^,]+),\s*([^)]+)\)/g, 'Math.trunc(($1) / ($2))')
       .replace(/\b(?:count|strlen)\s*\(([^)]+)\)/g, '($1).length')
       .replace(/\bstrtolower\s*\(([^)]+)\)/g, 'String($1).toLowerCase()')
       .replace(/for\s*\(\s*(\w+)\s*=/g, 'for (let $1 =')
@@ -929,15 +1206,14 @@ function compileAndRunSolution(code, language, challengeKey) {
         return l;
       }).join('\n');
   } else {
-    js = code
-      .replace(/#include\s*<.*?>/g, '').replace(/#include\s*".*?"/g, '')
-      .replace(/using\s+namespace\s+\w+\s*;/g, '')
-      .replace(/^\s*import\s+[^;]+;/gm, '').replace(/^\s*using\s+[^;]+;/gm, '');
-    if (language === 'java' || language === 'csharp') {
-      const classRx = /^\s*(?:public\s+|internal\s+)?class\s+\w+\s*\{/m;
-      if (classRx.test(js)) js = js.replace(classRx, '').replace(/\}\s*$/, '');
-    }
-    js = replaceMultiLangSignatures(js)
+    js = applyIntDivForApp(replaceMultiLangSignatures(
+      code
+        .replace(/#include\s*<.*?>/g, '').replace(/#include\s*".*?"/g, '')
+        .replace(/using\s+namespace\s+\w+\s*;/g, '')
+        .replace(/^\s*import\s+[^;]+;/gm, '').replace(/^\s*using\s+[^;]+;/gm, '')
+        .replace(language === 'java' || language === 'csharp' ? /^\s*(?:public\s+|internal\s+)?class\s+\w+\s*\{/m : /$^/, '')
+        .replace(language === 'java' || language === 'csharp' ? /\}\s*$/ : /$^/, '')
+    )
       .replace(/std::tolower\s*\(/g, '__tolower(')
       .replace(/\btolower\s*\(/g, '__tolower(')
       .replace(/Character\.toLowerCase\s*\(/g, '__tolower(')
@@ -951,12 +1227,14 @@ function compileAndRunSolution(code, language, challengeKey) {
       .replace(/\.size\s*\(\s*\)/g, '.length')
       .replace(/\.length\s*\(\s*\)/g, '.length')
       .replace(/\.Length\b/g, '.length')
-      .replace(/\b(?:const\s+)?(?:std::)?(?:vector\s*<[^>]+>|string|String|int\[\]|size_t|int|char|float|double|long|boolean|bool|var)\s*&?\s+/g, 'let ');
+      .replace(/\b(?:const\s+)?(?:std::)?(?:vector\s*<[^>]+>|string|String|int\[\]|size_t|int|char|float|double|long|boolean|bool|var)\s*&?\s+/g, 'let '));
   }
 
   const fnName = challengeKey === 'find_max' ? 'findMax' :
                  challengeKey === 'count_vowels' ? 'countVowels' :
-                 challengeKey === 'even_sum' ? 'sumEvenNumbers' : 'reverseArray';
+                 challengeKey === 'even_sum' ? 'sumEvenNumbers' :
+                 challengeKey === 'sum_digits' ? 'sumDigits' :
+                 challengeKey === 'binary_search' ? 'binarySearch' : 'reverseArray';
 
   const helper = `const __tolower = (c) => (typeof c === 'number' ? String.fromCharCode(c).toLowerCase() : String(c).toLowerCase());`;
   const sandbox = new Function(`${helper}\n${js};\nreturn ${fnName};`);
@@ -1294,6 +1572,56 @@ function generateFormativeFeedback(code, passed, total, compileError = null) {
       why = "Ensure you check both `num > 0` and `num % 2 == 0`.";
       improvement = "Verify that negative even numbers (like -2, -6) are not added to the total.";
       nextStep = "Test with `{-2, 4, -6, 8}` to verify that only 4 and 8 are summed.";
+    }
+  }
+
+  // ================= LAB 5: SUM DIGITS =================
+  else if (currentChallengeKey === 'sum_digits') {
+    const hasPosGuardOnly = /\b(?:while|for)\s*\(?\s*n\s*>\s*0\b/.test(code) && !/\bn\s*<\s*0\b/.test(code);
+
+    if (passed === total) {
+      wellDone = `Great work in ${langName}! You normalized negative inputs before extracting digits with \`% 10\` and integer division.`;
+      problem = "None detected. Positive, negative, zero, and single-digit inputs all passed cleanly.";
+      why = "Normalizing `if (n < 0) n = -n;` ensures negative numbers enter `while (n > 0)` and sum their positive digit magnitudes cleanly.";
+      improvement = "Clean logic! Note that in 32-bit C, `INT_MIN` is the only edge case where `-n` would overflow signed `int`.";
+      nextStep = "Click 'Mastery Check' to explain sign normalization and modulo arithmetic.";
+    } else if (hasPosGuardOnly) {
+      wellDone = `Your ${langName} loop correctly sums digits for positive numbers like \`1234\` (returns \`10\`) and handles \`0\`.`;
+      problem = "Failed on negative integers: `-456` returned `0` instead of `15`, and `-9` returned `0` instead of `9`.";
+      why = "The loop guard `n > 0` evaluates to false immediately when `n` is negative, so the digit-extraction loop never executes.";
+      improvement = "Normalize negative inputs before the loop: add `if (n < 0) { n = -n; }` (or equivalent in your language).";
+      nextStep = "Add the negative-number normalization guard and click 'Run Tests & Diagnose'.";
+    } else {
+      wellDone = `Function structure in ${langName} is set up.`;
+      problem = `Passed ${passed} of ${total} tests.`;
+      why = "Verify both sign normalization (`n < 0`) and integer division when stripping the last digit (`n = n / 10`).";
+      improvement = "Ensure `% 10` extracts the last digit and integer division drops it on every iteration.";
+      nextStep = "Test with `-456` and `1234` and re-run.";
+    }
+  }
+
+  // ================= LAB 6: BINARY SEARCH =================
+  else if (currentChallengeKey === 'binary_search') {
+    const usesStrictLT = /\b(?:while|for)\s*\(?\s*left\s*<\s*right\b/.test(code);
+
+    if (passed === total) {
+      wellDone = `Excellent ${langName} binary search! Using \`left <= right\` checks the full closed interval \`[left, right]\`.`;
+      problem = "Zero flaws. Middle targets, tail elements, single-element arrays, and missing targets all passed.";
+      why = "Because `right` starts at `size - 1`, the interval is closed. Checking `left <= right` ensures the final 1-element window (`left == right`) is inspected before returning `-1`.";
+      improvement = "Using `left + (right - left) / 2` also prevents integer overflow on large arrays.";
+      nextStep = "Click 'Mastery Check' to defend closed vs half-open binary search intervals.";
+    } else if (usesStrictLT) {
+      wellDone = `Your ${langName} midpoint calculation and \`left\` / \`right\` narrowing logic find middle targets like \`5\` in \`{1, 3, 5, 7, 9}\`.`;
+      problem = "Failed on tail and single-element tests: `{2, 4, 6, 8}` (target `8`) returned `-1` instead of `3`, and `{7}` (target `7`) returned `-1` instead of `0`.";
+      why = "Your loop uses `left < right` while `right` starts at `size - 1`. Whenever the search window shrinks to 1 element (`left == right`), the loop exits without checking `arr[left]`!";
+      improvement = "Change the loop condition from `left < right` to `left <= right`.";
+      nextStep = "Update `left < right` to `left <= right` and click 'Run Tests & Diagnose'.";
+    } else {
+      wellDone = `Binary search skeleton in ${langName} is in place.`;
+      problem = `Passed ${passed} of ${total} tests.`;
+      why = "Check that `left <= right`, `mid` uses integer division, and `left = mid + 1` / `right = mid - 1` advance strictly.";
+      improvement = "Trace `{7}` with `target = 7` and `{2, 4, 6, 8}` with `target = 8` step by step.";
+      nextStep = "Re-run diagnostics after verifying your bounds.";
     }
   }
 

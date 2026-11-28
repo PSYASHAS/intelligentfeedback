@@ -6,6 +6,8 @@ const CHALLENGE_FN_MAP: Record<string, string> = {
   count_vowels: 'countVowels',
   even_sum: 'sumEvenNumbers',
   reverse_list: 'reverseArray',
+  sum_digits: 'sumDigits',
+  binary_search: 'binarySearch',
 };
 
 const PYTHON_FN_MAP: Record<string, string> = {
@@ -13,6 +15,8 @@ const PYTHON_FN_MAP: Record<string, string> = {
   count_vowels: 'countVowels(text)',
   even_sum: 'sumEvenNumbers(arr, size)',
   reverse_list: 'reverseArray(arr, size, result)',
+  sum_digits: 'sumDigits(n)',
+  binary_search: 'binarySearch(arr, size, target)',
 };
 
 function getTargetFnName(challengeId: string): string {
@@ -51,6 +55,29 @@ function replaceFunctionSignatures(code: string): string {
     .replace(
       /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:void|fn|func|fun|function)\s+(?:reverseArray|reverse_array|ReverseArray)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
       'function reverseArray(arr, size, result) '
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:sumDigits|sum_digits|SumDigits)\s*\(([^)]*)\)[^\{;\n]*(?=\{)/g,
+      (_, params) => (/\bnInput\b/.test(params) ? 'function sumDigits(nInput) ' : 'function sumDigits(n) ')
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:binarySearch|binary_search|BinarySearch)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
+      'function binarySearch(arr, size, target) '
+    );
+}
+
+function applyIntegerDivision(js: string): string {
+  const withoutComments = js
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((line) => stripLineComment(line, '//'))
+    .join('\n');
+
+  return withoutComments
+    .replace(/(\w+)\s*\/=\s*([^;\n]+)/g, '$1 = Math.trunc(($1) / ($2))')
+    .replace(
+      /([A-Za-z_]\w*|\([^()]+\)|\d+)\s*\/\s*([A-Za-z_]\w*|\([^()]+\)|\d+)/g,
+      'Math.trunc(($1) / ($2))'
     );
 }
 
@@ -183,7 +210,7 @@ function transpileCStyle(code: string, language: ProgrammingLanguage): string {
     .replace(/\bforeach\s*\(\s*(?:var|char|int|string|String)\s+(\w+)\s+in\s+([^)]+)\)/g, 'for (let $1 of $2)')
     .replace(/\b(?:const\s+)?(?:std::)?(?:vector\s*<[^>]+>|string|String|int\[\]|size_t|int|char|float|double|long|boolean|bool|var)\s*&?\s+/g, 'let ');
 
-  return js;
+  return applyIntegerDivision(js);
 }
 
 function transpileGo(code: string): string {
@@ -198,17 +225,20 @@ function transpileGo(code: string): string {
     .replace(/\blen\s*\(([^)]+)\)/g, '($1).length')
     .replace(/for\s+_,\s*(\w+)\s*:=\s*range\s+([^\{]+)\{/g, 'for (let $1 of $2) {')
     .replace(/for\s+(\w+)\s*:=\s*([^;]+);\s*([^;]+);\s*([^\{]+)\{/g, 'for (let $1 = $2; $3; $4) {')
+    .replace(/\bfor\s+(?!\()([^;\{]+)\{/g, 'while ($1) {')
     .replace(/\bvar\s+(\w+)\s+\w+\s*=/g, 'let $1 =')
     .replace(/^(\s*)(\w+)\s*:=/gm, '$1let $2 =')
     .replace(/\belse\s+if\s+([^\{]+)\{/g, 'else if ($1) {')
     .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {');
 
-  return js;
+  return applyIntegerDivision(js);
 }
 
 function transpileRust(code: string): string {
   let js = replaceFunctionSignatures(code)
+    .replace(/\blet\s+(?:mut\s+)?(\w+)\s*:\s*[A-Za-z0-9_]+\s*=/g, 'let $1 =')
     .replace(/\blet\s+mut\s+/g, 'let ')
+    .replace(/\s+as\s+(?:i32|usize|isize)\b/g, '')
     .replace(/\.to_ascii_lowercase\s*\(\s*\)/g, '.toLowerCase()')
     .replace(/\.to_lowercase\s*\(\s*\)/g, '.toLowerCase()')
     .replace(/\.chars\s*\(\s*\)/g, '')
@@ -216,10 +246,11 @@ function transpileRust(code: string): string {
     .replace(/for\s+(\w+)\s+in\s+([^.\s]+)\.\.=([^\{]+)\{/g, 'for (let $1 = $2; $1 <= $3; $1++) {')
     .replace(/for\s+(\w+)\s+in\s+([^.\s]+)\.\.([^\{]+)\{/g, 'for (let $1 = $2; $1 < $3; $1++) {')
     .replace(/for\s+(\w+)\s+in\s+([^\{]+)\{/g, 'for (let $1 of $2) {')
+    .replace(/\bwhile\s+([^\{]+)\{/g, 'while ($1) {')
     .replace(/\belse\s+if\s+([^\{]+)\{/g, 'else if ($1) {')
     .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {');
 
-  return js;
+  return applyIntegerDivision(js);
 }
 
 function transpileKotlin(code: string): string {
@@ -232,7 +263,7 @@ function transpileKotlin(code: string): string {
     .replace(/for\s*\(\s*(\w+)\s+in\s+([^)]+?)\.\.([^)]+)\s*\)/g, 'for (let $1 = $2; $1 <= $3; $1++)')
     .replace(/for\s*\(\s*(\w+)\s+in\s+([^)]+)\s*\)/g, 'for (let $1 of $2)');
 
-  return js;
+  return applyIntegerDivision(js);
 }
 
 function transpileSwift(code: string): string {
@@ -243,10 +274,11 @@ function transpileSwift(code: string): string {
     .replace(/for\s+(\w+)\s+in\s+([^.\s]+)\.\.\.([^\{]+)\{/g, 'for (let $1 = $2; $1 <= $3; $1++) {')
     .replace(/for\s+(\w+)\s+in\s+([^.\s]+)\.\.<([^\{]+)\{/g, 'for (let $1 = $2; $1 < $3; $1++) {')
     .replace(/for\s+(\w+)\s+in\s+([^\{]+)\{/g, 'for (let $1 of $2) {')
+    .replace(/\bwhile\s+([^\{]+)\{/g, 'while ($1) {')
     .replace(/\belse\s+if\s+([^\{]+)\{/g, 'else if ($1) {')
     .replace(/\bif\s+([^\{]+)\{/g, 'if ($1) {');
 
-  return js;
+  return applyIntegerDivision(js);
 }
 
 function transpilePhp(code: string): string {
@@ -255,13 +287,14 @@ function transpilePhp(code: string): string {
     .replace(/\?>/g, '')
     .replace(/&\$/g, '$')
     .replace(/\$([A-Za-z_]\w*)/g, '$1')
+    .replace(/\bintdiv\s*\(([^,]+),\s*([^)]+)\)/g, 'Math.trunc(($1) / ($2))')
     .replace(/\b(?:count|strlen)\s*\(([^)]+)\)/g, '($1).length')
     .replace(/\bstrtolower\s*\(([^)]+)\)/g, 'String($1).toLowerCase()')
     .replace(/\bisset\s*\(([^)]+)\)/g, '($1 !== undefined)')
     .replace(/for\s*\(\s*(\w+)\s*=/g, 'for (let $1 =');
 
   // Ensure local scalar assignments declare with let on first assignment
-  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result', 'i']);
+  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result', 'i', 'n', 'target']);
   js = js
     .split('\n')
     .map((line) => {
@@ -286,7 +319,12 @@ function transpilePythonExpr(expr: string): string {
     .replace(/\bor\b/g, '||')
     .replace(/\bnot\s+/g, '!')
     .replace(/\blen\s*\(([^)]+)\)/g, '($1).length')
+    .replace(/\babs\s*\(([^)]+)\)/g, 'Math.abs($1)')
     .replace(/\.lower\s*\(\s*\)/g, '.toLowerCase()')
+    .replace(
+      /([A-Za-z_]\w*|\([^()]+\)|\d+)\s*\/\/\s*([A-Za-z_]\w*|\([^()]+\)|\d+)/g,
+      'Math.floor(($1) / ($2))'
+    )
     .replace(/(\w+)\s+not\s+in\s+\(([^)]+)\)/g, '![$2].includes($1)')
     .replace(/(\w+)\s+in\s+\(([^)]+)\)/g, '[$2].includes($1)')
     .replace(/(\w+)\s+in\s+\[([^\]]+)\]/g, '[$2].includes($1)')
@@ -297,7 +335,7 @@ function transpilePython(code: string, challengeId: string): string {
   const rawLines = code.split('\n');
   const out: string[] = [];
   const indentStack: number[] = [0];
-  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result']);
+  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result', 'n', 'target']);
 
   for (const rawLine of rawLines) {
     const clean = stripLineComment(rawLine, '#').replace(/\s+$/, '');
@@ -334,6 +372,13 @@ function transpilePython(code: string, challengeId: string): string {
     if (trimmed.startsWith('if ') && trimmed.endsWith(':')) {
       const cond = transpilePythonExpr(trimmed.slice(3, -1).trim());
       out.push(`if (${cond}) {`);
+      indentStack.push(indent + 1);
+      continue;
+    }
+
+    if (trimmed.startsWith('while ') && trimmed.endsWith(':')) {
+      const cond = transpilePythonExpr(trimmed.slice(6, -1).trim());
+      out.push(`while (${cond}) {`);
       indentStack.push(indent + 1);
       continue;
     }
@@ -385,7 +430,7 @@ function transpilePython(code: string, challengeId: string): string {
 function transpileRuby(code: string, challengeId: string): string {
   const rawLines = code.split('\n');
   const out: string[] = [];
-  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result']);
+  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result', 'n', 'target']);
 
   for (const rawLine of rawLines) {
     const clean = stripLineComment(rawLine, '#').trim();
@@ -416,6 +461,12 @@ function transpileRuby(code: string, challengeId: string): string {
     if (clean.startsWith('if ')) {
       const cond = clean.slice(3).replace(/\.downcase/g, '.toLowerCase()');
       out.push(`if (${cond}) {`);
+      continue;
+    }
+
+    if (clean.startsWith('while ')) {
+      const cond = clean.slice(6).replace(/\.downcase/g, '.toLowerCase()');
+      out.push(`while (${cond}) {`);
       continue;
     }
 
@@ -452,7 +503,7 @@ function transpileRuby(code: string, challengeId: string): string {
     out.push(`${stmt};`);
   }
 
-  return out.join('\n');
+  return applyIntegerDivision(out.join('\n'));
 }
 
 export function compileAndRunSolution(
