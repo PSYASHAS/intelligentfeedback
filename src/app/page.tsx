@@ -9,12 +9,13 @@ import {
   TelemetryMetric 
 } from '@/lib/types';
 import { TelemetryTracker } from '@/lib/telemetry';
-import { Navbar } from '@/components/Navbar';
+import { Navbar, ViewMode } from '@/components/Navbar';
 import { ProblemStatement } from '@/components/ProblemStatement';
 import { CodeEditor } from '@/components/CodeEditor';
 import { TestRunnerPanel } from '@/components/TestRunnerPanel';
 import { IntelligentFeedback } from '@/components/IntelligentFeedback';
 import { SocraticDefenseModal } from '@/components/SocraticDefenseModal';
+import { EducatorView } from '@/components/EducatorView';
 import { ChevronUp, ChevronDown, Code2, Sparkles } from 'lucide-react';
 
 export default function AssessmentStudio() {
@@ -23,6 +24,9 @@ export default function AssessmentStudio() {
 
   const [language, setLanguage] = useState<ProgrammingLanguage>('c');
   const [codeMode, setCodeMode] = useState<'buggy' | 'correct'>('buggy');
+  
+  // View mode: student workspace vs educator analytics
+  const [mode, setMode] = useState<ViewMode>('student');
   const [code, setCode] = useState<string>(currentChallenge.starterCode.c);
 
   // Execution & Feedback states
@@ -219,10 +223,16 @@ export default function AssessmentStudio() {
         currentChallengeId={currentChallengeId}
         onSelectChallenge={setCurrentChallengeId}
         authenticityScore={feedbackReport?.authenticityConfidence ?? 90}
+        mode={mode}
+        onModeChange={setMode}
       />
 
-      {/* Main 3-Column Studio Layout */}
+      {/* Main Studio Layout */}
       <main className="studio-main flex-1 w-full mx-auto">
+        {mode === 'educator' ? (
+          <EducatorView challenge={currentChallenge} />
+        ) : (
+          <>
         <div className="studio-intro">
           <div>
             <div className="eyebrow"><span className="live-dot" /> YOUR LEARNING STUDIO <span className="eyebrow-sep">/</span> SEMESTER 1 CODING</div>
@@ -299,6 +309,8 @@ export default function AssessmentStudio() {
             />
           </section>
         </div>
+          </>
+        )}
       </main>
 
       {/* Socratic Defense Modal */}

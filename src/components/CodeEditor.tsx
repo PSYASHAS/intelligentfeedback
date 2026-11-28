@@ -1,8 +1,15 @@
 'use client';
 
 import React, { useRef, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { Play, RotateCcw, ShieldCheck, Terminal, Copy, Check } from 'lucide-react';
 import { ProgrammingLanguage, SUPPORTED_LANGUAGES } from '@/lib/types';
+
+/** CodeMirror editor — loaded client-side only (no SSR) */
+const CodeEditorCM = dynamic(
+  () => import('./CodeEditorCM').then((m) => m.CodeEditorCM),
+  { ssr: false, loading: () => <div className="flex-1 p-3 font-mono text-xs text-slate-400">Loading editor…</div> }
+);
 
 interface CodeEditorProps {
   code: string;
@@ -33,43 +40,7 @@ export function CodeEditor({
   onKeystroke,
   onPaste,
 }: CodeEditorProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const gutterRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = React.useState(false);
-
-  const lines = code.split('\n');
-
-  const syncScroll = () => {
-    if (gutterRef.current && textareaRef.current) {
-      gutterRef.current.scrollTop = textareaRef.current.scrollTop;
-    }
-  };
-
-  useEffect(() => {
-    syncScroll();
-  }, [code]);
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    onKeystroke(e.key);
-
-    // Support Tab indentation
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      const target = e.currentTarget;
-      const start = target.selectionStart;
-      const end = target.selectionEnd;
-      const newCode = code.substring(0, start) + '  ' + code.substring(end);
-      onChange(newCode);
-      setTimeout(() => {
-        target.selectionStart = target.selectionEnd = start + 2;
-      }, 0);
-    }
-  };
-
-  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const pastedText = e.clipboardData.getData('text');
-    onPaste(pastedText);
-  };
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(code);
@@ -80,7 +51,7 @@ export function CodeEditor({
   return (
     <div className="h-full flex flex-col bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
       {/* Top Action Bar */}
-      <div className="flex items-center justify-between px-3 py-2 bg-slate-950/80 border-b border-slate-800 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-950/80 border-b border-slate-800 text-xs">
         <div className="flex items-center gap-2 flex-wrap">
           <Terminal className="h-4 w-4 text-indigo-400" />
           <span className="font-semibold text-slate-300">Workspace Editor</span>
@@ -125,7 +96,7 @@ export function CodeEditor({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={copyToClipboard}
             className="flex items-center gap-1 px-2 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs transition"
@@ -162,34 +133,14 @@ export function CodeEditor({
         </div>
       </div>
 
-      {/* Editor Body with line numbers */}
-      <div className="relative flex-1 flex min-h-0 overflow-hidden font-mono text-xs">
-        {/* Line Numbers */}
-        <div
-          ref={gutterRef}
-          aria-hidden="true"
-          className="select-none overflow-hidden py-3 px-2.5 bg-slate-950/60 text-slate-500 text-right min-w-[2.75rem] border-r border-slate-800/60 font-mono text-[11.5px] leading-5"
-        >
-          {lines.map((_, i) => (
-            <div key={i} className="h-5 leading-5">
-              {i + 1}
-            </div>
-          ))}
-          {/* Bottom spacer matches textarea horizontal scrollbar area */}
-          <div className="h-4" />
-        </div>
-
-        {/* Textarea */}
-        <textarea
-          ref={textareaRef}
-          value={code}
-          onChange={(e) => onChange(e.target.value)}
-          onScroll={syncScroll}
-          onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
-          spellCheck={false}
-          className="flex-1 p-3 bg-transparent text-slate-200 resize-none focus:outline-none font-mono text-[11.5px] leading-5 selection:bg-indigo-500/30 whitespace-pre overflow-auto"
-          placeholder="Type or refactor code here..."
+      {/* Editor Body — CodeMirror 6 with syntax highlighting */}
+      <div className="relative flex-1 min-h-0 overflow-hidden font-mono text-xs">
+        <CodeEditorCM
+          code={code}
+          onChange={onChange}
+          language={language}
+          onKeystroke={onKeystroke}
+          onPaste={onPaste}
         />
       </div>
     </div>

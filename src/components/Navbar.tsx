@@ -1,14 +1,18 @@
 'use client';
 
 import React from 'react';
-import { Brain, BookOpen, ChevronDown } from 'lucide-react';
+import { Brain, BookOpen, ChevronDown, GraduationCap, Code2 } from 'lucide-react';
 import { AssessmentChallenge } from '@/lib/types';
+
+export type ViewMode = 'student' | 'educator';
 
 interface NavbarProps {
   challenges: AssessmentChallenge[];
   currentChallengeId: string;
   onSelectChallenge: (id: string) => void;
   authenticityScore: number;
+  mode: ViewMode;
+  onModeChange: (mode: ViewMode) => void;
 }
 
 export function Navbar({
@@ -16,6 +20,8 @@ export function Navbar({
   currentChallengeId,
   onSelectChallenge,
   authenticityScore,
+  mode,
+  onModeChange,
 }: NavbarProps) {
   const current = challenges.find((c) => c.id === currentChallengeId);
 
@@ -49,6 +55,34 @@ export function Navbar({
           </select>
           <ChevronDown className="h-3.5 w-3.5" />
         </label>
+
+        {/* View Mode Toggle */}
+        <div className="flex items-center bg-[#202123] p-0.5 rounded-xl border border-white/[.08] gap-0.5">
+          <button
+            onClick={() => onModeChange('student')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
+              mode === 'student'
+                ? 'bg-[#7cdda6]/15 text-[#7cdda6] border border-[#7cdda6]/30 shadow-sm'
+                : 'text-[#6b706a] hover:text-[#9ea39e]'
+            }`}
+            title="Student Studio — work on coding challenges"
+          >
+            <Code2 size={12} />
+            Student Studio
+          </button>
+          <button
+            onClick={() => onModeChange('educator')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
+              mode === 'educator'
+                ? 'bg-violet-500/15 text-violet-300 border border-violet-500/30 shadow-sm'
+                : 'text-[#6b706a] hover:text-[#9ea39e]'
+            }`}
+            title="Educator Design View — Bloom's, AI-solvability, rubric"
+          >
+            <GraduationCap size={12} />
+            Educator View
+          </button>
+        </div>
 
         {/* Live Integrity & Socratic Status */}
         <div className="flex items-center gap-3">

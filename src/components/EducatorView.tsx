@@ -1,0 +1,280 @@
+'use client';
+
+import React from 'react';
+import { AssessmentChallenge, BloomLevel } from '@/lib/types';
+import {
+  Brain,
+  Bot,
+  BookOpen,
+  Layers,
+  AlertCircle,
+  Lightbulb,
+  ClipboardList,
+  MessageSquare,
+} from 'lucide-react';
+
+interface EducatorViewProps {
+  challenge: AssessmentChallenge;
+}
+
+// ─── Bloom's level metadata ──────────────────────────────────────────────────
+const BLOOM_META: Record<
+  BloomLevel,
+  { label: string; color: string; bg: string; verb: string; desc: string }
+> = {
+  remember: {
+    label: 'Remember',
+    color: 'text-sky-300',
+    bg: 'bg-sky-500/15 border-sky-500/30',
+    verb: 'Recall',
+    desc: 'Retrieve relevant syntax, keywords and primitives from memory.',
+  },
+  understand: {
+    label: 'Understand',
+    color: 'text-blue-300',
+    bg: 'bg-blue-500/15 border-blue-500/30',
+    verb: 'Explain',
+    desc: 'Interpret, classify and summarise code execution paths.',
+  },
+  apply: {
+    label: 'Apply',
+    color: 'text-violet-300',
+    bg: 'bg-violet-500/15 border-violet-500/30',
+    verb: 'Implement',
+    desc: 'Use known algorithms and structures to solve concrete problems.',
+  },
+  analyse: {
+    label: 'Analyse',
+    color: 'text-amber-300',
+    bg: 'bg-amber-500/15 border-amber-500/30',
+    verb: 'Debug',
+    desc: 'Differentiate, organise and attribute defects in a program.',
+  },
+  evaluate: {
+    label: 'Evaluate',
+    color: 'text-orange-300',
+    bg: 'bg-orange-500/15 border-orange-500/30',
+    verb: 'Judge',
+    desc: 'Assess correctness, efficiency and design trade-offs.',
+  },
+  create: {
+    label: 'Create',
+    color: 'text-rose-300',
+    bg: 'bg-rose-500/15 border-rose-500/30',
+    verb: 'Design',
+    desc: 'Produce original, modular solutions from requirements.',
+  },
+};
+
+// ─── AI-solvability colour helper ────────────────────────────────────────────
+function solvabilityColor(score: number): string {
+  if (score < 50) return 'text-emerald-400';
+  if (score < 65) return 'text-amber-400';
+  if (score < 75) return 'text-orange-400';
+  return 'text-rose-400';
+}
+
+function solvabilityBarColor(score: number): string {
+  if (score < 50) return 'bg-emerald-500';
+  if (score < 65) return 'bg-amber-500';
+  if (score < 75) return 'bg-orange-500';
+  return 'bg-rose-500';
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+export function EducatorView({ challenge }: EducatorViewProps) {
+  const bloom = BLOOM_META[challenge.bloomLevel];
+
+  return (
+    <div className="educator-view w-full max-w-[1740px] mx-auto px-4 py-8 space-y-6">
+      {/* ── Header banner ─────────────────────────────────────────────────── */}
+      <div className="flex items-center gap-3 px-5 py-4 rounded-2xl bg-[#202123] border border-white/[.07]">
+        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#7cdda6]/10 text-[#7cdda6]">
+          <Brain size={22} />
+        </div>
+        <div>
+          <div className="text-[11px] font-semibold text-[#7cdda6] uppercase tracking-widest">
+            Educator Design View
+          </div>
+          <h2 className="text-[15px] font-bold text-[#f3f3ef] leading-tight mt-0.5">
+            {challenge.title}
+          </h2>
+          <p className="text-[12px] text-[#929691] mt-0.5">{challenge.targetTopic}</p>
+        </div>
+        <div className="ml-auto hidden md:flex items-center gap-2 text-[11px] text-[#929691]">
+          <span className="font-medium">{challenge.difficulty}</span>
+        </div>
+      </div>
+
+      {/* ── 2-column grid: Bloom + AI-Solvability ─────────────────────────── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {/* Bloom's Taxonomy Card */}
+        <div className="edu-card rounded-2xl bg-[#1a1b1d] border border-white/[.07] p-5 space-y-4">
+          <div className="flex items-center gap-2 text-[12px] font-semibold text-[#9ea39e] uppercase tracking-wider">
+            <Layers size={15} className="text-[#7cdda6]" />
+            Bloom&#39;s Taxonomy Level
+          </div>
+
+          {/* Badge */}
+          <div
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-bold ${bloom.bg} ${bloom.color}`}
+          >
+            <BookOpen size={15} />
+            {bloom.label} — {bloom.verb}
+          </div>
+
+          <p className="text-[13px] text-[#c3c8c2] leading-relaxed">{bloom.desc}</p>
+
+          {/* Taxonomy ladder */}
+          <div className="space-y-1 mt-2">
+            {(Object.entries(BLOOM_META) as [BloomLevel, typeof bloom][]).map(([key, meta]) => (
+              <div
+                key={key}
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12px] transition-all ${
+                  key === challenge.bloomLevel
+                    ? `${meta.bg} ${meta.color} font-semibold ring-1 ring-inset ring-current/30`
+                    : 'text-[#6b706a] hover:text-[#9ea39e]'
+                }`}
+              >
+                <span className="w-20 shrink-0">{meta.label}</span>
+                <span className="text-[11px] opacity-70">{meta.desc}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* AI-Solvability Card */}
+        <div className="edu-card rounded-2xl bg-[#1a1b1d] border border-white/[.07] p-5 space-y-4">
+          <div className="flex items-center gap-2 text-[12px] font-semibold text-[#9ea39e] uppercase tracking-wider">
+            <Bot size={15} className="text-[#7cdda6]" />
+            AI-Solvability Meter
+          </div>
+
+          {/* Score dial */}
+          <div className="flex items-end gap-4">
+            <div className={`text-5xl font-black tabular-nums ${solvabilityColor(challenge.aiSolvability.score)}`}>
+              {challenge.aiSolvability.score}
+              <span className="text-2xl font-bold opacity-70">%</span>
+            </div>
+            <div className="flex-1 pb-1">
+              {/* Bar */}
+              <div className="h-3 bg-[#2a2b2d] rounded-full overflow-hidden mb-1.5">
+                <div
+                  className={`h-full rounded-full transition-all duration-700 ${solvabilityBarColor(challenge.aiSolvability.score)}`}
+                  style={{ width: `${challenge.aiSolvability.score}%` }}
+                />
+              </div>
+              <div className="flex justify-between text-[10px] text-[#6b706a]">
+                <span>Low</span>
+                <span>Medium</span>
+                <span>High</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            className={`inline-block px-3 py-1 rounded-full text-[11px] font-semibold border ${
+              challenge.aiSolvability.score < 50
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                : challenge.aiSolvability.score < 65
+                ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                : challenge.aiSolvability.score < 75
+                ? 'bg-orange-500/10 border-orange-500/30 text-orange-300'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+            }`}
+          >
+            {challenge.aiSolvability.category}
+          </div>
+
+          <div className="space-y-3 text-[12.5px]">
+            <div className="flex gap-2">
+              <span className="text-[#7cdda6] font-semibold shrink-0 w-28">Task Strength</span>
+              <span className="text-[#c3c8c2]">{challenge.aiSolvability.taskStrength}</span>
+            </div>
+            <div className="flex gap-2">
+              <span className="text-amber-400 font-semibold shrink-0 w-28">AI Limitation</span>
+              <span className="text-[#c3c8c2]">{challenge.aiSolvability.limitation}</span>
+            </div>
+            <div className="flex gap-2">
+              <span className="text-violet-300 font-semibold shrink-0 w-28">Enhancement</span>
+              <span className="text-[#c3c8c2]">{challenge.aiSolvability.suggestedImprovement}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Flaw Explanation ──────────────────────────────────────────────── */}
+      <div className="edu-card rounded-2xl bg-[#1a1b1d] border border-white/[.07] p-5 space-y-4">
+        <div className="flex items-center gap-2 text-[12px] font-semibold text-[#9ea39e] uppercase tracking-wider">
+          <AlertCircle size={15} className="text-rose-400" />
+          Beginner Flaw Analysis
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="rounded-xl bg-rose-500/8 border border-rose-500/20 p-4 space-y-1.5">
+            <div className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">Identified Mistake</div>
+            <p className="text-[13px] text-[#d6d9d5] leading-relaxed">{challenge.flawExplanation.identifiedMistake}</p>
+          </div>
+          <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 p-4 space-y-1.5">
+            <div className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Root Cause</div>
+            <p className="text-[13px] text-[#d6d9d5] leading-relaxed">{challenge.flawExplanation.rootCause}</p>
+          </div>
+          <div className="rounded-xl bg-emerald-500/8 border border-emerald-500/20 p-4 space-y-1.5">
+            <div className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Remediation</div>
+            <p className="text-[13px] text-[#d6d9d5] leading-relaxed">{challenge.flawExplanation.remediationSuggestion}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Rubric Criteria ───────────────────────────────────────────────── */}
+      <div className="edu-card rounded-2xl bg-[#1a1b1d] border border-white/[.07] p-5 space-y-4">
+        <div className="flex items-center gap-2 text-[12px] font-semibold text-[#9ea39e] uppercase tracking-wider">
+          <ClipboardList size={15} className="text-[#7cdda6]" />
+          Rubric Criteria Breakdown
+        </div>
+
+        <div className="overflow-x-auto rounded-xl">
+          <table className="w-full text-[13px] border-collapse">
+            <thead>
+              <tr className="border-b border-white/[.07] text-[11px] text-[#6b706a] uppercase tracking-wider">
+                <th className="text-left py-2.5 pr-4 font-semibold">Criterion</th>
+                <th className="text-right py-2.5 pr-4 font-semibold w-20">Weight</th>
+                <th className="text-left py-2.5 font-semibold">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {challenge.rubricCriteria.map((crit, i) => (
+                <tr
+                  key={i}
+                  className="border-b border-white/[.04] hover:bg-white/[.025] transition-colors"
+                >
+                  <td className="py-3 pr-4 font-medium text-[#e0e3df]">{crit.name}</td>
+                  <td className="py-3 pr-4 text-right">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#7cdda6]/10 text-[#7cdda6] font-bold text-[11px] border border-[#7cdda6]/20">
+                      {crit.weight}%
+                    </span>
+                  </td>
+                  <td className="py-3 text-[#9ea39e] leading-relaxed">{crit.description}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ── Reflection Prompt ─────────────────────────────────────────────── */}
+      <div className="edu-card rounded-2xl bg-gradient-to-br from-[#1c2320] to-[#1a1b1d] border border-[#7cdda6]/20 p-5 space-y-3">
+        <div className="flex items-center gap-2 text-[12px] font-semibold text-[#9ea39e] uppercase tracking-wider">
+          <MessageSquare size={15} className="text-[#7cdda6]" />
+          Educator Reflection Prompt
+        </div>
+        <div className="flex gap-3">
+          <Lightbulb size={18} className="text-[#7cdda6] mt-0.5 shrink-0" />
+          <p className="text-[14px] text-[#d6d9d5] leading-relaxed italic">
+            &ldquo;{challenge.reflectionPrompt}&rdquo;
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
