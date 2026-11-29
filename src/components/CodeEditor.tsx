@@ -117,11 +117,21 @@ export function CodeEditor({
             onClick={onExecute}
             disabled={isExecuting}
             className="flex items-center gap-1.5 px-3 py-1 rounded bg-[#65c994] hover:bg-[#82deae] disabled:opacity-50 text-[#132319] font-bold text-xs transition shadow-sm"
-            title="Compile C code directly to WebAssembly and run in browser"
+            title={language === 'c' ? 'Compile C code directly to WebAssembly and run in browser' : 'Run solution against automated test suite'}
           >
             <Play className="h-3 w-3 fill-current" />
-            <span>{isExecuting ? 'Compiling...' : 'Compile & Run (WASM)'}</span>
-            <span className="ml-0.5 px-1 py-0.2 rounded text-[9px] font-extrabold bg-[#132319] text-[#65c994]">WASM 1.0</span>
+            <span>
+              {isExecuting
+                ? language === 'c'
+                  ? 'Compiling...'
+                  : 'Running...'
+                : language === 'c'
+                ? 'Compile & Run (WASM)'
+                : 'Run Tests'}
+            </span>
+            <span className="ml-0.5 px-1 py-0.2 rounded text-[9px] font-extrabold bg-[#132319] text-[#65c994]">
+              {language === 'c' ? 'WASM 1.0' : 'Test Engine'}
+            </span>
           </button>
           <button
             onClick={onDefend}

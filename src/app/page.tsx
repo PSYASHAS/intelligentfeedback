@@ -27,6 +27,31 @@ export default function AssessmentStudio() {
   
   // View mode: student workspace vs educator analytics
   const [mode, setMode] = useState<ViewMode>('student');
+
+  // Mastery progress per lab (persisted to localStorage)
+  const [masteredIds, setMasteredIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('m2m_mastered_labs_v1');
+      if (saved) setMasteredIds(JSON.parse(saved));
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const markLabMastered = (challengeId: string) => {
+    setMasteredIds((prev) => {
+      if (prev.includes(challengeId)) return prev;
+      const next = [...prev, challengeId];
+      try {
+        localStorage.setItem('m2m_mastered_labs_v1', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
   const [code, setCode] = useState<string>(currentChallenge.starterCode.c);
 
   // Execution & Feedback states
@@ -202,6 +227,9 @@ export default function AssessmentStudio() {
   };
 
   const handleDefenseComplete = (bonusScore: number) => {
+    if (bonusScore > 0 || (testSummary && testSummary.passed === testSummary.total && testSummary.total > 0)) {
+      markLabMastered(currentChallenge.id);
+    }
     if (feedbackReport) {
       setFeedbackReport((prev) =>
         prev
@@ -209,6 +237,7 @@ export default function AssessmentStudio() {
               ...prev,
               overallScore: Math.min(100, prev.overallScore + bonusScore),
               authenticityConfidence: Math.min(100, prev.authenticityConfidence + 15),
+              masteryStage: 'mastered',
             }
           : prev
       );
@@ -225,6 +254,8 @@ export default function AssessmentStudio() {
         authenticityScore={feedbackReport?.authenticityConfidence ?? 90}
         mode={mode}
         onModeChange={setMode}
+        masteredCount={masteredIds.length}
+        totalLabs={ASSESSMENT_CHALLENGES.length}
       />
 
       {/* Main Studio Layout */}
@@ -306,6 +337,10 @@ export default function AssessmentStudio() {
             <IntelligentFeedback
               report={feedbackReport}
               isLoading={isLoadingFeedback}
+              challengeTitle={currentChallenge.title}
+              language={language}
+              studentCode={code}
+              testSummary={testSummary}
             />
           </section>
         </div>

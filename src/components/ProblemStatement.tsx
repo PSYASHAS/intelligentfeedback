@@ -3,6 +3,7 @@
 import React from 'react';
 import { AssessmentChallenge } from '@/lib/types';
 import { AlertTriangle, Brain, Gauge, Scale, Sparkles } from 'lucide-react';
+import { FormattedBlock, FormattedText } from './FormattedText';
 
 interface ProblemStatementProps {
   challenge: AssessmentChallenge;
@@ -48,8 +49,10 @@ export function ProblemStatement({ challenge }: ProblemStatementProps) {
       </div>
 
       {/* Description */}
-      <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 text-xs leading-relaxed space-y-3">
-        <div className="whitespace-pre-line text-slate-200 font-sans leading-relaxed">{challenge.description}</div>
+      <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 text-xs leading-relaxed space-y-1">
+        <div className="text-slate-200 font-sans leading-relaxed">
+          <FormattedBlock text={challenge.description} />
+        </div>
       </div>
 
       {/* Beginner Mistake Spotlight Card */}
@@ -58,9 +61,9 @@ export function ProblemStatement({ challenge }: ProblemStatementProps) {
           <AlertTriangle className="h-4 w-4 text-rose-400" />
           <span>Beginner Mistake Spotlight</span>
         </div>
-        <p className="text-slate-300 leading-relaxed">{challenge.flawExplanation.identifiedMistake}</p>
+        <p className="text-slate-300 leading-relaxed"><FormattedText text={challenge.flawExplanation.identifiedMistake} /></p>
         <p className="text-rose-300 font-medium mt-1.5 text-[11px]">
-          <strong>Root Misconception:</strong> {challenge.flawExplanation.rootCause}
+          <strong>Root Misconception:</strong> <FormattedText text={challenge.flawExplanation.rootCause} />
         </p>
       </div>
 
@@ -76,7 +79,7 @@ export function ProblemStatement({ challenge }: ProblemStatementProps) {
         <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
           <div className="bg-cyan-500 h-2 rounded-full" style={{ width: `${challenge.aiSolvability.score}%` }}></div>
         </div>
-        <p className="text-[11px] text-slate-400 leading-relaxed">{challenge.aiSolvability.suggestedImprovement}</p>
+        <p className="text-[11px] text-slate-400 leading-relaxed"><FormattedText text={challenge.aiSolvability.suggestedImprovement} /></p>
       </div>
 
       {/* Rubric Criteria */}

@@ -58,6 +58,26 @@ Introductory coding students frequently stumble over classic mental model traps.
 - **The Beginner Mistake:** Forward copying assignment `result[i] = arr[i];` rather than reversing.
 - **Remediation:** Map mirror index from the rear: `result[i] = arr[size - 1 - i];`.
 
+### Lab 5: Sum of Digits (`int sumDigits(int n)`)
+- **Cognitive Level:** `Apply` | **Estimated AI-Solvability:** `62% (Medium)`
+- **The Beginner Mistake:** Using `while (n > 0)` without handling negative integers (e.g. `-456`), which skips the loop and returns `0`.
+- **Remediation:** Guard negative inputs upfront (`if (n < 0) n = -n;`) before extracting digits with `% 10` and `/ 10`.
+
+### Lab 6: Binary Search (`int binarySearch(int arr[], int size, int target)`)
+- **Cognitive Level:** `Analyse` | **Estimated AI-Solvability:** `54% (Medium)`
+- **The Beginner Mistake:** Using `while (left < right)` instead of `while (left <= right)`, missing single-element search windows and boundary targets.
+- **Remediation:** Use `while (left <= right)` and overflow-safe midpoint `left + (right - left) / 2`.
+
+---
+
+## ✨ Key Platform Features
+
+- **13-Language Polyglot Studio:** Solve and test all 6 labs across C, C++, Java, Python 3, JavaScript, TypeScript, C#, Go, Rust, Kotlin, Swift, PHP, and Ruby.
+- **In-Browser C-to-WASM 1.0 Compiler:** Compiles C solutions directly to WebAssembly 1.0 in the browser with custom compiler diagnostics and invariant checks, alongside native/sandboxed execution for other languages.
+- **CodeMirror 6 Syntax-Highlighted Editor:** Language-aware highlighting (`oneDark` theme), `Tab` indentation, auto-closing brackets, and live keystroke/paste telemetry.
+- **Educator Design View:** Dedicated analytics mode displaying Bloom's Taxonomy level, AI-Solvability meter, Beginner Flaw Analysis, Rubric Criteria Breakdown, and Educator Reflection Prompt.
+- **4-Part Formative Feedback & Socratic Defense:** Automated root-cause diagnosis paired with an interactive Socratic defense modal to verify conceptual understanding.
+
 ---
 
 ## 📊 Estimated AI-Solvability Meter
@@ -119,18 +139,23 @@ npm run dev
 │   │   ├── layout.tsx              # Root HTML shell & dark theme
 │   │   └── page.tsx                # Next.js 3-column assessment workbench
 │   ├── components/
-│   │   ├── CodeEditor.tsx          # Solution editor with line numbers & C syntax support
+│   │   ├── CodeEditor.tsx          # Workspace editor shell, language picker, & execution controls
+│   │   ├── CodeEditorCM.tsx        # CodeMirror 6 syntax-highlighted editor (13 languages)
+│   │   ├── EducatorView.tsx        # Educator Design View (Bloom's, AI-solvability, rubric)
 │   │   ├── IntelligentFeedback.tsx # 4-part actionable formative feedback UI
-│   │   ├── Navbar.tsx              # Header with lab picker & cognitive metadata
+│   │   ├── Navbar.tsx              # Header with lab picker, mode toggle & integrity badge
 │   │   ├── ProblemStatement.tsx    # Bloom's level, AI-solvability meter, & mistake spotlight
 │   │   ├── SocraticDefenseModal.tsx# Socratic mastery reflection modal
 │   │   └── TestRunnerPanel.tsx     # Test suite execution drawer
 │   └── lib/
-│       ├── assessment-bank.ts      # 4 Semester-1 C challenges with full Bloom's & AI metadata
+│       ├── assessment-bank.ts      # 6 labs x 13 languages with Bloom's & AI metadata
+│       ├── code-runner.ts          # Polyglot sandboxed test runner
 │       ├── feedback-engine.ts      # 4-part formative feedback rule diagnostician
+│       ├── native-runner.ts        # Native execution runners (C, C++, Python, Java)
 │       ├── socratic-agent.ts       # Socratic reflection question generator
 │       ├── telemetry.ts            # Keystroke & paste cadence tracker
-│       └── types.ts                # TypeScript domain models
+│       ├── types.ts                # TypeScript domain models
+│       └── wasm-compiler.ts        # In-browser C-to-WASM 1.0 compiler & diagnostics
 ├── package.json
 └── README.md
 ```

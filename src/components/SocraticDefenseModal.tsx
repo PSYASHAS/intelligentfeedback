@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { DefenseQuestion, AssessmentChallenge, ProgrammingLanguage } from '@/lib/types';
+import { FormattedText } from './FormattedText';
 import { 
   ShieldCheck, 
   HelpCircle, 
@@ -128,7 +129,12 @@ export function SocraticDefenseModal({
   const isCurrentEvaluated = Boolean(currentQ?.evaluation);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="AI Socratic Viva Voce Defense"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+    >
       <div className="w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col text-slate-100 max-h-[90vh]">
         {/* Header */}
         <div className="p-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between">
@@ -185,7 +191,7 @@ export function SocraticDefenseModal({
                     )}
                     <div>
                       <span className="font-semibold text-slate-200">Question {idx + 1}: </span>
-                      <span className="text-slate-400">{q.prompt}</span>
+                      <span className="text-slate-400"><FormattedText text={q.prompt} /></span>
                       <p className="text-[11px] text-indigo-300 mt-0.5">
                         Verdict: {q.evaluation?.analysis}
                       </p>
@@ -218,7 +224,7 @@ export function SocraticDefenseModal({
               <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-200 leading-relaxed font-sans shadow-inner">
                 <div className="flex items-start gap-2.5">
                   <HelpCircle className="h-4 w-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                  <p className="font-medium text-slate-100">{currentQ.prompt}</p>
+                  <p className="font-medium text-slate-100"><FormattedText text={currentQ.prompt} /></p>
                 </div>
               </div>
 

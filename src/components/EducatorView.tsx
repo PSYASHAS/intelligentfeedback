@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { AssessmentChallenge, BloomLevel } from '@/lib/types';
+import { FormattedText } from './FormattedText';
 import {
   Brain,
   Bot,
@@ -189,15 +190,15 @@ export function EducatorView({ challenge }: EducatorViewProps) {
           <div className="space-y-3 text-[12.5px]">
             <div className="flex gap-2">
               <span className="text-[#7cdda6] font-semibold shrink-0 w-28">Task Strength</span>
-              <span className="text-[#c3c8c2]">{challenge.aiSolvability.taskStrength}</span>
+              <span className="text-[#c3c8c2]"><FormattedText text={challenge.aiSolvability.taskStrength} /></span>
             </div>
             <div className="flex gap-2">
               <span className="text-amber-400 font-semibold shrink-0 w-28">AI Limitation</span>
-              <span className="text-[#c3c8c2]">{challenge.aiSolvability.limitation}</span>
+              <span className="text-[#c3c8c2]"><FormattedText text={challenge.aiSolvability.limitation} /></span>
             </div>
             <div className="flex gap-2">
               <span className="text-violet-300 font-semibold shrink-0 w-28">Enhancement</span>
-              <span className="text-[#c3c8c2]">{challenge.aiSolvability.suggestedImprovement}</span>
+              <span className="text-[#c3c8c2]"><FormattedText text={challenge.aiSolvability.suggestedImprovement} /></span>
             </div>
           </div>
         </div>
@@ -213,15 +214,15 @@ export function EducatorView({ challenge }: EducatorViewProps) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="rounded-xl bg-rose-500/8 border border-rose-500/20 p-4 space-y-1.5">
             <div className="text-[11px] font-bold text-rose-300 uppercase tracking-wider">Identified Mistake</div>
-            <p className="text-[13px] text-[#d6d9d5] leading-relaxed">{challenge.flawExplanation.identifiedMistake}</p>
+            <p className="text-[13px] text-[#d6d9d5] leading-relaxed"><FormattedText text={challenge.flawExplanation.identifiedMistake} /></p>
           </div>
           <div className="rounded-xl bg-amber-500/8 border border-amber-500/20 p-4 space-y-1.5">
             <div className="text-[11px] font-bold text-amber-300 uppercase tracking-wider">Root Cause</div>
-            <p className="text-[13px] text-[#d6d9d5] leading-relaxed">{challenge.flawExplanation.rootCause}</p>
+            <p className="text-[13px] text-[#d6d9d5] leading-relaxed"><FormattedText text={challenge.flawExplanation.rootCause} /></p>
           </div>
           <div className="rounded-xl bg-emerald-500/8 border border-emerald-500/20 p-4 space-y-1.5">
             <div className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider">Remediation</div>
-            <p className="text-[13px] text-[#d6d9d5] leading-relaxed">{challenge.flawExplanation.remediationSuggestion}</p>
+            <p className="text-[13px] text-[#d6d9d5] leading-relaxed"><FormattedText text={challenge.flawExplanation.remediationSuggestion} /></p>
           </div>
         </div>
       </div>
@@ -254,7 +255,7 @@ export function EducatorView({ challenge }: EducatorViewProps) {
                       {crit.weight}%
                     </span>
                   </td>
-                  <td className="py-3 text-[#9ea39e] leading-relaxed">{crit.description}</td>
+                  <td className="py-3 text-[#9ea39e] leading-relaxed"><FormattedText text={crit.description} /></td>
                 </tr>
               ))}
             </tbody>
@@ -271,7 +272,7 @@ export function EducatorView({ challenge }: EducatorViewProps) {
         <div className="flex gap-3">
           <Lightbulb size={18} className="text-[#7cdda6] mt-0.5 shrink-0" />
           <p className="text-[14px] text-[#d6d9d5] leading-relaxed italic">
-            &ldquo;{challenge.reflectionPrompt}&rdquo;
+            &ldquo;<FormattedText text={challenge.reflectionPrompt} />&rdquo;
           </p>
         </div>
       </div>

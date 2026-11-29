@@ -6,19 +6,29 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Lightbulb, 
-  HelpCircle, 
-  Award, 
   ArrowRight,
   Brain,
-  Scale
+  Download
 } from 'lucide-react';
+import { FormattedText } from './FormattedText';
 
 interface IntelligentFeedbackProps {
   report: IntelligentFeedbackReport | null;
   isLoading: boolean;
+  challengeTitle?: string;
+  language?: string;
+  studentCode?: string;
+  testSummary?: { passed: number; failed: number; total: number } | null;
 }
 
-export function IntelligentFeedback({ report, isLoading }: IntelligentFeedbackProps) {
+export function IntelligentFeedback({
+  report,
+  isLoading,
+  challengeTitle,
+  language,
+  studentCode,
+  testSummary,
+}: IntelligentFeedbackProps) {
   const [activeTab, setActiveTab] = useState<'formative' | 'rubric'>('formative');
 
   if (isLoading) {
@@ -47,6 +57,39 @@ export function IntelligentFeedback({ report, isLoading }: IntelligentFeedbackPr
 
   const { formativeFeedback, overallScore, rubricBreakdown, masteryStage } = report;
 
+  const handleExportReport = () => {
+    const lines = [
+      `# Mistake-to-Mastery Assessment Report`,
+      ``,
+      `- **Challenge:** ${challengeTitle || 'Coding Lab'}`,
+      `- **Language:** ${(language || 'c').toUpperCase()}`,
+      `- **Overall Score:** ${overallScore} / 100`,
+      `- **Authenticity Confidence:** ${report.authenticityConfidence}%`,
+      `- **Mastery Stage:** ${masteryStage}`,
+      testSummary ? `- **Test Suite:** ${testSummary.passed} / ${testSummary.total} passed` : '',
+      ``,
+      `## 4-Part Formative Feedback`,
+      `1. **What Did I Do Well?** ${formativeFeedback.wellDone}`,
+      `2. **What Is the Problem?** ${formativeFeedback.problem}`,
+      `3. **Why Did It Happen?** ${formativeFeedback.why}`,
+      `4. **How Can I Improve?** ${formativeFeedback.improvement}`,
+      `- **Next Action:** ${formativeFeedback.nextStep}`,
+      ``,
+      `## Rubric Breakdown`,
+      ...rubricBreakdown.map((r) => `- **${r.criterion}** (${r.score}/${r.maxScore}): ${r.comment}`),
+      ``,
+      studentCode ? `## Submitted Code\n\`\`\`${language || 'c'}\n${studentCode}\n\`\`\`` : '',
+    ].filter(Boolean);
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `assessment-report-${Date.now()}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="h-full flex flex-col overflow-hidden text-xs">
       {/* Score Header Banner */}
@@ -67,6 +110,15 @@ export function IntelligentFeedback({ report, isLoading }: IntelligentFeedbackPr
             )}
           </div>
         </div>
+        <button
+          type="button"
+          onClick={handleExportReport}
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium transition shrink-0"
+          title="Download assessment report as Markdown"
+        >
+          <Download className="h-3.5 w-3.5 text-[#7cdda6]" />
+          <span>Export Report</span>
+        </button>
       </div>
 
       {/* Tabs */}
@@ -103,7 +155,7 @@ export function IntelligentFeedback({ report, isLoading }: IntelligentFeedbackPr
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                 1. What Did I Do Well?
               </span>
-              <p className="text-slate-200 text-xs leading-relaxed">{formativeFeedback.wellDone}</p>
+              <p className="text-slate-200 text-xs leading-relaxed"><FormattedText text={formativeFeedback.wellDone} /></p>
             </div>
 
             {/* 2. What is the problem? */}
@@ -112,7 +164,7 @@ export function IntelligentFeedback({ report, isLoading }: IntelligentFeedbackPr
                 <AlertCircle className="h-3.5 w-3.5 text-rose-400" />
                 2. What Is the Problem?
               </span>
-              <p className="text-slate-200 text-xs leading-relaxed">{formativeFeedback.problem}</p>
+              <p className="text-slate-200 text-xs leading-relaxed"><FormattedText text={formativeFeedback.problem} /></p>
             </div>
 
             {/* 3. Why did it happen? */}
@@ -121,7 +173,7 @@ export function IntelligentFeedback({ report, isLoading }: IntelligentFeedbackPr
                 <Brain className="h-3.5 w-3.5 text-amber-400" />
                 3. Why Did It Happen? (Root Misconception)
               </span>
-              <p className="text-slate-200 text-xs leading-relaxed">{formativeFeedback.why}</p>
+              <p className="text-slate-200 text-xs leading-relaxed"><FormattedText text={formativeFeedback.why} /></p>
             </div>
 
             {/* 4. How can I improve? & Next Action */}
@@ -130,10 +182,10 @@ export function IntelligentFeedback({ report, isLoading }: IntelligentFeedbackPr
                 <Lightbulb className="h-3.5 w-3.5 text-indigo-400" />
                 4. How Can I Improve?
               </span>
-              <p className="text-slate-200 text-xs leading-relaxed">{formativeFeedback.improvement}</p>
+              <p className="text-slate-200 text-xs leading-relaxed"><FormattedText text={formativeFeedback.improvement} /></p>
               <div className="pt-2 border-t border-indigo-500/20 flex items-center gap-2 text-indigo-300 font-semibold text-xs">
-                <ArrowRight className="h-3.5 w-3.5" />
-                <span>Next Action: {formativeFeedback.nextStep}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                <span>Next Action: <FormattedText text={formativeFeedback.nextStep} /></span>
               </div>
             </div>
           </div>
@@ -149,7 +201,7 @@ export function IntelligentFeedback({ report, isLoading }: IntelligentFeedbackPr
                     {item.score} / {item.maxScore}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{item.comment}</p>
+                <p className="text-[11px] text-slate-400 leading-relaxed"><FormattedText text={item.comment} /></p>
               </div>
             ))}
           </div>
