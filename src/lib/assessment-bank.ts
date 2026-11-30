@@ -54,14 +54,6 @@ int findMax(int numbers[], int size) {
     }
     return max;
 }`,
-      typescript: `export function findMax(numbers: number[], size: number): number {
-    if (!numbers || size <= 0) return 0;
-    let max = 0;
-    for (let i = 0; i < size; i++) {
-        if (numbers[i] > max) max = numbers[i];
-    }
-    return max;
-}`,
       python: `def find_max(numbers: list, size: int) -> int:
     if not numbers or size <= 0:
         return 0
@@ -106,121 +98,6 @@ int findMax(const vector<int>& numbers, int size) {
         return max;
     }
 }`,
-      csharp: `public class Solution {
-    public static int FindMax(int[] numbers, int size) {
-        if (numbers == null || size <= 0) {
-            return 0;
-        }
-
-        // MISTAKE HERE: Initializing to 0 fails when all numbers are negative!
-        int max = 0;
-
-        for (int i = 0; i < size; i++) {
-            if (numbers[i] > max) {
-                max = numbers[i];
-            }
-        }
-
-        return max;
-    }
-}`,
-      go: `package main
-
-func findMax(numbers []int, size int) int {
-    if size <= 0 {
-        return 0
-    }
-
-    // MISTAKE HERE: Initializing to 0 fails when all numbers are negative!
-    max := 0
-
-    for i := 0; i < size; i++ {
-        if numbers[i] > max {
-            max = numbers[i]
-        }
-    }
-
-    return max
-}`,
-      rust: `pub fn find_max(numbers: &[i32], size: usize) -> i32 {
-    if size == 0 {
-        return 0;
-    }
-
-    // MISTAKE HERE: Initializing to 0 fails when all numbers are negative!
-    let mut max_val = 0;
-
-    for i in 0..size {
-        if numbers[i] > max_val {
-            max_val = numbers[i];
-        }
-    }
-
-    return max_val;
-}`,
-      kotlin: `fun findMax(numbers: IntArray, size: Int): Int {
-    if (size <= 0) return 0
-
-    // MISTAKE HERE: Initializing to 0 fails when all numbers are negative!
-    var max = 0
-
-    for (i in 0 until size) {
-        if (numbers[i] > max) {
-            max = numbers[i]
-        }
-    }
-
-    return max
-}`,
-      swift: `func findMax(_ numbers: [Int], _ size: Int) -> Int {
-    if size <= 0 {
-        return 0
-    }
-
-    // MISTAKE HERE: Initializing to 0 fails when all numbers are negative!
-    var maxVal = 0
-
-    for i in 0..<size {
-        if numbers[i] > maxVal {
-            maxVal = numbers[i]
-        }
-    }
-
-    return maxVal
-}`,
-      php: `<?php
-function findMax($numbers, $size) {
-    if ($size <= 0) {
-        return 0;
-    }
-
-    // MISTAKE HERE: Initializing to 0 fails when all numbers are negative!
-    $max = 0;
-
-    for ($i = 0; $i < $size; $i++) {
-        if ($numbers[$i] > $max) {
-            $max = $numbers[$i];
-        }
-    }
-
-    return $max;
-}`,
-      ruby: `def find_max(numbers, size)
-  if size <= 0
-    return 0
-  end
-
-  # MISTAKE HERE: Initializing to 0 fails when all numbers are negative!
-  max_val = 0
-
-  for i in 0...size
-    if numbers[i] > max_val
-      max_val = numbers[i]
-    end
-  end
-
-  return max_val
-end`
     },
     correctCode: {
       c: `#include <stdio.h>
@@ -248,14 +125,6 @@ int findMax(int numbers[], int size) {
       javascript: `function findMax(numbers, size) {
     if (!numbers || size <= 0) return 0;
     // CORRECT: Initializing to numbers[0] handles negative numbers properly
-    let max = numbers[0];
-    for (let i = 1; i < size; i++) {
-        if (numbers[i] > max) max = numbers[i];
-    }
-    return max;
-}`,
-      typescript: `export function findMax(numbers: number[], size: number): number {
-    if (!numbers || size <= 0) return 0;
     let max = numbers[0];
     for (let i = 1; i < size; i++) {
         if (numbers[i] > max) max = numbers[i];
@@ -305,121 +174,6 @@ int findMax(const vector<int>& numbers, int size) {
         return max;
     }
 }`,
-      csharp: `public class Solution {
-    public static int FindMax(int[] numbers, int size) {
-        if (numbers == null || size <= 0) {
-            return 0;
-        }
-
-        // CORRECT: Initializing to numbers[0] handles negative numbers properly
-        int max = numbers[0];
-
-        for (int i = 1; i < size; i++) {
-            if (numbers[i] > max) {
-                max = numbers[i];
-            }
-        }
-
-        return max;
-    }
-}`,
-      go: `package main
-
-func findMax(numbers []int, size int) int {
-    if size <= 0 {
-        return 0
-    }
-
-    // CORRECT: Initializing to numbers[0] handles negative numbers properly
-    max := numbers[0]
-
-    for i := 1; i < size; i++ {
-        if numbers[i] > max {
-            max = numbers[i]
-        }
-    }
-
-    return max
-}`,
-      rust: `pub fn find_max(numbers: &[i32], size: usize) -> i32 {
-    if size == 0 {
-        return 0;
-    }
-
-    // CORRECT: Initializing to numbers[0] handles negative numbers properly
-    let mut max_val = numbers[0];
-
-    for i in 1..size {
-        if numbers[i] > max_val {
-            max_val = numbers[i];
-        }
-    }
-
-    return max_val;
-}`,
-      kotlin: `fun findMax(numbers: IntArray, size: Int): Int {
-    if (size <= 0) return 0
-
-    // CORRECT: Initializing to numbers[0] handles negative numbers properly
-    var max = numbers[0]
-
-    for (i in 1 until size) {
-        if (numbers[i] > max) {
-            max = numbers[i]
-        }
-    }
-
-    return max
-}`,
-      swift: `func findMax(_ numbers: [Int], _ size: Int) -> Int {
-    if size <= 0 {
-        return 0
-    }
-
-    // CORRECT: Initializing to numbers[0] handles negative numbers properly
-    var maxVal = numbers[0]
-
-    for i in 1..<size {
-        if numbers[i] > maxVal {
-            maxVal = numbers[i]
-        }
-    }
-
-    return maxVal
-}`,
-      php: `<?php
-function findMax($numbers, $size) {
-    if ($size <= 0) {
-        return 0;
-    }
-
-    // CORRECT: Initializing to numbers[0] handles negative numbers properly
-    $max = $numbers[0];
-
-    for ($i = 1; $i < $size; $i++) {
-        if ($numbers[$i] > $max) {
-            $max = $numbers[$i];
-        }
-    }
-
-    return $max;
-}`,
-      ruby: `def find_max(numbers, size)
-  if size <= 0
-    return 0
-  end
-
-  # CORRECT: Initializing to numbers[0] handles negative numbers properly
-  max_val = numbers[0]
-
-  for i in 1...size
-    if numbers[i] > max_val
-      max_val = numbers[i]
-    end
-  end
-
-  return max_val
-end`
     },
     predefinedFeedback: {
       wellDone: "Outstanding work! You initialized `max = numbers[0];`, guaranteeing that `max` always starts as a valid member of the array.",
@@ -520,14 +274,6 @@ int countVowels(char text[]) {
     }
     return count;
 }`,
-      typescript: `export function countVowels(text: string): number {
-    let count = 0;
-    for (let i = 0; i < text.length; i++) {
-        let ch = text[i];
-        if (ch === 'a' || ch === 'e' || ch === 'i' || ch === 'o' || ch === 'u') count++;
-    }
-    return count;
-}`,
       python: `def count_vowels(text: str) -> int:
     count = 0
     for ch in text:
@@ -568,99 +314,6 @@ int countVowels(const string& text) {
         return count;
     }
 }`,
-      csharp: `public class Solution {
-    public static int CountVowels(string text) {
-        int count = 0;
-
-        for (int i = 0; i < text.Length; i++) {
-            char ch = text[i];
-
-            // MISTAKE: Only checks lowercase vowels
-            if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') {
-                count++;
-            }
-        }
-
-        return count;
-    }
-}`,
-      go: `package main
-
-func countVowels(text string) int {
-    count := 0
-
-    for _, ch := range text {
-        // MISTAKE: Only checks lowercase vowels
-        if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' {
-            count++
-        }
-    }
-
-    return count
-}`,
-      rust: `pub fn count_vowels(text: &str) -> i32 {
-    let mut count = 0;
-
-    for ch in text.chars() {
-        // MISTAKE: Only checks lowercase vowels
-        if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' {
-            count += 1;
-        }
-    }
-
-    return count;
-}`,
-      kotlin: `fun countVowels(text: String): Int {
-    var count = 0
-
-    for (ch in text) {
-        // MISTAKE: Only checks lowercase vowels
-        if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') {
-            count++
-        }
-    }
-
-    return count
-}`,
-      swift: `func countVowels(_ text: String) -> Int {
-    var count = 0
-
-    for ch in text {
-        // MISTAKE: Only checks lowercase vowels
-        if ch == "a" || ch == "e" || ch == "i" || ch == "o" || ch == "u" {
-            count += 1
-        }
-    }
-
-    return count
-}`,
-      php: `<?php
-function countVowels($text) {
-    $count = 0;
-
-    for ($i = 0; $i < strlen($text); $i++) {
-        $ch = $text[$i];
-
-        // MISTAKE: Only checks lowercase vowels
-        if ($ch == 'a' || $ch == 'e' || $ch == 'i' || $ch == 'o' || $ch == 'u') {
-            $count++;
-        }
-    }
-
-    return $count;
-}`,
-      ruby: `def count_vowels(text)
-  count = 0
-
-  text.each_char do |ch|
-    # MISTAKE: Only checks lowercase vowels
-    if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u'
-      count += 1
-    end
-  end
-
-  return count
-end`
     },
     correctCode: {
       c: `#include <stdio.h>
@@ -690,16 +343,6 @@ int countVowels(char text[]) {
     for (let i = 0; i < text.length; i++) {
         let ch = text[i].toLowerCase();
         // CORRECT: Checks both lowercase and uppercase vowels
-        if (ch === 'a' || ch === 'e' || ch === 'i' || ch === 'o' || ch === 'u') {
-            count++;
-        }
-    }
-    return count;
-}`,
-      typescript: `export function countVowels(text: string): number {
-    let count = 0;
-    for (let i = 0; i < text.length; i++) {
-        let ch = text[i].toLowerCase();
         if (ch === 'a' || ch === 'e' || ch === 'i' || ch === 'o' || ch === 'u') {
             count++;
         }
@@ -746,102 +389,6 @@ int countVowels(const string& text) {
         return count;
     }
 }`,
-      csharp: `public class Solution {
-    public static int CountVowels(string text) {
-        int count = 0;
-
-        for (int i = 0; i < text.Length; i++) {
-            char ch = char.ToLower(text[i]);
-
-            // CORRECT: Checks lowercase and uppercase vowels uniformly
-            if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') {
-                count++;
-            }
-        }
-
-        return count;
-    }
-}`,
-      go: `package main
-
-import "strings"
-
-func countVowels(text string) int {
-    count := 0
-
-    for _, ch := range strings.ToLower(text) {
-        // CORRECT: Checks lowercase and uppercase vowels uniformly
-        if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' {
-            count++
-        }
-    }
-
-    return count
-}`,
-      rust: `pub fn count_vowels(text: &str) -> i32 {
-    let mut count = 0;
-
-    for ch in text.to_ascii_lowercase().chars() {
-        // CORRECT: Checks lowercase and uppercase vowels uniformly
-        if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' {
-            count += 1;
-        }
-    }
-
-    return count;
-}`,
-      kotlin: `fun countVowels(text: String): Int {
-    var count = 0
-
-    for (raw in text) {
-        val ch = raw.lowercaseChar()
-        // CORRECT: Checks lowercase and uppercase vowels uniformly
-        if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') {
-            count++
-        }
-    }
-
-    return count
-}`,
-      swift: `func countVowels(_ text: String) -> Int {
-    var count = 0
-
-    for ch in text.lowercased() {
-        // CORRECT: Checks lowercase and uppercase vowels uniformly
-        if ch == "a" || ch == "e" || ch == "i" || ch == "o" || ch == "u" {
-            count += 1
-        }
-    }
-
-    return count
-}`,
-      php: `<?php
-function countVowels($text) {
-    $count = 0;
-
-    for ($i = 0; $i < strlen($text); $i++) {
-        $ch = strtolower($text[$i]);
-
-        // CORRECT: Checks lowercase and uppercase vowels uniformly
-        if ($ch == 'a' || $ch == 'e' || $ch == 'i' || $ch == 'o' || $ch == 'u') {
-            $count++;
-        }
-    }
-
-    return $count;
-}`,
-      ruby: `def count_vowels(text)
-  count = 0
-
-  text.downcase.each_char do |ch|
-    # CORRECT: Checks lowercase and uppercase vowels uniformly
-    if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u'
-      count += 1
-    end
-  end
-
-  return count
-end`
     },
     predefinedFeedback: {
       wellDone: "Outstanding! You converted each character using `tolower()` from `<ctype.h>`, ensuring both uppercase ('A', 'E') and lowercase vowels are counted uniformly.",
@@ -940,14 +487,6 @@ int sumEvenNumbers(int arr[], int size) {
     }
     return total;
 }`,
-      typescript: `export function sumEvenNumbers(arr: number[], size: number): number {
-    let total = 0;
-    for (let i = 1; i <= size; i++) {
-        let num = arr[i];
-        if (num > 0 && num % 2 === 0) total += num;
-    }
-    return total;
-}`,
       python: `def sum_even_numbers(arr: list, size: int) -> int:
     total = 0
     for i in range(1, size + 1):
@@ -985,102 +524,6 @@ int sumEvenNumbers(const vector<int>& arr, int size) {
         return total;
     }
 }`,
-      csharp: `public class Solution {
-    public static int SumEvenNumbers(int[] arr, int size) {
-        int total = 0;
-
-        // MISTAKE HERE: Starting at i = 1 skips arr[0] and i <= size goes out of bounds!
-        for (int i = 1; i <= size; i++) {
-            int num = arr[i];
-            if (num > 0 && num % 2 == 0) {
-                total += num;
-            }
-        }
-
-        return total;
-    }
-}`,
-      go: `package main
-
-func sumEvenNumbers(arr []int, size int) int {
-    total := 0
-
-    // MISTAKE HERE: Starting at i = 1 skips arr[0] and i <= size goes out of bounds!
-    for i := 1; i <= size; i++ {
-        num := arr[i]
-        if num > 0 && num%2 == 0 {
-            total += num
-        }
-    }
-
-    return total
-}`,
-      rust: `pub fn sum_even_numbers(arr: &[i32], size: usize) -> i32 {
-    let mut total = 0;
-
-    // MISTAKE HERE: Starting at i = 1 skips arr[0] and 1..=size goes out of bounds!
-    for i in 1..=size {
-        let num = arr[i];
-        if num > 0 && num % 2 == 0 {
-            total += num;
-        }
-    }
-
-    return total;
-}`,
-      kotlin: `fun sumEvenNumbers(arr: IntArray, size: Int): Int {
-    var total = 0
-
-    // MISTAKE HERE: Starting at i = 1 skips arr[0] and 1..size goes out of bounds!
-    for (i in 1..size) {
-        val num = arr[i]
-        if (num > 0 && num % 2 == 0) {
-            total += num
-        }
-    }
-
-    return total
-}`,
-      swift: `func sumEvenNumbers(_ arr: [Int], _ size: Int) -> Int {
-    var total = 0
-
-    // MISTAKE HERE: Starting at i = 1 skips arr[0] and 1...size goes out of bounds!
-    for i in 1...size {
-        let num = arr[i]
-        if num > 0 && num % 2 == 0 {
-            total += num
-        }
-    }
-
-    return total
-}`,
-      php: `<?php
-function sumEvenNumbers($arr, $size) {
-    $total = 0;
-
-    // MISTAKE HERE: Starting at $i = 1 skips $arr[0] and $i <= $size reads out of bounds!
-    for ($i = 1; $i <= $size; $i++) {
-        $num = $arr[$i];
-        if ($num > 0 && $num % 2 == 0) {
-            $total += $num;
-        }
-    }
-
-    return $total;
-}`,
-      ruby: `def sum_even_numbers(arr, size)
-  total = 0
-
-  # MISTAKE HERE: Starting at 1 skips arr[0] and 1..size reads out of bounds!
-  for i in 1..size
-    num = arr[i]
-    if num && num > 0 && num % 2 == 0
-      total += num
-    end
-  end
-
-  return total
-end`
     },
     correctCode: {
       c: `#include <stdio.h>
@@ -1106,14 +549,6 @@ int sumEvenNumbers(int arr[], int size) {
       javascript: `function sumEvenNumbers(arr, size) {
     let total = 0;
     // CORRECT: 0-based indexing from 0 to size - 1
-    for (let i = 0; i < size; i++) {
-        let num = arr[i];
-        if (num > 0 && num % 2 === 0) total += num;
-    }
-    return total;
-}`,
-      typescript: `export function sumEvenNumbers(arr: number[], size: number): number {
-    let total = 0;
     for (let i = 0; i < size; i++) {
         let num = arr[i];
         if (num > 0 && num % 2 === 0) total += num;
@@ -1157,102 +592,6 @@ int sumEvenNumbers(const vector<int>& arr, int size) {
         return total;
     }
 }`,
-      csharp: `public class Solution {
-    public static int SumEvenNumbers(int[] arr, int size) {
-        int total = 0;
-
-        // CORRECT: 0-based indexing from 0 to size - 1
-        for (int i = 0; i < size; i++) {
-            int num = arr[i];
-            if (num > 0 && num % 2 == 0) {
-                total += num;
-            }
-        }
-
-        return total;
-    }
-}`,
-      go: `package main
-
-func sumEvenNumbers(arr []int, size int) int {
-    total := 0
-
-    // CORRECT: 0-based indexing from 0 to size - 1
-    for i := 0; i < size; i++ {
-        num := arr[i]
-        if num > 0 && num%2 == 0 {
-            total += num
-        }
-    }
-
-    return total
-}`,
-      rust: `pub fn sum_even_numbers(arr: &[i32], size: usize) -> i32 {
-    let mut total = 0;
-
-    // CORRECT: 0-based indexing from 0 to size - 1
-    for i in 0..size {
-        let num = arr[i];
-        if num > 0 && num % 2 == 0 {
-            total += num;
-        }
-    }
-
-    return total;
-}`,
-      kotlin: `fun sumEvenNumbers(arr: IntArray, size: Int): Int {
-    var total = 0
-
-    // CORRECT: 0-based indexing from 0 to size - 1
-    for (i in 0 until size) {
-        val num = arr[i]
-        if (num > 0 && num % 2 == 0) {
-            total += num
-        }
-    }
-
-    return total
-}`,
-      swift: `func sumEvenNumbers(_ arr: [Int], _ size: Int) -> Int {
-    var total = 0
-
-    // CORRECT: 0-based indexing from 0 to size - 1
-    for i in 0..<size {
-        let num = arr[i]
-        if num > 0 && num % 2 == 0 {
-            total += num
-        }
-    }
-
-    return total
-}`,
-      php: `<?php
-function sumEvenNumbers($arr, $size) {
-    $total = 0;
-
-    // CORRECT: 0-based indexing from 0 to size - 1
-    for ($i = 0; $i < $size; $i++) {
-        $num = $arr[$i];
-        if ($num > 0 && $num % 2 == 0) {
-            $total += $num;
-        }
-    }
-
-    return $total;
-}`,
-      ruby: `def sum_even_numbers(arr, size)
-  total = 0
-
-  # CORRECT: 0-based indexing from 0 to size - 1
-  for i in 0...size
-    num = arr[i]
-    if num > 0 && num % 2 == 0
-      total += num
-    end
-  end
-
-  return total
-end`
     },
     predefinedFeedback: {
       wellDone: "Flawless! You corrected the loop header to `for (int i = 0; i < size; i++)`, adhering strictly to C's 0-based indexing convention.",
@@ -1339,11 +678,6 @@ void reverseArray(int arr[], int size, int result[]) {
         result[i] = arr[i];
     }
 }`,
-      typescript: `export function reverseArray(arr: number[], size: number, result: number[]): void {
-    for (let i = 0; i < size; i++) {
-        result[i] = arr[i];
-    }
-}`,
       python: `def reverse_array(arr: list, size: int, result: list) -> None:
     for i in range(size):
         result[i] = arr[i]`,
@@ -1364,53 +698,6 @@ void reverseArray(const vector<int>& arr, int size, vector<int>& result) {
         }
     }
 }`,
-      csharp: `public class Solution {
-    public static void ReverseArray(int[] arr, int size, int[] result) {
-        for (int i = 0; i < size; i++) {
-            // MISTAKE HERE: Copies forward arr[i] instead of arr[size - 1 - i]
-            result[i] = arr[i];
-        }
-    }
-}`,
-      go: `package main
-
-func reverseArray(arr []int, size int, result []int) {
-    for i := 0; i < size; i++ {
-        // MISTAKE HERE: Copies forward arr[i] instead of arr[size - 1 - i]
-        result[i] = arr[i]
-    }
-}`,
-      rust: `pub fn reverse_array(arr: &[i32], size: usize, result: &mut [i32]) {
-    for i in 0..size {
-        // MISTAKE HERE: Copies forward arr[i] instead of arr[size - 1 - i]
-        result[i] = arr[i];
-    }
-}`,
-      kotlin: `fun reverseArray(arr: IntArray, size: Int, result: IntArray) {
-    for (i in 0 until size) {
-        // MISTAKE HERE: Copies forward arr[i] instead of arr[size - 1 - i]
-        result[i] = arr[i]
-    }
-}`,
-      swift: `func reverseArray(_ arr: [Int], _ size: Int, _ result: inout [Int]) {
-    for i in 0..<size {
-        // MISTAKE HERE: Copies forward arr[i] instead of arr[size - 1 - i]
-        result[i] = arr[i]
-    }
-}`,
-      php: `<?php
-function reverseArray($arr, $size, &$result) {
-    for ($i = 0; $i < $size; $i++) {
-        // MISTAKE HERE: Copies forward $arr[$i] instead of $arr[$size - 1 - $i]
-        $result[$i] = $arr[$i];
-    }
-}`,
-      ruby: `def reverse_array(arr, size, result)
-  for i in 0...size
-    # MISTAKE HERE: Copies forward arr[i] instead of arr[size - 1 - i]
-    result[i] = arr[i]
-  end
-end`
     },
     correctCode: {
       c: `#include <stdio.h>
@@ -1427,11 +714,6 @@ void reverseArray(int arr[], int size, int result[]) {
 }`,
       javascript: `function reverseArray(arr, size, result) {
     // CORRECT: Reverse mapping with size - 1 - i
-    for (let i = 0; i < size; i++) {
-        result[i] = arr[size - 1 - i];
-    }
-}`,
-      typescript: `export function reverseArray(arr: number[], size: number, result: number[]): void {
     for (let i = 0; i < size; i++) {
         result[i] = arr[size - 1 - i];
     }
@@ -1456,53 +738,6 @@ void reverseArray(const vector<int>& arr, int size, vector<int>& result) {
         }
     }
 }`,
-      csharp: `public class Solution {
-    public static void ReverseArray(int[] arr, int size, int[] result) {
-        // CORRECT: Backward indexing correctly reverses elements into result
-        for (int i = 0; i < size; i++) {
-            result[i] = arr[size - 1 - i];
-        }
-    }
-}`,
-      go: `package main
-
-func reverseArray(arr []int, size int, result []int) {
-    // CORRECT: Backward indexing correctly reverses elements into result
-    for i := 0; i < size; i++ {
-        result[i] = arr[size - 1 - i]
-    }
-}`,
-      rust: `pub fn reverse_array(arr: &[i32], size: usize, result: &mut [i32]) {
-    // CORRECT: Backward indexing correctly reverses elements into result
-    for i in 0..size {
-        result[i] = arr[size - 1 - i];
-    }
-}`,
-      kotlin: `fun reverseArray(arr: IntArray, size: Int, result: IntArray) {
-    // CORRECT: Backward indexing correctly reverses elements into result
-    for (i in 0 until size) {
-        result[i] = arr[size - 1 - i]
-    }
-}`,
-      swift: `func reverseArray(_ arr: [Int], _ size: Int, _ result: inout [Int]) {
-    // CORRECT: Backward indexing correctly reverses elements into result
-    for i in 0..<size {
-        result[i] = arr[size - 1 - i]
-    }
-}`,
-      php: `<?php
-function reverseArray($arr, $size, &$result) {
-    // CORRECT: Backward indexing correctly reverses elements into result
-    for ($i = 0; $i < $size; $i++) {
-        $result[$i] = $arr[$size - 1 - $i];
-    }
-}`,
-      ruby: `def reverse_array(arr, size, result)
-  # CORRECT: Backward indexing correctly reverses elements into result
-  for i in 0...size
-    result[i] = arr[size - 1 - i]
-  end
-end`
     },
     predefinedFeedback: {
       wellDone: "Outstanding! You correctly utilized the mirror index formula `result[i] = arr[size - 1 - i];` to reverse the array into the destination buffer.",
@@ -1629,99 +864,6 @@ int sumDigits(int n) {
     }
     return total;
 }`,
-      typescript: `export function sumDigits(n: number): number {
-    let total = 0;
-    // MISTAKE: Negative inputs skip while (n > 0)!
-    while (n > 0) {
-        total += n % 10;
-        n = Math.trunc(n / 10);
-    }
-    return total;
-}`,
-      csharp: `public class Solution {
-    public static int SumDigits(int n) {
-        int total = 0;
-
-        // MISTAKE HERE: Negative inputs skip this loop completely!
-        while (n > 0) {
-            total += n % 10;
-            n = n / 10;
-        }
-
-        return total;
-    }
-}`,
-      go: `package main
-
-func sumDigits(n int) int {
-    total := 0
-
-    // MISTAKE HERE: Negative inputs skip this loop completely!
-    for n > 0 {
-        total += n % 10
-        n = n / 10
-    }
-
-    return total
-}`,
-      rust: `pub fn sum_digits(mut n: i32) -> i32 {
-    let mut total = 0;
-
-    // MISTAKE HERE: Negative inputs skip this loop completely!
-    while n > 0 {
-        total += n % 10;
-        n = n / 10;
-    }
-
-    return total;
-}`,
-      kotlin: `fun sumDigits(nInput: Int): Int {
-    var n = nInput
-    var total = 0
-
-    // MISTAKE HERE: Negative inputs skip this loop completely!
-    while (n > 0) {
-        total += n % 10
-        n = n / 10
-    }
-
-    return total
-}`,
-      swift: `func sumDigits(_ nInput: Int) -> Int {
-    var n = nInput
-    var total = 0
-
-    // MISTAKE HERE: Negative inputs skip this loop completely!
-    while n > 0 {
-        total += n % 10
-        n = n / 10
-    }
-
-    return total
-}`,
-      php: `<?php
-function sumDigits($n) {
-    $total = 0;
-
-    // MISTAKE HERE: Negative inputs skip this loop completely!
-    while ($n > 0) {
-        $total += $n % 10;
-        $n = intdiv($n, 10);
-    }
-
-    return $total;
-}`,
-      ruby: `def sum_digits(n)
-  total = 0
-
-  # MISTAKE HERE: Negative inputs skip this loop completely!
-  while n > 0
-    total += n % 10
-    n = n / 10
-  end
-
-  return total
-end`
     },
     correctCode: {
       c: `#include <stdio.h>
@@ -1793,122 +935,6 @@ int sumDigits(int n) {
     }
     return total;
 }`,
-      typescript: `export function sumDigits(n: number): number {
-    if (n < 0) {
-        n = -n;
-    }
-    let total = 0;
-    while (n > 0) {
-        total += n % 10;
-        n = Math.trunc(n / 10);
-    }
-    return total;
-}`,
-      csharp: `public class Solution {
-    public static int SumDigits(int n) {
-        if (n < 0) {
-            n = -n;
-        }
-
-        int total = 0;
-
-        while (n > 0) {
-            total += n % 10;
-            n = n / 10;
-        }
-
-        return total;
-    }
-}`,
-      go: `package main
-
-func sumDigits(n int) int {
-    if n < 0 {
-        n = -n
-    }
-
-    total := 0
-
-    for n > 0 {
-        total += n % 10
-        n = n / 10
-    }
-
-    return total
-}`,
-      rust: `pub fn sum_digits(mut n: i32) -> i32 {
-    if n < 0 {
-        n = -n;
-    }
-
-    let mut total = 0;
-
-    while n > 0 {
-        total += n % 10;
-        n = n / 10;
-    }
-
-    return total;
-}`,
-      kotlin: `fun sumDigits(nInput: Int): Int {
-    var n = nInput
-    if (n < 0) {
-        n = -n
-    }
-
-    var total = 0
-
-    while (n > 0) {
-        total += n % 10
-        n = n / 10
-    }
-
-    return total
-}`,
-      swift: `func sumDigits(_ nInput: Int) -> Int {
-    var n = nInput
-    if n < 0 {
-        n = -n
-    }
-
-    var total = 0
-
-    while n > 0 {
-        total += n % 10
-        n = n / 10
-    }
-
-    return total
-}`,
-      php: `<?php
-function sumDigits($n) {
-    if ($n < 0) {
-        $n = -$n;
-    }
-
-    $total = 0;
-
-    while ($n > 0) {
-        $total += $n % 10;
-        $n = intdiv($n, 10);
-    }
-
-    return $total;
-}`,
-      ruby: `def sum_digits(n)
-  if n < 0
-    n = -n
-  end
-
-  total = 0
-
-  while n > 0
-    total += n % 10
-    n = n / 10
-  end
-
-  return total
-end`
     },
     predefinedFeedback: {
       wellDone: "Great job! You normalized negative inputs (`if (n < 0) n = -n;`) and extracted each base-10 digit cleanly with `% 10` and integer division.",
@@ -2062,141 +1088,6 @@ int binarySearch(const vector<int>& arr, int size, int target) {
     }
     return -1;
 }`,
-      typescript: `export function binarySearch(arr: number[], size: number, target: number): number {
-    let left = 0;
-    let right = size - 1;
-    // MISTAKE: Strict '<' skips checking when left == right!
-    while (left < right) {
-        let mid = left + Math.floor((right - left) / 2);
-        if (arr[mid] === target) return mid;
-        if (arr[mid] < target) left = mid + 1;
-        else right = mid - 1;
-    }
-    return -1;
-}`,
-      csharp: `public class Solution {
-    public static int BinarySearch(int[] arr, int size, int target) {
-        int left = 0;
-        int right = size - 1;
-
-        // MISTAKE HERE: Strict '<' skips checking when left == right!
-        while (left < right) {
-            int mid = left + (right - left) / 2;
-            if (arr[mid] == target) return mid;
-            if (arr[mid] < target) left = mid + 1;
-            else right = mid - 1;
-        }
-
-        return -1;
-    }
-}`,
-      go: `package main
-
-func binarySearch(arr []int, size int, target int) int {
-    left := 0
-    right := size - 1
-
-    // MISTAKE HERE: Strict '<' skips checking when left == right!
-    for left < right {
-        mid := left + (right-left)/2
-        if arr[mid] == target {
-            return mid
-        }
-        if arr[mid] < target {
-            left = mid + 1
-        } else {
-            right = mid - 1
-        }
-    }
-
-    return -1
-}`,
-      rust: `pub fn binary_search(arr: &[i32], size: usize, target: i32) -> i32 {
-    let mut left: i32 = 0;
-    let mut right: i32 = (size as i32) - 1;
-
-    // MISTAKE HERE: Strict '<' skips checking when left == right!
-    while left < right {
-        let mid = left + (right - left) / 2;
-        if arr[mid as usize] == target {
-            return mid;
-        }
-        if arr[mid as usize] < target {
-            left = mid + 1;
-        } else {
-            right = mid - 1;
-        }
-    }
-
-    return -1;
-}`,
-      kotlin: `fun binarySearch(arr: IntArray, size: Int, target: Int): Int {
-    var left = 0
-    var right = size - 1
-
-    // MISTAKE HERE: Strict '<' skips checking when left == right!
-    while (left < right) {
-        val mid = left + (right - left) / 2
-        if (arr[mid] == target) return mid
-        if (arr[mid] < target) left = mid + 1
-        else right = mid - 1
-    }
-
-    return -1
-}`,
-      swift: `func binarySearch(_ arr: [Int], _ size: Int, _ target: Int) -> Int {
-    var left = 0
-    var right = size - 1
-
-    // MISTAKE HERE: Strict '<' skips checking when left == right!
-    while left < right {
-        let mid = left + (right - left) / 2
-        if arr[mid] == target {
-            return mid
-        }
-        if arr[mid] < target {
-            left = mid + 1
-        } else {
-            right = mid - 1
-        }
-    }
-
-    return -1
-}`,
-      php: `<?php
-function binarySearch($arr, $size, $target) {
-    $left = 0;
-    $right = $size - 1;
-
-    // MISTAKE HERE: Strict '<' skips checking when left == right!
-    while ($left < $right) {
-        $mid = $left + intdiv($right - $left, 2);
-        if ($arr[$mid] == $target) return $mid;
-        if ($arr[$mid] < $target) $left = $mid + 1;
-        else $right = $mid - 1;
-    }
-
-    return -1;
-}`,
-      ruby: `def binary_search(arr, size, target)
-  left = 0
-  right = size - 1
-
-  # MISTAKE HERE: Strict '<' skips checking when left == right!
-  while left < right
-    mid = left + (right - left) / 2
-    if arr[mid] == target
-      return mid
-    end
-    if arr[mid] < target
-      left = mid + 1
-    else
-      right = mid - 1
-    end
-  end
-
-  return -1
-end`
     },
     correctCode: {
       c: `#include <stdio.h>
@@ -2279,133 +1170,6 @@ int binarySearch(const vector<int>& arr, int size, int target) {
     }
     return -1;
 }`,
-      typescript: `export function binarySearch(arr: number[], size: number, target: number): number {
-    let left = 0;
-    let right = size - 1;
-    while (left <= right) {
-        let mid = left + Math.floor((right - left) / 2);
-        if (arr[mid] === target) return mid;
-        if (arr[mid] < target) left = mid + 1;
-        else right = mid - 1;
-    }
-    return -1;
-}`,
-      csharp: `public class Solution {
-    public static int BinarySearch(int[] arr, int size, int target) {
-        int left = 0;
-        int right = size - 1;
-
-        while (left <= right) {
-            int mid = left + (right - left) / 2;
-            if (arr[mid] == target) return mid;
-            if (arr[mid] < target) left = mid + 1;
-            else right = mid - 1;
-        }
-
-        return -1;
-    }
-}`,
-      go: `package main
-
-func binarySearch(arr []int, size int, target int) int {
-    left := 0
-    right := size - 1
-
-    for left <= right {
-        mid := left + (right-left)/2
-        if arr[mid] == target {
-            return mid
-        }
-        if arr[mid] < target {
-            left = mid + 1
-        } else {
-            right = mid - 1
-        }
-    }
-
-    return -1
-}`,
-      rust: `pub fn binary_search(arr: &[i32], size: usize, target: i32) -> i32 {
-    let mut left: i32 = 0;
-    let mut right: i32 = (size as i32) - 1;
-
-    while left <= right {
-        let mid = left + (right - left) / 2;
-        if arr[mid as usize] == target {
-            return mid;
-        }
-        if arr[mid as usize] < target {
-            left = mid + 1;
-        } else {
-            right = mid - 1;
-        }
-    }
-
-    return -1;
-}`,
-      kotlin: `fun binarySearch(arr: IntArray, size: Int, target: Int): Int {
-    var left = 0
-    var right = size - 1
-
-    while (left <= right) {
-        val mid = left + (right - left) / 2
-        if (arr[mid] == target) return mid
-        if (arr[mid] < target) left = mid + 1
-        else right = mid - 1
-    }
-
-    return -1
-}`,
-      swift: `func binarySearch(_ arr: [Int], _ size: Int, _ target: Int) -> Int {
-    var left = 0
-    var right = size - 1
-
-    while left <= right {
-        let mid = left + (right - left) / 2
-        if arr[mid] == target {
-            return mid
-        }
-        if arr[mid] < target {
-            left = mid + 1
-        } else {
-            right = mid - 1
-        }
-    }
-
-    return -1
-}`,
-      php: `<?php
-function binarySearch($arr, $size, $target) {
-    $left = 0;
-    $right = $size - 1;
-
-    while ($left <= $right) {
-        $mid = $left + intdiv($right - $left, 2);
-        if ($arr[$mid] == $target) return $mid;
-        if ($arr[$mid] < $target) $left = $mid + 1;
-        else $right = $mid - 1;
-    }
-
-    return -1;
-}`,
-      ruby: `def binary_search(arr, size, target)
-  left = 0
-  right = size - 1
-
-  while left <= right
-    mid = left + (right - left) / 2
-    if arr[mid] == target
-      return mid
-    end
-    if arr[mid] < target
-      left = mid + 1
-    else
-      right = mid - 1
-    end
-  end
-
-  return -1
-end`
     },
     predefinedFeedback: {
       wellDone: "Excellent work! Using `while (left <= right)` preserves the closed-interval invariant `[left, right]` and finds targets even when narrowed to 1 element.",

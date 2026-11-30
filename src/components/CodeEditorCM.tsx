@@ -12,9 +12,6 @@ import { javascript } from '@codemirror/lang-javascript';
 import { java } from '@codemirror/lang-java';
 import { python } from '@codemirror/lang-python';
 import { cpp } from '@codemirror/lang-cpp';
-import { rust } from '@codemirror/lang-rust';
-import { go } from '@codemirror/lang-go';
-import { php } from '@codemirror/lang-php';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
 import { closeBrackets } from '@codemirror/autocomplete';
@@ -33,30 +30,15 @@ function getLanguageExtension(lang: ProgrammingLanguage) {
   switch (lang) {
     case 'javascript':
       return javascript({ jsx: false });
-    case 'typescript':
-      return javascript({ typescript: true });
     case 'java':
       return java();
     case 'python':
       return python();
     case 'c':
     case 'cpp':
-    case 'csharp':
-      // CodeMirror's @codemirror/lang-cpp covers C, C++ and C#-ish syntax
       return cpp();
-    case 'rust':
-      return rust();
-    case 'go':
-      return go();
-    case 'php':
-      return php();
-    case 'kotlin':
-    case 'swift':
-    case 'ruby':
-      // No dedicated CM6 lang package — fall back to JS highlighting (close enough for keywords)
-      return javascript();
     default:
-      return javascript();
+      return cpp();
   }
 }
 

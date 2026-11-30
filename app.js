@@ -432,17 +432,9 @@ int binarySearch(int arr[], int size, int target) {
 const LANGUAGE_LABELS = {
   c: 'C',
   cpp: 'C++',
-  java: 'Java',
   python: 'Python',
-  javascript: 'JavaScript',
-  typescript: 'TypeScript',
-  csharp: 'C#',
-  go: 'Go',
-  rust: 'Rust',
-  kotlin: 'Kotlin',
-  swift: 'Swift',
-  php: 'PHP',
-  ruby: 'Ruby'
+  java: 'Java',
+  javascript: 'JavaScript'
 };
 
 const MULTI_LANG_TEMPLATES = {
@@ -463,38 +455,6 @@ const MULTI_LANG_TEMPLATES = {
       buggy: `function findMax(numbers, size) {\n    if (!numbers || size <= 0) return 0;\n    // MISTAKE: Initializing to 0 fails for negative numbers\n    let max = 0;\n    for (let i = 0; i < size; i++) {\n        if (numbers[i] > max) max = numbers[i];\n    }\n    return max;\n}`,
       correct: `function findMax(numbers, size) {\n    if (!numbers || size <= 0) return 0;\n    let max = numbers[0];\n    for (let i = 1; i < size; i++) {\n        if (numbers[i] > max) max = numbers[i];\n    }\n    return max;\n}`
     },
-    typescript: {
-      buggy: `export function findMax(numbers: number[], size: number): number {\n    if (!numbers || size <= 0) return 0;\n    let max = 0;\n    for (let i = 0; i < size; i++) {\n        if (numbers[i] > max) max = numbers[i];\n    }\n    return max;\n}`,
-      correct: `export function findMax(numbers: number[], size: number): number {\n    if (!numbers || size <= 0) return 0;\n    let max = numbers[0];\n    for (let i = 1; i < size; i++) {\n        if (numbers[i] > max) max = numbers[i];\n    }\n    return max;\n}`
-    },
-    csharp: {
-      buggy: `public class Solution {\n    public static int FindMax(int[] numbers, int size) {\n        if (numbers == null || size <= 0) return 0;\n        int max = 0;\n        for (int i = 0; i < size; i++) {\n            if (numbers[i] > max) max = numbers[i];\n        }\n        return max;\n    }\n}`,
-      correct: `public class Solution {\n    public static int FindMax(int[] numbers, int size) {\n        if (numbers == null || size <= 0) return 0;\n        int max = numbers[0];\n        for (int i = 1; i < size; i++) {\n            if (numbers[i] > max) max = numbers[i];\n        }\n        return max;\n    }\n}`
-    },
-    go: {
-      buggy: `package main\n\nfunc findMax(numbers []int, size int) int {\n    if size <= 0 {\n        return 0\n    }\n    max := 0\n    for i := 0; i < size; i++ {\n        if numbers[i] > max {\n            max = numbers[i]\n        }\n    }\n    return max\n}`,
-      correct: `package main\n\nfunc findMax(numbers []int, size int) int {\n    if size <= 0 {\n        return 0\n    }\n    max := numbers[0]\n    for i := 1; i < size; i++ {\n        if numbers[i] > max {\n            max = numbers[i]\n        }\n    }\n    return max\n}`
-    },
-    rust: {
-      buggy: `pub fn find_max(numbers: &[i32], size: usize) -> i32 {\n    if size == 0 {\n        return 0;\n    }\n    let mut max_val = 0;\n    for i in 0..size {\n        if numbers[i] > max_val {\n            max_val = numbers[i];\n        }\n    }\n    return max_val;\n}`,
-      correct: `pub fn find_max(numbers: &[i32], size: usize) -> i32 {\n    if size == 0 {\n        return 0;\n    }\n    let mut max_val = numbers[0];\n    for i in 1..size {\n        if numbers[i] > max_val {\n            max_val = numbers[i];\n        }\n    }\n    return max_val;\n}`
-    },
-    kotlin: {
-      buggy: `fun findMax(numbers: IntArray, size: Int): Int {\n    if (size <= 0) return 0\n    var max = 0\n    for (i in 0 until size) {\n        if (numbers[i] > max) max = numbers[i]\n    }\n    return max\n}`,
-      correct: `fun findMax(numbers: IntArray, size: Int): Int {\n    if (size <= 0) return 0\n    var max = numbers[0]\n    for (i in 1 until size) {\n        if (numbers[i] > max) max = numbers[i]\n    }\n    return max\n}`
-    },
-    swift: {
-      buggy: `func findMax(_ numbers: [Int], _ size: Int) -> Int {\n    if size <= 0 {\n        return 0\n    }\n    var maxVal = 0\n    for i in 0..<size {\n        if numbers[i] > maxVal {\n            maxVal = numbers[i]\n        }\n    }\n    return maxVal\n}`,
-      correct: `func findMax(_ numbers: [Int], _ size: Int) -> Int {\n    if size <= 0 {\n        return 0\n    }\n    var maxVal = numbers[0]\n    for i in 1..<size {\n        if numbers[i] > maxVal {\n            maxVal = numbers[i]\n        }\n    }\n    return maxVal\n}`
-    },
-    php: {
-      buggy: `<?php\nfunction findMax($numbers, $size) {\n    if ($size <= 0) return 0;\n    $max = 0;\n    for ($i = 0; $i < $size; $i++) {\n        if ($numbers[$i] > $max) $max = $numbers[$i];\n    }\n    return $max;\n}`,
-      correct: `<?php\nfunction findMax($numbers, $size) {\n    if ($size <= 0) return 0;\n    $max = $numbers[0];\n    for ($i = 1; $i < $size; $i++) {\n        if ($numbers[$i] > $max) $max = $numbers[$i];\n    }\n    return $max;\n}`
-    },
-    ruby: {
-      buggy: `def find_max(numbers, size)\n  if size <= 0\n    return 0\n  end\n  max_val = 0\n  for i in 0...size\n    if numbers[i] > max_val\n      max_val = numbers[i]\n    end\n  end\n  return max_val\nend`,
-      correct: `def find_max(numbers, size)\n  if size <= 0\n    return 0\n  end\n  max_val = numbers[0]\n  for i in 1...size\n    if numbers[i] > max_val\n      max_val = numbers[i]\n    end\n  end\n  return max_val\nend`
-    }
   },
   count_vowels: {
     cpp: {
@@ -513,38 +473,6 @@ const MULTI_LANG_TEMPLATES = {
       buggy: `function countVowels(text) {\n    let count = 0;\n    for (let i = 0; i < text.length; i++) {\n        let ch = text[i];\n        if (ch === 'a' || ch === 'e' || ch === 'i' || ch === 'o' || ch === 'u') count++;\n    }\n    return count;\n}`,
       correct: `function countVowels(text) {\n    let count = 0;\n    for (let i = 0; i < text.length; i++) {\n        let ch = text[i].toLowerCase();\n        if (ch === 'a' || ch === 'e' || ch === 'i' || ch === 'o' || ch === 'u') count++;\n    }\n    return count;\n}`
     },
-    typescript: {
-      buggy: `export function countVowels(text: string): number {\n    let count = 0;\n    for (let i = 0; i < text.length; i++) {\n        let ch = text[i];\n        if (ch === 'a' || ch === 'e' || ch === 'i' || ch === 'o' || ch === 'u') count++;\n    }\n    return count;\n}`,
-      correct: `export function countVowels(text: string): number {\n    let count = 0;\n    for (let i = 0; i < text.length; i++) {\n        let ch = text[i].toLowerCase();\n        if (ch === 'a' || ch === 'e' || ch === 'i' || ch === 'o' || ch === 'u') count++;\n    }\n    return count;\n}`
-    },
-    csharp: {
-      buggy: `public class Solution {\n    public static int CountVowels(string text) {\n        int count = 0;\n        for (int i = 0; i < text.Length; i++) {\n            char ch = text[i];\n            if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') count++;\n        }\n        return count;\n    }\n}`,
-      correct: `public class Solution {\n    public static int CountVowels(string text) {\n        int count = 0;\n        for (int i = 0; i < text.Length; i++) {\n            char ch = char.ToLower(text[i]);\n            if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') count++;\n        }\n        return count;\n    }\n}`
-    },
-    go: {
-      buggy: `package main\n\nfunc countVowels(text string) int {\n    count := 0\n    for _, ch := range text {\n        if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' {\n            count++\n        }\n    }\n    return count\n}`,
-      correct: `package main\n\nimport "strings"\n\nfunc countVowels(text string) int {\n    count := 0\n    for _, ch := range strings.ToLower(text) {\n        if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' {\n            count++\n        }\n    }\n    return count\n}`
-    },
-    rust: {
-      buggy: `pub fn count_vowels(text: &str) -> i32 {\n    let mut count = 0;\n    for ch in text.chars() {\n        if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' {\n            count += 1;\n        }\n    }\n    return count;\n}`,
-      correct: `pub fn count_vowels(text: &str) -> i32 {\n    let mut count = 0;\n    for ch in text.to_ascii_lowercase().chars() {\n        if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' {\n            count += 1;\n        }\n    }\n    return count;\n}`
-    },
-    kotlin: {
-      buggy: `fun countVowels(text: String): Int {\n    var count = 0\n    for (ch in text) {\n        if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') count++\n    }\n    return count\n}`,
-      correct: `fun countVowels(text: String): Int {\n    var count = 0\n    for (raw in text) {\n        val ch = raw.lowercaseChar()\n        if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') count++\n    }\n    return count\n}`
-    },
-    swift: {
-      buggy: `func countVowels(_ text: String) -> Int {\n    var count = 0\n    for ch in text {\n        if ch == "a" || ch == "e" || ch == "i" || ch == "o" || ch == "u" {\n            count += 1\n        }\n    }\n    return count\n}`,
-      correct: `func countVowels(_ text: String) -> Int {\n    var count = 0\n    for ch in text.lowercased() {\n        if ch == "a" || ch == "e" || ch == "i" || ch == "o" || ch == "u" {\n            count += 1\n        }\n    }\n    return count\n}`
-    },
-    php: {
-      buggy: `<?php\nfunction countVowels($text) {\n    $count = 0;\n    for ($i = 0; $i < strlen($text); $i++) {\n        $ch = $text[$i];\n        if ($ch == 'a' || $ch == 'e' || $ch == 'i' || $ch == 'o' || $ch == 'u') $count++;\n    }\n    return $count;\n}`,
-      correct: `<?php\nfunction countVowels($text) {\n    $count = 0;\n    for ($i = 0; $i < strlen($text); $i++) {\n        $ch = strtolower($text[$i]);\n        if ($ch == 'a' || $ch == 'e' || $ch == 'i' || $ch == 'o' || $ch == 'u') $count++;\n    }\n    return $count;\n}`
-    },
-    ruby: {
-      buggy: `def count_vowels(text)\n  count = 0\n  text.each_char do |ch|\n    if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u'\n      count += 1\n    end\n  end\n  return count\nend`,
-      correct: `def count_vowels(text)\n  count = 0\n  text.downcase.each_char do |ch|\n    if ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u'\n      count += 1\n    end\n  end\n  return count\nend`
-    }
   },
   even_sum: {
     cpp: {
@@ -563,38 +491,6 @@ const MULTI_LANG_TEMPLATES = {
       buggy: `function sumEvenNumbers(arr, size) {\n    let total = 0;\n    for (let i = 1; i <= size; i++) {\n        let num = arr[i];\n        if (num > 0 && num % 2 === 0) total += num;\n    }\n    return total;\n}`,
       correct: `function sumEvenNumbers(arr, size) {\n    let total = 0;\n    for (let i = 0; i < size; i++) {\n        let num = arr[i];\n        if (num > 0 && num % 2 === 0) total += num;\n    }\n    return total;\n}`
     },
-    typescript: {
-      buggy: `export function sumEvenNumbers(arr: number[], size: number): number {\n    let total = 0;\n    for (let i = 1; i <= size; i++) {\n        let num = arr[i];\n        if (num > 0 && num % 2 === 0) total += num;\n    }\n    return total;\n}`,
-      correct: `export function sumEvenNumbers(arr: number[], size: number): number {\n    let total = 0;\n    for (let i = 0; i < size; i++) {\n        let num = arr[i];\n        if (num > 0 && num % 2 === 0) total += num;\n    }\n    return total;\n}`
-    },
-    csharp: {
-      buggy: `public class Solution {\n    public static int SumEvenNumbers(int[] arr, int size) {\n        int total = 0;\n        for (int i = 1; i <= size; i++) {\n            int num = arr[i];\n            if (num > 0 && num % 2 == 0) total += num;\n        }\n        return total;\n    }\n}`,
-      correct: `public class Solution {\n    public static int SumEvenNumbers(int[] arr, int size) {\n        int total = 0;\n        for (int i = 0; i < size; i++) {\n            int num = arr[i];\n            if (num > 0 && num % 2 == 0) total += num;\n        }\n        return total;\n    }\n}`
-    },
-    go: {
-      buggy: `package main\n\nfunc sumEvenNumbers(arr []int, size int) int {\n    total := 0\n    for i := 1; i <= size; i++ {\n        num := arr[i]\n        if num > 0 && num%2 == 0 {\n            total += num\n        }\n    }\n    return total\n}`,
-      correct: `package main\n\nfunc sumEvenNumbers(arr []int, size int) int {\n    total := 0\n    for i := 0; i < size; i++ {\n        num := arr[i]\n        if num > 0 && num%2 == 0 {\n            total += num\n        }\n    }\n    return total\n}`
-    },
-    rust: {
-      buggy: `pub fn sum_even_numbers(arr: &[i32], size: usize) -> i32 {\n    let mut total = 0;\n    for i in 1..=size {\n        let num = arr[i];\n        if num > 0 && num % 2 == 0 {\n            total += num;\n        }\n    }\n    return total;\n}`,
-      correct: `pub fn sum_even_numbers(arr: &[i32], size: usize) -> i32 {\n    let mut total = 0;\n    for i in 0..size {\n        let num = arr[i];\n        if num > 0 && num % 2 == 0 {\n            total += num;\n        }\n    }\n    return total;\n}`
-    },
-    kotlin: {
-      buggy: `fun sumEvenNumbers(arr: IntArray, size: Int): Int {\n    var total = 0\n    for (i in 1..size) {\n        val num = arr[i]\n        if (num > 0 && num % 2 == 0) total += num\n    }\n    return total\n}`,
-      correct: `fun sumEvenNumbers(arr: IntArray, size: Int): Int {\n    var total = 0\n    for (i in 0 until size) {\n        val num = arr[i]\n        if (num > 0 && num % 2 == 0) total += num\n    }\n    return total\n}`
-    },
-    swift: {
-      buggy: `func sumEvenNumbers(_ arr: [Int], _ size: Int) -> Int {\n    var total = 0\n    for i in 1...size {\n        let num = arr[i]\n        if num > 0 && num % 2 == 0 {\n            total += num\n        }\n    }\n    return total\n}`,
-      correct: `func sumEvenNumbers(_ arr: [Int], _ size: Int) -> Int {\n    var total = 0\n    for i in 0..<size {\n        let num = arr[i]\n        if num > 0 && num % 2 == 0 {\n            total += num\n        }\n    }\n    return total\n}`
-    },
-    php: {
-      buggy: `<?php\nfunction sumEvenNumbers($arr, $size) {\n    $total = 0;\n    for ($i = 1; $i <= $size; $i++) {\n        $num = $arr[$i];\n        if ($num > 0 && $num % 2 == 0) $total += $num;\n    }\n    return $total;\n}`,
-      correct: `<?php\nfunction sumEvenNumbers($arr, $size) {\n    $total = 0;\n    for ($i = 0; $i < $size; $i++) {\n        $num = $arr[$i];\n        if ($num > 0 && $num % 2 == 0) $total += $num;\n    }\n    return $total;\n}`
-    },
-    ruby: {
-      buggy: `def sum_even_numbers(arr, size)\n  total = 0\n  for i in 1..size\n    num = arr[i]\n    if num && num > 0 && num % 2 == 0\n      total += num\n    end\n  end\n  return total\nend`,
-      correct: `def sum_even_numbers(arr, size)\n  total = 0\n  for i in 0...size\n    num = arr[i]\n    if num > 0 && num % 2 == 0\n      total += num\n    end\n  end\n  return total\nend`
-    }
   },
   reverse_list: {
     cpp: {
@@ -613,38 +509,6 @@ const MULTI_LANG_TEMPLATES = {
       buggy: `function reverseArray(arr, size, result) {\n    for (let i = 0; i < size; i++) {\n        result[i] = arr[i];\n    }\n}`,
       correct: `function reverseArray(arr, size, result) {\n    for (let i = 0; i < size; i++) {\n        result[i] = arr[size - 1 - i];\n    }\n}`
     },
-    typescript: {
-      buggy: `export function reverseArray(arr: number[], size: number, result: number[]): void {\n    for (let i = 0; i < size; i++) {\n        result[i] = arr[i];\n    }\n}`,
-      correct: `export function reverseArray(arr: number[], size: number, result: number[]): void {\n    for (let i = 0; i < size; i++) {\n        result[i] = arr[size - 1 - i];\n    }\n}`
-    },
-    csharp: {
-      buggy: `public class Solution {\n    public static void ReverseArray(int[] arr, int size, int[] result) {\n        for (int i = 0; i < size; i++) {\n            result[i] = arr[i];\n        }\n    }\n}`,
-      correct: `public class Solution {\n    public static void ReverseArray(int[] arr, int size, int[] result) {\n        for (int i = 0; i < size; i++) {\n            result[i] = arr[size - 1 - i];\n        }\n    }\n}`
-    },
-    go: {
-      buggy: `package main\n\nfunc reverseArray(arr []int, size int, result []int) {\n    for i := 0; i < size; i++ {\n        result[i] = arr[i]\n    }\n}`,
-      correct: `package main\n\nfunc reverseArray(arr []int, size int, result []int) {\n    for i := 0; i < size; i++ {\n        result[i] = arr[size - 1 - i]\n    }\n}`
-    },
-    rust: {
-      buggy: `pub fn reverse_array(arr: &[i32], size: usize, result: &mut [i32]) {\n    for i in 0..size {\n        result[i] = arr[i];\n    }\n}`,
-      correct: `pub fn reverse_array(arr: &[i32], size: usize, result: &mut [i32]) {\n    for i in 0..size {\n        result[i] = arr[size - 1 - i];\n    }\n}`
-    },
-    kotlin: {
-      buggy: `fun reverseArray(arr: IntArray, size: Int, result: IntArray) {\n    for (i in 0 until size) {\n        result[i] = arr[i]\n    }\n}`,
-      correct: `fun reverseArray(arr: IntArray, size: Int, result: IntArray) {\n    for (i in 0 until size) {\n        result[i] = arr[size - 1 - i]\n    }\n}`
-    },
-    swift: {
-      buggy: `func reverseArray(_ arr: [Int], _ size: Int, _ result: inout [Int]) {\n    for i in 0..<size {\n        result[i] = arr[i]\n    }\n}`,
-      correct: `func reverseArray(_ arr: [Int], _ size: Int, _ result: inout [Int]) {\n    for i in 0..<size {\n        result[i] = arr[size - 1 - i]\n    }\n}`
-    },
-    php: {
-      buggy: `<?php\nfunction reverseArray($arr, $size, &$result) {\n    for ($i = 0; $i < $size; $i++) {\n        $result[$i] = $arr[$i];\n    }\n}`,
-      correct: `<?php\nfunction reverseArray($arr, $size, &$result) {\n    for ($i = 0; $i < $size; $i++) {\n        $result[$i] = $arr[$size - 1 - $i];\n    }\n}`
-    },
-    ruby: {
-      buggy: `def reverse_array(arr, size, result)\n  for i in 0...size\n    result[i] = arr[i]\n  end\nend`,
-      correct: `def reverse_array(arr, size, result)\n  for i in 0...size\n    result[i] = arr[size - 1 - i]\n  end\nend`
-    }
   },
   sum_digits: {
     cpp: {
@@ -663,38 +527,6 @@ const MULTI_LANG_TEMPLATES = {
       buggy: `function sumDigits(n) {\n    let total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = Math.trunc(n / 10);\n    }\n    return total;\n}`,
       correct: `function sumDigits(n) {\n    if (n < 0) n = -n;\n    let total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = Math.trunc(n / 10);\n    }\n    return total;\n}`
     },
-    typescript: {
-      buggy: `export function sumDigits(n: number): number {\n    let total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = Math.trunc(n / 10);\n    }\n    return total;\n}`,
-      correct: `export function sumDigits(n: number): number {\n    if (n < 0) n = -n;\n    let total = 0;\n    while (n > 0) {\n        total += n % 10;\n        n = Math.trunc(n / 10);\n    }\n    return total;\n}`
-    },
-    csharp: {
-      buggy: `public class Solution {\n    public static int SumDigits(int n) {\n        int total = 0;\n        while (n > 0) {\n            total += n % 10;\n            n = n / 10;\n        }\n        return total;\n    }\n}`,
-      correct: `public class Solution {\n    public static int SumDigits(int n) {\n        if (n < 0) n = -n;\n        int total = 0;\n        while (n > 0) {\n            total += n % 10;\n            n = n / 10;\n        }\n        return total;\n    }\n}`
-    },
-    go: {
-      buggy: `package main\n\nfunc sumDigits(n int) int {\n    total := 0\n    for n > 0 {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`,
-      correct: `package main\n\nfunc sumDigits(n int) int {\n    if n < 0 {\n        n = -n\n    }\n    total := 0\n    for n > 0 {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`
-    },
-    rust: {
-      buggy: `pub fn sum_digits(mut n: i32) -> i32 {\n    let mut total = 0;\n    while n > 0 {\n        total += n % 10;\n        n = n / 10;\n    }\n    return total;\n}`,
-      correct: `pub fn sum_digits(mut n: i32) -> i32 {\n    if n < 0 {\n        n = -n;\n    }\n    let mut total = 0;\n    while n > 0 {\n        total += n % 10;\n        n = n / 10;\n    }\n    return total;\n}`
-    },
-    kotlin: {
-      buggy: `fun sumDigits(nInput: Int): Int {\n    var n = nInput\n    var total = 0\n    while (n > 0) {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`,
-      correct: `fun sumDigits(nInput: Int): Int {\n    var n = nInput\n    if (n < 0) n = -n\n    var total = 0\n    while (n > 0) {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`
-    },
-    swift: {
-      buggy: `func sumDigits(_ nInput: Int) -> Int {\n    var n = nInput\n    var total = 0\n    while n > 0 {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`,
-      correct: `func sumDigits(_ nInput: Int) -> Int {\n    var n = nInput\n    if n < 0 {\n        n = -n\n    }\n    var total = 0\n    while n > 0 {\n        total += n % 10\n        n = n / 10\n    }\n    return total\n}`
-    },
-    php: {
-      buggy: `<?php\nfunction sumDigits($n) {\n    $total = 0;\n    while ($n > 0) {\n        $total += $n % 10;\n        $n = intdiv($n, 10);\n    }\n    return $total;\n}`,
-      correct: `<?php\nfunction sumDigits($n) {\n    if ($n < 0) $n = -$n;\n    $total = 0;\n    while ($n > 0) {\n        $total += $n % 10;\n        $n = intdiv($n, 10);\n    }\n    return $total;\n}`
-    },
-    ruby: {
-      buggy: `def sum_digits(n)\n  total = 0\n  while n > 0\n    total += n % 10\n    n = n / 10\n  end\n  return total\nend`,
-      correct: `def sum_digits(n)\n  if n < 0\n    n = -n\n  end\n  total = 0\n  while n > 0\n    total += n % 10\n    n = n / 10\n  end\n  return total\nend`
-    }
   },
   binary_search: {
     cpp: {
@@ -713,38 +545,6 @@ const MULTI_LANG_TEMPLATES = {
       buggy: `function binarySearch(arr, size, target) {\n    let left = 0;\n    let right = size - 1;\n    while (left < right) {\n        let mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`,
       correct: `function binarySearch(arr, size, target) {\n    let left = 0;\n    let right = size - 1;\n    while (left <= right) {\n        let mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`
     },
-    typescript: {
-      buggy: `export function binarySearch(arr: number[], size: number, target: number): number {\n    let left = 0;\n    let right = size - 1;\n    while (left < right) {\n        let mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`,
-      correct: `export function binarySearch(arr: number[], size: number, target: number): number {\n    let left = 0;\n    let right = size - 1;\n    while (left <= right) {\n        let mid = left + Math.floor((right - left) / 2);\n        if (arr[mid] === target) return mid;\n        if (arr[mid] < target) left = mid + 1;\n        else right = mid - 1;\n    }\n    return -1;\n}`
-    },
-    csharp: {
-      buggy: `public class Solution {\n    public static int BinarySearch(int[] arr, int size, int target) {\n        int left = 0;\n        int right = size - 1;\n        while (left < right) {\n            int mid = left + (right - left) / 2;\n            if (arr[mid] == target) return mid;\n            if (arr[mid] < target) left = mid + 1;\n            else right = mid - 1;\n        }\n        return -1;\n    }\n}`,
-      correct: `public class Solution {\n    public static int BinarySearch(int[] arr, int size, int target) {\n        int left = 0;\n        int right = size - 1;\n        while (left <= right) {\n            int mid = left + (right - left) / 2;\n            if (arr[mid] == target) return mid;\n            if (arr[mid] < target) left = mid + 1;\n            else right = mid - 1;\n        }\n        return -1;\n    }\n}`
-    },
-    go: {
-      buggy: `package main\n\nfunc binarySearch(arr []int, size int, target int) int {\n    left := 0\n    right := size - 1\n    for left < right {\n        mid := left + (right-left)/2\n        if arr[mid] == target {\n            return mid\n        }\n        if arr[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    return -1\n}`,
-      correct: `package main\n\nfunc binarySearch(arr []int, size int, target int) int {\n    left := 0\n    right := size - 1\n    for left <= right {\n        mid := left + (right-left)/2\n        if arr[mid] == target {\n            return mid\n        }\n        if arr[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    return -1\n}`
-    },
-    rust: {
-      buggy: `pub fn binary_search(arr: &[i32], size: usize, target: i32) -> i32 {\n    let mut left: i32 = 0;\n    let mut right: i32 = (size as i32) - 1;\n    while left < right {\n        let mid = left + (right - left) / 2;\n        if arr[mid as usize] == target {\n            return mid;\n        }\n        if arr[mid as usize] < target {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return -1;\n}`,
-      correct: `pub fn binary_search(arr: &[i32], size: usize, target: i32) -> i32 {\n    let mut left: i32 = 0;\n    let mut right: i32 = (size as i32) - 1;\n    while left <= right {\n        let mid = left + (right - left) / 2;\n        if arr[mid as usize] == target {\n            return mid;\n        }\n        if arr[mid as usize] < target {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return -1;\n}`
-    },
-    kotlin: {
-      buggy: `fun binarySearch(arr: IntArray, size: Int, target: Int): Int {\n    var left = 0\n    var right = size - 1\n    while (left < right) {\n        val mid = left + (right - left) / 2\n        if (arr[mid] == target) return mid\n        if (arr[mid] < target) left = mid + 1\n        else right = mid - 1\n    }\n    return -1\n}`,
-      correct: `fun binarySearch(arr: IntArray, size: Int, target: Int): Int {\n    var left = 0\n    var right = size - 1\n    while (left <= right) {\n        val mid = left + (right - left) / 2\n        if (arr[mid] == target) return mid\n        if (arr[mid] < target) left = mid + 1\n        else right = mid - 1\n    }\n    return -1\n}`
-    },
-    swift: {
-      buggy: `func binarySearch(_ arr: [Int], _ size: Int, _ target: Int) -> Int {\n    var left = 0\n    var right = size - 1\n    while left < right {\n        let mid = left + (right - left) / 2\n        if arr[mid] == target {\n            return mid\n        }\n        if arr[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    return -1\n}`,
-      correct: `func binarySearch(_ arr: [Int], _ size: Int, _ target: Int) -> Int {\n    var left = 0\n    var right = size - 1\n    while left <= right {\n        let mid = left + (right - left) / 2\n        if arr[mid] == target {\n            return mid\n        }\n        if arr[mid] < target {\n            left = mid + 1\n        } else {\n            right = mid - 1\n        }\n    }\n    return -1\n}`
-    },
-    php: {
-      buggy: `<?php\nfunction binarySearch($arr, $size, $target) {\n    $left = 0;\n    $right = $size - 1;\n    while ($left < $right) {\n        $mid = $left + intdiv($right - $left, 2);\n        if ($arr[$mid] == $target) return $mid;\n        if ($arr[$mid] < $target) $left = $mid + 1;\n        else $right = $mid - 1;\n    }\n    return -1;\n}`,
-      correct: `<?php\nfunction binarySearch($arr, $size, $target) {\n    $left = 0;\n    $right = $size - 1;\n    while ($left <= $right) {\n        $mid = $left + intdiv($right - $left, 2);\n        if ($arr[$mid] == $target) return $mid;\n        if ($arr[$mid] < $target) $left = $mid + 1;\n        else $right = $mid - 1;\n    }\n    return -1;\n}`
-    },
-    ruby: {
-      buggy: `def binary_search(arr, size, target)\n  left = 0\n  right = size - 1\n  while left < right\n    mid = left + (right - left) / 2\n    if arr[mid] == target\n      return mid\n    end\n    if arr[mid] < target\n      left = mid + 1\n    else\n      right = mid - 1\n    end\n  end\n  return -1\nend`,
-      correct: `def binary_search(arr, size, target)\n  left = 0\n  right = size - 1\n  while left <= right\n    mid = left + (right - left) / 2\n    if arr[mid] == target\n      return mid\n    end\n    if arr[mid] < target\n      left = mid + 1\n    else\n      right = mid - 1\n    end\n  end\n  return -1\nend`
-    }
   }
 };
 
@@ -768,6 +568,7 @@ let currentFeedbackReport = null;
 
 // --- INITIALIZATION ---
 function init() {
+  updateLanguagePills();
   renderChallenge(currentChallenge);
   setupLineNumbers();
   updateMasteryBadge();
@@ -815,24 +616,48 @@ function setViewMode(mode) {
 }
 
 function renderChallenge(c) {
-  document.getElementById('problemTitle').innerText = c.title;
-  document.getElementById('topicBadgeText').innerText = 'Topic: ' + c.targetTopic;
+  const langLabel = LANGUAGE_LABELS[currentLanguage] || 'C';
+  const displayTitle = currentLanguage === 'c' 
+    ? c.title 
+    : c.title.replace(/\b(?:C Language|C Character Handling|in C|in a C String|in an Array \(C Language\))\b/gi, `(${langLabel})`);
+
+  const titleEl = document.getElementById('problemTitle');
+  if (titleEl) titleEl.innerText = displayTitle;
+
+  const topicEl = document.getElementById('topicBadgeText');
+  if (topicEl) {
+    topicEl.innerText = 'Topic: ' + c.targetTopic.replace(/\bin C\b/gi, `in ${langLabel}`);
+  }
   
   const labName = document.getElementById('workspaceLabName');
-  if (labName) labName.innerText = c.title;
+  if (labName) labName.innerText = displayTitle;
+
+  const langBadge = document.getElementById('workspaceLanguageBadge');
+  if (langBadge) langBadge.innerText = langLabel;
+
+  const runBtnLabel = document.getElementById('runBtnLabel');
+  if (runBtnLabel) {
+    runBtnLabel.innerText = currentLanguage === 'c' ? 'Compile & Run (WASM)' : `Run Tests (${langLabel})`;
+  }
 
   const bloomMeta = BLOOM_LEVELS[c.bloomLevel] || BLOOM_LEVELS.apply;
   const bloomBadge = document.getElementById('bloomBadge');
-  bloomBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${bloomMeta.color}`;
-  bloomBadge.innerHTML = `<i data-lucide="brain" class="w-3.5 h-3.5"></i><span>Bloom: ${bloomMeta.name}</span>`;
+  if (bloomBadge) {
+    bloomBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${bloomMeta.color}`;
+    bloomBadge.innerHTML = `<i data-lucide="brain" class="w-3.5 h-3.5"></i><span>Bloom: ${bloomMeta.name}</span>`;
+  }
 
-  document.getElementById('difficultyBadge').innerText = c.difficulty;
-  document.getElementById('problemDescription').innerText = c.description;
+  const diffBadge = document.getElementById('difficultyBadge');
+  if (diffBadge) diffBadge.innerText = c.difficulty.replace(/\bBasic C\b/gi, `Basic ${langLabel}`);
+
+  const probDesc = document.getElementById('problemDescription');
+  if (probDesc) probDesc.innerText = c.description;
 
   // Mistake Spotlight Card
-  document.getElementById('mistakeIdentifiedPreview').innerText = c.flawExplanation.identifiedMistake;
+  const mistakeEl = document.getElementById('mistakeIdentifiedPreview');
+  if (mistakeEl) mistakeEl.innerText = c.flawExplanation.identifiedMistake;
 
-  // Dynamic Edge Cases Preview in C syntax
+  // Dynamic Edge Cases Preview
   const previewContainer = document.getElementById('testCasePreviewContainer');
   if (previewContainer && c.testCases) {
     previewContainer.innerHTML = c.testCases.map(tc => `
@@ -852,8 +677,30 @@ function renderChallenge(c) {
   resetStarterCode();
 }
 
+function updateLanguagePills() {
+  document.querySelectorAll('.lang-pill').forEach(btn => {
+    const lang = btn.getAttribute('data-lang');
+    if (lang === currentLanguage) {
+      btn.className = "lang-pill px-3 py-1 rounded text-xs font-bold bg-[#65c994] text-[#132319] shadow transition";
+    } else {
+      btn.className = "lang-pill px-3 py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200 transition";
+    }
+  });
+
+  const langLabel = LANGUAGE_LABELS[currentLanguage] || 'C';
+  const langBadge = document.getElementById('workspaceLanguageBadge');
+  if (langBadge) langBadge.innerText = langLabel;
+
+  const runBtnLabel = document.getElementById('runBtnLabel');
+  if (runBtnLabel) {
+    runBtnLabel.innerText = currentLanguage === 'c' ? 'Compile & Run (WASM)' : `Run Tests (${langLabel})`;
+  }
+}
+
 function switchLanguage(lang) {
   currentLanguage = lang || 'c';
+  updateLanguagePills();
+  renderChallenge(currentChallenge);
   setCodeMode(currentCodeMode);
 }
 

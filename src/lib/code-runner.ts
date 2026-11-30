@@ -119,7 +119,7 @@ function transpileTypeScript(code: string): string {
 }
 
 function validateSemicolonSyntax(code: string, language: ProgrammingLanguage) {
-  const needsSemicolons = ['c', 'cpp', 'java', 'csharp', 'rust', 'php'].includes(language);
+  const needsSemicolons = ['c', 'cpp', 'java'].includes(language);
   if (!needsSemicolons) return;
 
   const lines = code.split('\n');
@@ -518,35 +518,13 @@ export function compileAndRunSolution(
     case 'javascript':
       js = code;
       break;
-    case 'typescript':
-      js = transpileTypeScript(code);
-      break;
     case 'c':
     case 'cpp':
     case 'java':
-    case 'csharp':
       js = transpileCStyle(code, language);
-      break;
-    case 'go':
-      js = transpileGo(code);
-      break;
-    case 'rust':
-      js = transpileRust(code);
-      break;
-    case 'kotlin':
-      js = transpileKotlin(code);
-      break;
-    case 'swift':
-      js = transpileSwift(code);
-      break;
-    case 'php':
-      js = transpilePhp(code);
       break;
     case 'python':
       js = transpilePython(code, challengeId);
-      break;
-    case 'ruby':
-      js = transpileRuby(code, challengeId);
       break;
     default:
       js = transpileCStyle(code, 'c');

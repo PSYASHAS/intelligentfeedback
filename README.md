@@ -72,7 +72,7 @@ Introductory coding students frequently stumble over classic mental model traps.
 
 ## ✨ Key Platform Features
 
-- **13-Language Polyglot Studio:** Solve and test all 6 labs across C, C++, Java, Python 3, JavaScript, TypeScript, C#, Go, Rust, Kotlin, Swift, PHP, and Ruby.
+- **5-Language Polyglot Studio:** Solve and test all 6 labs across C, C++, Python, Java, and JavaScript.
 - **In-Browser C-to-WASM 1.0 Compiler:** Compiles C solutions directly to WebAssembly 1.0 in the browser with custom compiler diagnostics and invariant checks, alongside native/sandboxed execution for other languages.
 - **CodeMirror 6 Syntax-Highlighted Editor:** Language-aware highlighting (`oneDark` theme), `Tab` indentation, auto-closing brackets, and live keystroke/paste telemetry.
 - **Educator Design View:** Dedicated analytics mode displaying Bloom's Taxonomy level, AI-Solvability meter, Beginner Flaw Analysis, Rubric Criteria Breakdown, and Educator Reflection Prompt.

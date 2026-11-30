@@ -251,7 +251,7 @@
       <span class="ml-auto flex items-center gap-2 text-xs text-[#c0c4bf]">
         <span id="workspaceLabName" class="font-semibold text-white">Lab 1: Find Maximum Number in an Array</span>
         <span class="text-[#717772]">·</span>
-        <span class="text-[#8ae0b3]">Semester 1 C</span>
+        <span id="workspaceLanguageBadge" class="text-[#8ae0b3] font-semibold">C</span>
       </span>
     </div>
 
@@ -328,21 +328,15 @@
             <div class="flex items-center gap-2 flex-wrap">
               <i data-lucide="code-2" class="w-4 h-4 text-[#8ae0b3]"></i>
               <span class="text-xs font-bold text-slate-200 uppercase tracking-wider">Solution Editor</span>
-              <select id="languageSelector" onchange="switchLanguage(this.value)" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#243d30] text-[#8ae0b3] border border-[#3b644b] font-mono outline-none cursor-pointer">
-                <option value="c" class="bg-[#1b1c1e] text-slate-100">C (C99 / C11)</option>
-                <option value="cpp" class="bg-[#1b1c1e] text-slate-100">C++ (C++17)</option>
-                <option value="java" class="bg-[#1b1c1e] text-slate-100">Java (JDK 17)</option>
-                <option value="python" class="bg-[#1b1c1e] text-slate-100">Python 3</option>
-                <option value="javascript" class="bg-[#1b1c1e] text-slate-100">JavaScript (ES6)</option>
-                <option value="typescript" class="bg-[#1b1c1e] text-slate-100">TypeScript</option>
-                <option value="csharp" class="bg-[#1b1c1e] text-slate-100">C# (.NET 8)</option>
-                <option value="go" class="bg-[#1b1c1e] text-slate-100">Go 1.22</option>
-                <option value="rust" class="bg-[#1b1c1e] text-slate-100">Rust</option>
-                <option value="kotlin" class="bg-[#1b1c1e] text-slate-100">Kotlin</option>
-                <option value="swift" class="bg-[#1b1c1e] text-slate-100">Swift</option>
-                <option value="php" class="bg-[#1b1c1e] text-slate-100">PHP 8</option>
-                <option value="ruby" class="bg-[#1b1c1e] text-slate-100">Ruby</option>
-              </select>
+
+              <!-- Language Selector: Explicit buttons for all 5 allowed languages -->
+              <div id="languagePills" class="flex items-center bg-[#151618] p-0.5 rounded-lg border border-[#303236]">
+                <button type="button" onclick="switchLanguage('c')" class="lang-pill px-3 py-1 rounded text-xs font-bold bg-[#65c994] text-[#132319] shadow transition" data-lang="c">C</button>
+                <button type="button" onclick="switchLanguage('cpp')" class="lang-pill px-3 py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200 transition" data-lang="cpp">C++</button>
+                <button type="button" onclick="switchLanguage('python')" class="lang-pill px-3 py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200 transition" data-lang="python">Python</button>
+                <button type="button" onclick="switchLanguage('java')" class="lang-pill px-3 py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200 transition" data-lang="java">Java</button>
+                <button type="button" onclick="switchLanguage('javascript')" class="lang-pill px-3 py-1 rounded text-xs font-medium text-slate-400 hover:text-slate-200 transition" data-lang="javascript">JavaScript</button>
+              </div>
 
               <!-- Solution Mode Switcher -->
               <div class="flex items-center bg-[#151618] p-0.5 rounded-lg border border-[#303236] ml-2">
@@ -360,10 +354,9 @@
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                 <span>Reset</span>
               </button>
-              <button onclick="runTestsAndEvaluate()" class="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[#65c994] hover:bg-[#82deae] text-[#132319] font-bold text-xs sm:text-sm transition shadow-lg shadow-emerald-950/40" title="Compile C code to real WebAssembly and execute in browser">
+              <button onclick="runTestsAndEvaluate()" class="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[#65c994] hover:bg-[#82deae] text-[#132319] font-bold text-xs sm:text-sm transition shadow-lg shadow-emerald-950/40" title="Run tests for selected language">
                 <i data-lucide="play" class="w-4 h-4 fill-current"></i>
-                <span>Compile & Run (WASM)</span>
-                <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#132319] text-[#65c994]">WASM 1.0</span>
+                <span id="runBtnLabel">Compile & Run (WASM)</span>
               </button>
               <button onclick="openReflectionModal()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#303f36] hover:bg-[#3d5145] text-[#a8e7c3] border border-[#405448] font-bold text-xs transition">
                 <i data-lucide="award" class="w-4 h-4"></i>
