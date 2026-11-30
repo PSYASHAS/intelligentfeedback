@@ -1752,42 +1752,810 @@ function renderEducatorBreakdown() {
   lucide.createIcons();
 }
 
-// --- SOCRATIC MASTERY REFLECTION MODAL ---
+// --- SOCRATIC MASTERY REFLECTION MODAL (ADAPTIVE MULTI-TURN DEFENSE EXAMINER) ---
+const SOCRATIC_DEFENSE_BANK = {
+  find_max: {
+    turns: [
+      {
+        turn: 1,
+        title: "Flaw Diagnosis & Root Cause",
+        question: "Welcome, Scholar. In an array of negative numbers like [-12, -45, -7], why does initializing 'int max = 0' cause the function to return 0 instead of -7?",
+        chips: ["0 is outside the array domain", "numbers[i] > 0 is always false", "0 is greater than any negative number"],
+        keywords: ["0", "zero", "negative", "domain", "outside", "greater", "never", "false", "smaller", "larger"],
+        feedback: "Initializing to 0 creates an invariant failure on negative arrays because 0 does not belong to the array domain. (+35 pts)",
+        guidance: "In an array of negative numbers like [-12, -45, -7], zero (0) is greater than all elements. Since max is initialized to 0, numbers[i] > max evaluates to false for every single element. Thus max never updates and wrongly returns 0! An initial value must always be drawn from the array domain itself (such as max = numbers[0]).",
+        vizStep: 1,
+        vizLabel: "Step 2: numbers[0] > 0 Flaw",
+        score: 35
+      },
+      {
+        turn: 2,
+        title: "Memory & Boundary Invariants",
+        question: "Now examine memory safety. If we fix the code using 'max = numbers[0]', what happens if the caller passes an empty array where size == 0? What memory hazard arises, and how must your code defend against it?",
+        chips: ["Buffer over-read at index 0", "Out of bounds memory access", "Guard clause: if (size <= 0) return 0"],
+        keywords: ["out of bounds", "bounds", "buffer", "over-read", "segmentation", "guard", "size <= 0", "empty", "memory", "undefined"],
+        feedback: "Accessing numbers[0] on an empty array triggers an undefined buffer over-read. Guarding against size <= 0 ensures memory safety. (+35 pts)",
+        guidance: "When an array is empty (size == 0), no elements exist in memory. Accessing numbers[0] attempts to dereference an unallocated address, triggering an undefined buffer over-read or segmentation crash. Defensive programming requires a guard clause: if (size <= 0) return 0; before indexing the array.",
+        vizStep: 0,
+        vizLabel: "Step 1: max Initialization",
+        score: 35
+      },
+      {
+        turn: 3,
+        title: "Algorithmic Evaluation & Trade-offs",
+        question: "Finally, evaluate algorithmic optimality: What is the asymptotic time and space complexity of scanning this contiguous array? Can a divide-and-conquer strategy improve upon O(N) comparisons on an unsorted array?",
+        chips: ["O(N) time and O(1) space", "Linear scan is optimal for unsorted array", "Divide-and-conquer still requires O(N) operations"],
+        keywords: ["o(n)", "linear", "o(1)", "optimal", "unsorted", "divide", "comparisons", "space", "time", "must inspect"],
+        feedback: "Finding the extremum of an unsorted sequence has an information-theoretic lower bound of Ω(N). Linear scan is optimal. (+30 pts)",
+        guidance: "In an unsorted array, the maximum element could reside at any position—even the very last one. Therefore, any correct algorithm must inspect all N elements at least once. Finding the maximum has an information lower bound of Ω(N) time and O(1) auxiliary space; divide-and-conquer cannot beat O(N).",
+        vizStep: 1,
+        vizLabel: "Step 2: Linear Scan Execution",
+        score: 30
+      }
+    ]
+  },
+
+  count_vowels: {
+    turns: [
+      {
+        turn: 1,
+        title: "Flaw Diagnosis & Character Encoding",
+        question: "Welcome to your oral defense. In C character processing, why does checking 'ch == 'a' || ch == 'e'...' completely fail on words like 'Apple' and 'PROGRAMMING'?",
+        chips: ["ASCII 'A' (65) != 'a' (97)", "Case sensitive comparison", "Only checks lowercase ASCII values"],
+        keywords: ["ascii", "case", "uppercase", "65", "97", "lower", "capital", "integer", "comparison"],
+        feedback: "C characters are evaluated by their ASCII numeric values (65 vs 97). Comparing only lowercase integers misses uppercase vowels entirely. (+35 pts)",
+        guidance: "In C, characters are stored as ASCII integers: uppercase 'A' is 65, while lowercase 'a' is 97! Because 65 != 97, checking only for lowercase characters misses uppercase vowels completely. Normalizing characters via tolower() or checking both cases is required.",
+        vizStep: 1,
+        vizLabel: "Step 2: Uppercase 'A' Missed",
+        score: 35
+      },
+      {
+        turn: 2,
+        title: "Memory & String Terminators",
+        question: "Now inspect the string traversal invariant. C strings are null-terminated ('\\0'). What happens if a loop fails to check for '\\0' and relies solely on an arbitrary length limit? What memory hazard occurs?",
+        chips: ["Buffer overflow / over-read", "Reads garbage memory past '\\0'", "Undefined behavior past string terminator"],
+        keywords: ["null", "\\0", "terminator", "buffer", "over-read", "overflow", "garbage", "undefined", "memory"],
+        feedback: "Failing to stop at the null-terminator causes buffer over-read into adjacent stack memory, leading to undefined behavior or crashes. (+35 pts)",
+        guidance: "C strings do not store length metadata; they rely strictly on a null terminator byte ('\\0') to mark the end. If your loop iterates past '\\0', it reads arbitrary garbage from adjacent stack memory (buffer over-read), leading to corrupted counts or segmentation faults.",
+        vizStep: 0,
+        vizLabel: "Step 1: String Pointer Invariant",
+        score: 35
+      },
+      {
+        turn: 3,
+        title: "Algorithmic Complexity & Overhead",
+        question: "Evaluate the algorithmic performance: Using tolower() from <ctype.h> inside the loop incurs function overhead. Does this alter the O(N) time or space complexity of vowel counting?",
+        chips: ["O(N) time remains linear", "O(1) auxiliary space", "tolower is O(1) per character"],
+        keywords: ["o(n)", "linear", "o(1)", "constant", "space", "time", "overhead", "complexity"],
+        feedback: "Since tolower() operates in O(1) time via lookup tables, the total algorithm remains strictly O(N) time and O(1) space. (+30 pts)",
+        guidance: "Calling tolower() inside the loop runs in O(1) constant time per character (implemented via an ASCII lookup table). Because O(1) work is performed across each of the N characters, the overall time complexity remains strictly linear O(N) with O(1) auxiliary space.",
+        vizStep: 1,
+        vizLabel: "Step 2: Linear Character Traversal",
+        score: 30
+      }
+    ]
+  },
+
+  even_sum: {
+    turns: [
+      {
+        turn: 1,
+        title: "Flaw Diagnosis & 0-Based Indexing",
+        question: "In the starter code for Lab 3, the loop was written as 'for (int i = 1; i <= size; i++)'. Why did this produce 10 instead of 12 for the array {2, 4, 6}?",
+        chips: ["C arrays are 0-indexed", "arr[0]=2 was completely skipped", "Loop started at index 1 instead of 0"],
+        keywords: ["0-indexed", "0-based", "zero", "index 0", "arr[0]", "skipped", "missed", "first element", "start at 0"],
+        feedback: "C arrays are 0-indexed. Starting at i = 1 skipped arr[0] (value 2), computing 4 + 6 = 10 instead of 12. (+35 pts)",
+        guidance: "C arrays are strictly 0-indexed: the first element resides at arr[0], not arr[1]. By starting the loop at i = 1, the first element (arr[0] = 2) was completely skipped, computing 4 + 6 = 10 instead of 12! Loops scanning an array must start at index 0.",
+        vizStep: 0,
+        vizLabel: "Step 1: Loop Skips arr[0]",
+        score: 35
+      },
+      {
+        turn: 2,
+        title: "Buffer Bounds & Out-of-Bounds Hazard",
+        question: "In that same loop, 'i <= size' was used. In C memory layout, what happens when i equals size? What security or stability hazard does this create?",
+        chips: ["Out of bounds access at arr[size]", "Off-by-one buffer overflow", "Accesses unallocated stack memory"],
+        keywords: ["overflow", "out of bounds", "unallocated", "arr[size]", "off-by-one", "hazard", "security", "crash", "garbage"],
+        feedback: "An array of length N only has valid indices from 0 to N-1. Accessing arr[size] reads past the buffer, triggering an off-by-one memory hazard. (+35 pts)",
+        guidance: "An array of size N has valid indices from 0 up to N - 1. The loop condition i <= size allows i to reach index size, which accesses memory one slot past the allocated array buffer (an off-by-one buffer overflow). The loop condition must strictly be i < size.",
+        vizStep: 3,
+        vizLabel: "Step 4: Out-of-Bounds arr[size]",
+        score: 35
+      },
+      {
+        turn: 3,
+        title: "Parity Modulo & Negative Numbers",
+        question: "Consider negative even numbers, e.g. {-4, -2, 6}. How does the C modulo operator '%' behave with negative operands, and does 'numbers[i] % 2 == 0' correctly identify them?",
+        chips: ["-4 % 2 == 0 evaluates to true", "C99 preserves dividend sign", "Modulo 2 produces 0 for both positive and negative evens"],
+        keywords: ["negative", "modulo", "abs", "c99", "remainder", "dividend", "sign", "-4 % 2", "0 for even"],
+        feedback: "In C99, negative numbers have negative remainders, but even numbers yield remainder 0 regardless of sign! Checking == 0 is safe for both positive and negative evens. (+30 pts)",
+        guidance: "In C99+, the % operator preserves the sign of the dividend: -4 % 2 == 0, and -3 % 2 == -1. Fortunately, checking numbers[i] % 2 == 0 correctly catches all even numbers because 0 has no sign! However, checking == 1 for odd numbers would fail for negative odds.",
+        vizStep: 0,
+        vizLabel: "Step 1: Parity Invariant",
+        score: 30
+      }
+    ]
+  },
+
+  reverse_list: {
+    turns: [
+      {
+        turn: 1,
+        title: "Flaw Diagnosis & Array Copying",
+        question: "In Lab 4, the buggy loop assigned 'reversed[i] = original[i]'. Why did this completely fail to reverse the array {1, 2, 3, 4, 5}?",
+        chips: ["It copied elements in forward order", "reversed[i] must map to original[size - 1 - i]", "Identical copy instead of inverted order"],
+        keywords: ["forward", "duplicate", "same order", "identical", "copy", "did not invert", "size - 1 - i"],
+        feedback: "Assigning reversed[i] = original[i] performs an identity copy. Reversal requires pairing index i with (size - 1 - i). (+35 pts)",
+        guidance: "The starter loop ran reversed[i] = original[i], which simply copies elements into the exact same positions rather than inverting their order. To reverse, the element at index i must map to (size - 1 - i).",
+        vizStep: 1,
+        vizLabel: "Step 2: Forward Copy Flaw",
+        score: 35
+      },
+      {
+        turn: 2,
+        title: "Index Mapping & Buffer Safety",
+        question: "When reversing, if a programmer writes 'reversed[i] = original[size - i]', what happens on the very first iteration (i = 0)? What memory violation occurs?",
+        chips: ["Accesses original[size] (out of bounds)", "Off-by-one buffer over-read", "Must subtract 1: size - 1 - i"],
+        keywords: ["size - 1", "out of bounds", "overflow", "segmentation", "arr[size]", "first iteration", "off-by-one", "over-read"],
+        feedback: "At i = 0, original[size - i] evaluates to original[size], which is past the allocated buffer. The correct index is size - 1 - i. (+35 pts)",
+        guidance: "Attempting to reverse using original[size - i] with i = 0 attempts to read original[size]. Since valid indices are 0 to size - 1, original[size] is an out-of-bounds buffer over-read that reads undefined memory. You must offset by 1: size - 1 - i.",
+        vizStep: 0,
+        vizLabel: "Step 1: Index Boundary Mapping",
+        score: 35
+      },
+      {
+        turn: 3,
+        title: "Architectural Space Trade-offs",
+        question: "Can we reverse an array in-place without allocating a second 'reversed' array? What are the time and auxiliary space complexities of an in-place two-pointer swap?",
+        chips: ["In-place uses O(1) auxiliary space", "Two pointers: swap(arr[left], arr[right])", "O(N) time with N/2 swaps"],
+        keywords: ["in-place", "two pointers", "swap", "o(1) space", "left and right", "n/2", "auxiliary", "constant space"],
+        feedback: "An in-place two-pointer swap operates in O(N) time with strictly O(1) auxiliary space, eliminating the memory overhead of a second array. (+30 pts)",
+        guidance: "Allocating a separate reversed array requires O(N) additional auxiliary memory. An architectural improvement is an in-place two-pointer swap (left and right), which uses O(1) auxiliary space and half as many loop iterations (N/2 swaps).",
+        vizStep: 1,
+        vizLabel: "Step 2: Two-Pointer Swap",
+        score: 30
+      }
+    ]
+  },
+
+  sum_digits: {
+    turns: [
+      {
+        turn: 1,
+        title: "Flaw Diagnosis & While Guard",
+        question: "In Lab 5, the while loop condition was 'while (n > 0)'. Why did calling sum_digits(-456) instantly return 0 without summing the digits 4 + 5 + 6 = 15?",
+        chips: ["-456 > 0 evaluates to false immediately", "Loop body never executes for negative inputs", "Must use abs(n) or n != 0"],
+        keywords: ["false", "immediate", "negative", "never runs", "skips", "abs", "-456 > 0", "never executes"],
+        feedback: "For negative numbers, n > 0 is immediately false, so the loop never executes. Taking abs(n) or checking while (n != 0) is required. (+35 pts)",
+        guidance: "The starter loop condition was while (n > 0). If a negative number like -456 is passed, -456 > 0 is immediately FALSE, so the loop never executes and returns 0! The code must handle the sign first, such as n = abs(n) or checking while (n != 0).",
+        vizStep: 1,
+        vizLabel: "Step 2: Negative Guard Skips Loop",
+        score: 35
+      },
+      {
+        turn: 2,
+        title: "Integer Limits & Overflow Boundary",
+        question: "Consider passing INT_MIN (-2147483648) in C. What happens if you execute 'n = abs(n)' on a 32-bit signed two's complement integer? What hardware hazard occurs?",
+        chips: ["abs(INT_MIN) causes integer overflow", "+2147483648 exceeds INT_MAX", "Undefined behavior in signed 32-bit arithmetic"],
+        keywords: ["int_min", "int_max", "overflow", "signed", "two's complement", "undefined behavior", "2147483648", "cannot represent"],
+        feedback: "In two's complement, INT_MIN has no positive counterpart within 32-bit signed integers (INT_MAX is 2147483647). abs(INT_MIN) triggers undefined integer overflow! (+35 pts)",
+        guidance: "In two's complement 32-bit signed integers, INT_MIN is -2,147,483,648 while INT_MAX is +2,147,483,647. Calling abs(INT_MIN) causes integer overflow because positive 2,147,483,648 cannot be represented in a 32-bit signed int! You must cast to long or unsigned before taking the absolute value.",
+        vizStep: 0,
+        vizLabel: "Step 1: Signed Integer Limits",
+        score: 35
+      },
+      {
+        turn: 3,
+        title: "Logarithmic Complexity Analysis",
+        question: "Each loop iteration performs 'n /= 10'. In terms of the input value N, what is the asymptotic time complexity of sum_digits(N)? Why is it logarithmic?",
+        chips: ["O(log10 N) time complexity", "Number of digits equals floor(log10 N) + 1", "Dividing by 10 each step shrinks value exponentially"],
+        keywords: ["log", "log10", "divided by 10", "number of digits", "logarithmic", "o(log n)", "shrink"],
+        feedback: "Dividing by 10 on each step means the loop executes proportional to the number of decimal digits: floor(log10 N) + 1. The complexity is strictly O(log10 N). (+30 pts)",
+        guidance: "Each iteration divides n by 10 (n /= 10). The number of times you can divide a number N by 10 until it reaches 0 is proportional to its number of decimal digits, which is floor(log10(N)) + 1. Hence, the algorithm runs in O(log10 N) time.",
+        vizStep: 1,
+        vizLabel: "Step 2: Logarithmic Shrinking",
+        score: 30
+      }
+    ]
+  },
+
+  binary_search: {
+    turns: [
+      {
+        turn: 1,
+        title: "Flaw Diagnosis & Early Termination",
+        question: "In Lab 6, the search loop was written as 'while (left < right)'. Why does this fail to find the target when searching for 7 in {1, 3, 5, 7}?",
+        chips: ["Fails when target is at index where left == right", "Loop terminates before checking arr[left]", "Correct loop condition is left <= right"],
+        keywords: ["left == right", "exits early", "3 < 3", "false", "single element", "left <= right", "terminates before", "misses last"],
+        feedback: "Using left < right causes early exit when left == right, missing the target at the final remaining index. The loop condition must be left <= right. (+35 pts)",
+        guidance: "The starter loop condition while (left < right) exits whenever left == right. If the target element is located at that final index (or if the array only has 1 element), the loop terminates before checking arr[left], returning a false -1! The correct invariant is while (left <= right).",
+        vizStep: 4,
+        vizLabel: "Step 5: left == right Exits Early",
+        score: 35
+      },
+      {
+        turn: 2,
+        title: "Arithmetic Overflow in Midpoint Formula",
+        question: "The starter code calculated 'mid = (left + right) / 2'. Why did this famous line of code create a critical bug in standard libraries for over a decade? What is the safe formula?",
+        chips: ["left + right can overflow INT_MAX", "Wraps to negative number -> segfault", "Safe formula: left + (right - left) / 2"],
+        keywords: ["overflow", "int_max", "left + (right - left)", "exceeds", "wrap around", "negative mid", "safe formula"],
+        feedback: "If (left + right) exceeds INT_MAX, it overflows into a negative integer, causing out-of-bounds array access. The safe formula is left + (right - left) / 2. (+35 pts)",
+        guidance: "Computing mid = (left + right) / 2 can cause integer overflow if left + right exceeds INT_MAX (2,147,483,648), wrapping around to a negative number and causing an out-of-bounds segfault! The overflow-safe formula is mid = left + (right - left) / 2.",
+        vizStep: 1,
+        vizLabel: "Step 2: Midpoint Formula",
+        score: 35
+      },
+      {
+        turn: 3,
+        title: "Preconditions & Logarithmic Search Space",
+        question: "What essential precondition must hold for binary search to function correctly? Why cannot binary search be applied to an unsorted contiguous array?",
+        chips: ["Array must be sorted in monotonic order", "Halving search space relies on order invariant", "Unsorted arrays require linear O(N) scan"],
+        keywords: ["sorted", "halved", "divide and conquer", "log", "o(log n)", "monotonic", "unsorted", "order"],
+        feedback: "Binary search strictly requires a sorted sequence so that comparisons determine which half can be safely eliminated. On unsorted data, no half can be eliminated without inspection. (+30 pts)",
+        guidance: "Binary search requires the precondition that the array is sorted. Each comparison halves the remaining search interval (from N, to N/2, N/4, ..., down to 1), yielding an O(log N) runtime. On an unsorted array, halving is invalid because you cannot know which half holds the target.",
+        vizStep: 1,
+        vizLabel: "Step 2: Monotonic Search Space",
+        score: 30
+      }
+    ]
+  }
+};
+
+let socraticState = {
+  turn: 1,
+  history: [],
+  scores: { turn1: 0, turn2: 0, turn3: 0 }
+};
+
+// Socratic Answer Semantic Evaluator
+function evaluateSocraticAnswer(answer, turnData) {
+  const t = (answer || '').trim().toLowerCase();
+
+  // 1. Detect admission of confusion, asking for help, or not understanding
+  const confusionPatterns = [
+    /(didnt|didn'?t|dont|don'?t|do\s+not|did\s+not)\s+(under\w*|get|know|grasp)/i,
+    /\b(idk|i\s+dont\s+know|no\s+idea|no\s+clue|not\s+sure|unsure)\b/i,
+    /\b(confused|confusing|lost|puzzled)\b/i,
+    /\b(explain|help\s+me|tell\s+me|what\s+does\s+this\s+mean|what\s+is\s+this)\b/i,
+    /\b(why\s+does\s+this|how\s+does\s+this)\b/i
+  ];
+  const isConfused = confusionPatterns.some(p => p.test(t));
+  if (isConfused) {
+    return {
+      tier: 'confused',
+      score: 8,
+      theme: 'amber',
+      badge: 'Socratic Guidance Provided (+8 pts)',
+      feedback: 'Honesty is the foundation of genuine mastery. ' + (turnData.guidance || turnData.feedback),
+      vizStep: turnData.vizStep !== undefined ? turnData.vizStep : 0,
+      vizLabel: turnData.vizLabel || 'Flaw Step'
+    };
+  }
+
+  // 2. Keyword matching against conceptual domain keywords
+  let matchCount = 0;
+  const matchedWords = [];
+  for (const kw of (turnData.keywords || [])) {
+    if (t.includes(kw.toLowerCase())) {
+      matchCount++;
+      matchedWords.push(kw);
+    }
+  }
+
+  if (matchCount >= 2) {
+    return {
+      tier: 'exemplary',
+      score: turnData.score || 35,
+      theme: 'emerald',
+      badge: 'Oral Defense Validated (+' + (turnData.score || 35) + ' pts)',
+      feedback: 'Exemplary diagnosis! ' + (turnData.feedback || ''),
+      vizStep: turnData.vizStep !== undefined ? turnData.vizStep : 0,
+      vizLabel: turnData.vizLabel || 'Step Visualized'
+    };
+  } else if (matchCount === 1) {
+    const partialScore = Math.round((turnData.score || 35) * 0.6);
+    return {
+      tier: 'partial',
+      score: partialScore,
+      theme: 'cyan',
+      badge: 'Partial Defense (+' + partialScore + ' pts)',
+      feedback: 'Solid reasoning regarding "' + matchedWords[0] + '"! However, to achieve full defense mastery, consider the complete boundary condition: ' + (turnData.chips[0] || 'the domain invariant') + '. ' + (turnData.guidance ? turnData.guidance.slice(0, 160) + '...' : ''),
+      vizStep: turnData.vizStep !== undefined ? turnData.vizStep : 0,
+      vizLabel: turnData.vizLabel || 'Boundary Step'
+    };
+  } else {
+    return {
+      tier: 'gap',
+      score: 10,
+      theme: 'rose',
+      badge: 'Conceptual Gap Detected (+10 pts)',
+      feedback: 'Dr. Socrates observes a conceptual gap. Your explanation does not address the required invariant. ' + (turnData.guidance || 'Review the Memory Frame Visualizer to trace variable behavior.'),
+      vizStep: turnData.vizStep !== undefined ? turnData.vizStep : 0,
+      vizLabel: turnData.vizLabel || 'Flaw Step'
+    };
+  }
+}
+
 function openReflectionModal() {
   const modal = document.getElementById('reflectionModal');
+  if (!modal) return;
   modal.classList.remove('hidden');
-  document.getElementById('reflectionQuestionText').innerText = currentChallenge.reflectionPrompt;
-  document.getElementById('reflectionInput').value = '';
-  document.getElementById('reflectionFeedback').classList.add('hidden');
-  lucide.createIcons();
+
+  // Reset Socratic state
+  socraticState.turn = 1;
+  socraticState.history = [];
+  socraticState.scores = { turn1: 0, turn2: 0, turn3: 0 };
+
+  const inputSec = document.getElementById('socraticInputSection');
+  const dossierSec = document.getElementById('socraticDossierSection');
+  if (inputSec) inputSec.classList.remove('hidden');
+  if (dossierSec) dossierSec.classList.add('hidden');
+
+  const alert = document.getElementById('socraticFeedbackAlert');
+  if (alert) alert.classList.add('hidden');
+
+  const input = document.getElementById('socraticInput');
+  if (input) input.value = '';
+
+  renderSocraticTurnView();
+  if (window.lucide) lucide.createIcons();
+}
+
+function resumeSocraticDefense() {
+  const modal = document.getElementById('reflectionModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+
+  const inputSec = document.getElementById('socraticInputSection');
+  const dossierSec = document.getElementById('socraticDossierSection');
+  if (socraticState.turn <= 3 && socraticState.history.length < 3) {
+    if (inputSec) inputSec.classList.remove('hidden');
+    if (dossierSec) dossierSec.classList.add('hidden');
+    renderSocraticTurnView();
+    const input = document.getElementById('socraticInput');
+    if (input) input.focus();
+  } else {
+    renderDefenseDossier();
+  }
+
+  if (window.lucide) lucide.createIcons();
 }
 
 function closeReflectionModal() {
-  document.getElementById('reflectionModal').classList.add('hidden');
+  const modal = document.getElementById('reflectionModal');
+  if (modal) modal.classList.add('hidden');
+  dismissReturnToSocraticPill();
 }
 
-function submitReflectionAnswer() {
-  const ans = document.getElementById('reflectionInput').value.trim();
-  const feedbackBox = document.getElementById('reflectionFeedback');
-  const feedbackText = document.getElementById('reflectionFeedbackText');
+function renderSocraticTurnView() {
+  const bank = SOCRATIC_DEFENSE_BANK[currentChallengeKey] || SOCRATIC_DEFENSE_BANK.find_max;
+  const currentTurnData = bank.turns[socraticState.turn - 1];
 
-  if (ans.length < 15) {
-    feedbackBox.className = "p-3.5 rounded-xl border bg-amber-950/30 border-amber-500/40 text-amber-300 text-xs sm:text-sm";
-    feedbackText.innerText = "Please provide a more detailed conceptual explanation (at least one complete sentence) to demonstrate mastery.";
-    feedbackBox.classList.remove('hidden');
+  // 1. Update Stepper Badges
+  const t1 = document.getElementById('socraticTurn1Badge');
+  const t2 = document.getElementById('socraticTurn2Badge');
+  const t3 = document.getElementById('socraticTurn3Badge');
+  const l1 = document.getElementById('socraticLine1');
+  const l2 = document.getElementById('socraticLine2');
+
+  if (t1) t1.className = socraticState.turn === 1 ? "flex items-center gap-1.5 text-cyan-400 font-bold" : (socraticState.turn > 1 ? "flex items-center gap-1.5 text-emerald-400 font-semibold" : "flex items-center gap-1.5 text-slate-500 font-medium");
+  if (t2) t2.className = socraticState.turn === 2 ? "flex items-center gap-1.5 text-cyan-400 font-bold" : (socraticState.turn > 2 ? "flex items-center gap-1.5 text-emerald-400 font-semibold" : "flex items-center gap-1.5 text-slate-500 font-medium");
+  if (t3) t3.className = socraticState.turn === 3 ? "flex items-center gap-1.5 text-cyan-400 font-bold" : "flex items-center gap-1.5 text-slate-500 font-medium";
+
+  if (l1) l1.className = socraticState.turn > 1 ? "h-0.5 flex-1 mx-3 bg-emerald-500/60" : "h-0.5 flex-1 mx-3 bg-[#2a2d34]";
+  if (l2) l2.className = socraticState.turn > 2 ? "h-0.5 flex-1 mx-3 bg-emerald-500/60" : "h-0.5 flex-1 mx-3 bg-[#2a2d34]";
+
+  // 2. Render Chat Thread
+  const chatThread = document.getElementById('socraticChatThread');
+  if (chatThread) {
+    let html = '';
+
+    // History bubbles
+    socraticState.history.forEach(h => {
+      // Examiner Question Bubble
+      html += `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-[#1a382a] text-emerald-400 flex items-center justify-center shrink-0 font-bold border border-emerald-500/30">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#1a1d23] border border-[#2d3038] text-slate-200 max-w-[88%] space-y-1">
+            <span class="text-[11px] font-bold text-emerald-400 block">Dr. Socrates (Turn ${h.turn})</span>
+            <p class="leading-relaxed">${h.question}</p>
+          </div>
+        </div>
+      `;
+
+      // Student Answer Bubble
+      html += `
+        <div class="flex items-start justify-end gap-3">
+          <div class="p-3.5 rounded-2xl bg-[#1e293b] border border-blue-500/40 text-blue-100 max-w-[88%] space-y-1 text-right">
+            <span class="text-[11px] font-bold text-blue-300 block">Your Defense</span>
+            <p class="leading-relaxed text-left">${h.answer}</p>
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-blue-600/30 text-blue-300 flex items-center justify-center shrink-0 font-bold border border-blue-500/40">
+            <i data-lucide="user" class="w-4 h-4"></i>
+          </div>
+        </div>
+      `;
+
+      // Dynamic Examiner Feedback Banner
+      let bannerBorder = "border-emerald-500/40 bg-emerald-950/40 text-emerald-200";
+      let icon = "check-circle-2";
+      let iconColor = "text-emerald-400";
+
+      if (h.tier === 'confused') {
+        bannerBorder = "border-amber-500/40 bg-amber-950/40 text-amber-200";
+        icon = "lightbulb";
+        iconColor = "text-amber-400";
+      } else if (h.tier === 'gap') {
+        bannerBorder = "border-rose-500/40 bg-rose-950/40 text-rose-200";
+        icon = "alert-triangle";
+        iconColor = "text-rose-400";
+      } else if (h.tier === 'partial') {
+        bannerBorder = "border-cyan-500/40 bg-cyan-950/40 text-cyan-200";
+        icon = "alert-circle";
+        iconColor = "text-cyan-400";
+      }
+
+      // Bridge Button to Visualizer
+      let bridgeBtnHtml = '';
+      if (h.tier === 'confused' || h.tier === 'gap' || h.tier === 'partial') {
+        const stepNum = (h.vizStep !== undefined ? h.vizStep : 0);
+        const labelText = h.vizLabel || ("Step " + (stepNum + 1) + " Flaw");
+        bridgeBtnHtml = `
+          <div class="pt-2 pl-5">
+            <button onclick="jumpToVisualizerStep(${stepNum}, true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md shadow-blue-950/40 transition hover:scale-[1.02] cursor-pointer">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              <span>Show in Memory Visualizer (${labelText})</span>
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </button>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="p-3 rounded-xl border ${bannerBorder} text-xs space-y-1.5">
+          <div class="flex items-center justify-between font-bold">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="${icon}" class="w-4 h-4 ${iconColor} shrink-0"></i>
+              <span class="${iconColor}">${h.badge || 'Feedback'}</span>
+            </div>
+            <span class="font-mono text-[11px] opacity-80">${h.score} / ${h.maxScore} pts</span>
+          </div>
+          <p class="leading-relaxed opacity-95 pl-5">${h.feedback}</p>
+          ${bridgeBtnHtml}
+        </div>
+      `;
+    });
+
+    // Current Question Bubble
+    if (currentTurnData) {
+      html += `
+        <div class="flex items-start gap-3 animate-in fade-in duration-200">
+          <div class="w-8 h-8 rounded-lg bg-[#1a382a] text-emerald-400 flex items-center justify-center shrink-0 font-bold border border-emerald-500/30">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#1a1d23] border border-[#2d3038] text-slate-200 max-w-[88%] space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-emerald-400">Dr. Socrates (Turn ${socraticState.turn} of 3)</span>
+              <span class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400 bg-[#25282f] px-2 py-0.5 rounded">${currentTurnData.title}</span>
+            </div>
+            <p class="leading-relaxed text-sm text-slate-100 font-medium">${currentTurnData.question}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    chatThread.innerHTML = html;
+    chatThread.scrollTop = chatThread.scrollHeight;
+  }
+
+  // 3. Render Quick Chips
+  const promptChips = document.getElementById('socraticPromptChips');
+  if (promptChips && currentTurnData) {
+    promptChips.innerHTML = currentTurnData.chips.map(chip => `
+      <button onclick="insertSocraticChip('${chip.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-[#252830] hover:bg-[#323640] text-slate-300 text-[11px] border border-[#3c404c] transition flex items-center gap-1 cursor-pointer">
+        <i data-lucide="plus" class="w-3 h-3 text-cyan-400"></i>
+        <span>${chip}</span>
+      </button>
+    `).join('');
+  }
+
+  // 4. Update Submit Button Label
+  const submitLabel = document.getElementById('socraticSubmitLabel');
+  if (submitLabel) {
+    submitLabel.innerText = socraticState.turn === 3 ? "Submit Final Defense" : "Submit Defense (Turn " + socraticState.turn + ")";
+  }
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function insertSocraticChip(text) {
+  const input = document.getElementById('socraticInput');
+  if (!input) return;
+  if (!input.value.trim()) {
+    input.value = text;
+  } else {
+    input.value += ", " + text;
+  }
+  input.focus();
+}
+
+function submitSocraticTurn() {
+  const input = document.getElementById('socraticInput');
+  const alert = document.getElementById('socraticFeedbackAlert');
+  if (!input) return;
+
+  const answer = input.value.trim();
+  if (answer.length < 5) {
+    if (alert) {
+      alert.className = "p-2.5 rounded-lg border bg-amber-950/40 border-amber-500/50 text-amber-200 text-xs font-medium";
+      alert.innerText = "Please provide a more complete defense explanation to demonstrate authentic mastery.";
+      alert.classList.remove('hidden');
+    }
     return;
   }
 
-  // Accepted
-  advanceMastery('mastered');
-  feedbackBox.className = "p-3.5 rounded-xl border bg-emerald-950/30 border-emerald-500/40 text-emerald-300 text-xs sm:text-sm";
-  feedbackText.innerText = "Verified! Your reasoning demonstrates authentic understanding of the core C concept. Stage updated to: Concept Mastered 🏆";
-  feedbackBox.classList.remove('hidden');
+  if (alert) alert.classList.add('hidden');
 
-  setTimeout(() => {
-    closeReflectionModal();
-  }, 1800);
+  const bank = SOCRATIC_DEFENSE_BANK[currentChallengeKey] || SOCRATIC_DEFENSE_BANK.find_max;
+  const currentTurnData = bank.turns[socraticState.turn - 1];
+
+  // Authentically evaluate response
+  const evalResult = evaluateSocraticAnswer(answer, currentTurnData);
+
+  // Record score & history
+  socraticState.scores['turn' + socraticState.turn] = evalResult.score;
+  socraticState.history.push({
+    turn: socraticState.turn,
+    question: currentTurnData.question,
+    answer: answer,
+    feedback: evalResult.feedback,
+    tier: evalResult.tier,
+    score: evalResult.score,
+    maxScore: currentTurnData.score,
+    badge: evalResult.badge,
+    theme: evalResult.theme,
+    vizStep: evalResult.vizStep,
+    vizLabel: evalResult.vizLabel
+  });
+
+  input.value = '';
+
+  if (socraticState.turn < 3) {
+    socraticState.turn++;
+    renderSocraticTurnView();
+  } else {
+    // Defense Completed! Reveal Dossier
+    renderDefenseDossier();
+  }
 }
+
+function renderDefenseDossier() {
+  const inputSec = document.getElementById('socraticInputSection');
+  const dossierSec = document.getElementById('socraticDossierSection');
+  if (inputSec) inputSec.classList.add('hidden');
+  if (!dossierSec) return;
+
+  dossierSec.classList.remove('hidden');
+
+  const s1 = socraticState.scores.turn1 || 0;
+  const s2 = socraticState.scores.turn2 || 0;
+  const s3 = socraticState.scores.turn3 || 0;
+  const totalScore = s1 + s2 + s3;
+
+  const passed = totalScore >= 70;
+
+  if (passed) {
+    dossierSec.innerHTML = `
+      <div class="py-4 space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-xl shadow-emerald-950/60 animate-bounce">
+          <i data-lucide="award" class="w-8 h-8"></i>
+        </div>
+
+        <div class="space-y-1">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            Oral Defense Passed with Distinction (${totalScore} / 100)
+          </span>
+          <h3 class="text-xl sm:text-2xl font-black text-white">Concept Mastered Verified</h3>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
+            Dr. Socrates has authenticated your conceptual, memory, and algorithmic reasoning for <strong>${currentChallenge.title}</strong>.
+          </p>
+        </div>
+
+        <!-- Rubric Score Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left max-w-lg mx-auto pt-2">
+          <div class="p-3 rounded-xl bg-[#191c21] border border-emerald-500/30 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400">1. Flaw Diagnosis</span>
+            <div class="text-lg font-black font-mono text-emerald-400">${s1} / 35</div>
+            <span class="text-[11px] text-slate-300">Root cause analyzed</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[#191c21] border border-emerald-500/30 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400">2. Memory Safety</span>
+            <div class="text-lg font-black font-mono text-emerald-400">${s2} / 35</div>
+            <span class="text-[11px] text-slate-300">Bounds & hazards guarded</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[#191c21] border border-emerald-500/30 space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400">3. Trade-offs</span>
+            <div class="text-lg font-black font-mono text-emerald-400">${s3} / 30</div>
+            <span class="text-[11px] text-slate-300">Asymptotics verified</span>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-center gap-3">
+          <button onclick="claimMasteryAndClose()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-black font-extrabold text-sm shadow-xl shadow-emerald-950/60 transition flex items-center gap-2 cursor-pointer">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Claim Mastery & Close</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    // Advance mastery state
+    advanceMastery('mastered');
+  } else {
+    // Review Needed
+    dossierSec.innerHTML = `
+      <div class="py-4 space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-amber-600 to-rose-600 text-white flex items-center justify-center shadow-xl shadow-amber-950/60">
+          <i data-lucide="book-open" class="w-8 h-8"></i>
+        </div>
+
+        <div class="space-y-1">
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40">
+            Defense Incomplete — Review Needed (${totalScore} / 100)
+          </span>
+          <h3 class="text-xl sm:text-2xl font-black text-white">Conceptual Review Required</h3>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
+            Dr. Socrates detected conceptual gaps in your oral defense. In production environments, unverified boundary invariants cause critical crashes. Review the Socratic guidance notes in the dialogue above.
+          </p>
+        </div>
+
+        <!-- Rubric Score Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left max-w-lg mx-auto pt-2">
+          <div class="p-3 rounded-xl bg-[#191c21] border ${s1 >= 25 ? 'border-emerald-500/30' : 'border-amber-500/40'} space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400">1. Flaw Diagnosis</span>
+            <div class="text-lg font-black font-mono ${s1 >= 25 ? 'text-emerald-400' : 'text-amber-400'}">${s1} / 35</div>
+            <span class="text-[11px] text-slate-300">${s1 >= 25 ? 'Passed' : 'Needs Review'}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[#191c21] border ${s2 >= 25 ? 'border-emerald-500/30' : 'border-amber-500/40'} space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400">2. Memory Safety</span>
+            <div class="text-lg font-black font-mono ${s2 >= 25 ? 'text-emerald-400' : 'text-amber-400'}">${s2} / 35</div>
+            <span class="text-[11px] text-slate-300">${s2 >= 25 ? 'Passed' : 'Needs Review'}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-[#191c21] border ${s3 >= 20 ? 'border-emerald-500/30' : 'border-amber-500/40'} space-y-1">
+            <span class="text-[10px] uppercase font-bold text-slate-400">3. Trade-offs</span>
+            <div class="text-lg font-black font-mono ${s3 >= 20 ? 'text-emerald-400' : 'text-amber-400'}">${s3} / 30</div>
+            <span class="text-[11px] text-slate-300">${s3 >= 20 ? 'Passed' : 'Needs Review'}</span>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-center gap-3">
+          <button onclick="openReflectionModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-black font-extrabold text-sm shadow-xl shadow-amber-950/60 transition flex items-center gap-2 cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Retake Oral Defense</span>
+          </button>
+          <button onclick="jumpToVisualizerStep(0, true)" class="px-4 py-2.5 rounded-xl bg-[#20242c] hover:bg-[#282d37] text-slate-300 font-semibold text-sm border border-[#363a45] transition flex items-center gap-2 cursor-pointer">
+            <i data-lucide="eye" class="w-4 h-4"></i>
+            <span>Study Visualizer</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    // Keep status at corrected
+    advanceMastery('corrected');
+  }
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function claimMasteryAndClose() {
+  closeReflectionModal();
+}
+
+// --- DIRECT BRIDGE: SOCRATIC CHAT <-> MEMORY FRAME VISUALIZER ---
+function jumpToVisualizerStep(stepIdx, isBuggy = true, scenarioIdx = 0) {
+  // 1. Hide modal without losing Socratic dialogue state
+  const modal = document.getElementById('reflectionModal');
+  if (modal) modal.classList.add('hidden');
+
+  // 2. Switch drawer tab to 'memory'
+  switchDrawerTab('memory');
+
+  // 3. Set visualizer state to the flaw step
+  vizState.isBuggy = isBuggy;
+  vizState.scenarioIdx = scenarioIdx;
+  vizState.stepIdx = stepIdx;
+
+  // 4. Update UI trace mode button
+  toggleVizTraceMode(isBuggy);
+
+  // 5. Ensure scenario select is synchronized
+  const scenSelect = document.getElementById('vizScenarioSelect');
+  if (scenSelect) scenSelect.value = scenarioIdx;
+
+  // 6. Render the step
+  renderVizStep();
+
+  // 7. Scroll smoothly to the visualizer panel
+  const vizPanel = document.getElementById('tabViewMemory');
+  if (vizPanel) {
+    vizPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // 8. Highlight the active flaw cell with pulsing red animation
+  highlightVisualizerFlaw(stepIdx);
+
+  // 9. Show persistent floating return pill
+  showReturnToSocraticPill();
+}
+
+function highlightVisualizerFlaw(stepIdx) {
+  const challengeDef = VIZ_DATA[currentChallengeKey] || VIZ_DATA.find_max;
+  const trace = challengeDef.generateTrace(vizState.scenarioIdx, vizState.isBuggy);
+  const step = trace.steps[stepIdx] || trace.steps[0];
+  const activeIdx = (step && step.activeIdx !== undefined && step.activeIdx >= 0) ? step.activeIdx : 0;
+
+  const targetCell = document.getElementById('vizArrayCell_' + activeIdx);
+  if (targetCell) {
+    targetCell.classList.add('ring-4', 'ring-rose-500', 'shadow-2xl', 'shadow-rose-500/80', 'animate-pulse');
+    setTimeout(() => {
+      targetCell.classList.remove('ring-4', 'ring-rose-500', 'shadow-2xl', 'shadow-rose-500/80', 'animate-pulse');
+    }, 3500);
+  }
+
+  const expBox = document.getElementById('vizExplanationBox');
+  if (expBox) {
+    const originalBorder = expBox.className;
+    expBox.className = "p-3.5 rounded-xl bg-rose-950/40 border-2 border-rose-500/80 shadow-lg shadow-rose-950/60 space-y-1.5 transition-all";
+    setTimeout(() => {
+      expBox.className = originalBorder;
+    }, 3500);
+  }
+}
+
+function showReturnToSocraticPill() {
+  let pill = document.getElementById('returnToSocraticPill');
+  if (!pill) {
+    pill = document.createElement('div');
+    pill.id = 'returnToSocraticPill';
+    document.body.appendChild(pill);
+  }
+
+  pill.className = "fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#14161a]/95 backdrop-blur-md border border-emerald-500/60 shadow-2xl shadow-black text-white text-xs sm:text-sm font-semibold animate-in slide-in-from-bottom-5";
+  pill.innerHTML = `
+    <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/40 font-bold">
+      <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+    </div>
+    <div class="flex flex-col text-left">
+      <span class="text-xs text-white font-bold leading-tight">Dr. Socrates: Flaw Inspected</span>
+      <span class="text-[10px] text-slate-300 font-normal">Ready to resume your oral defense?</span>
+    </div>
+    <div class="flex items-center gap-1.5 pl-2">
+      <button onclick="returnToSocraticDefense()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-extrabold text-xs shadow-md transition flex items-center gap-1.5 cursor-pointer">
+        <span>Resume Defense</span>
+        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+      </button>
+      <button onclick="dismissReturnToSocraticPill()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-[#252830] transition cursor-pointer" title="Dismiss">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  `;
+
+  if (window.lucide) lucide.createIcons();
+}
+
+function dismissReturnToSocraticPill() {
+  const pill = document.getElementById('returnToSocraticPill');
+  if (pill) pill.remove();
+}
+
+function returnToSocraticDefense() {
+  dismissReturnToSocraticPill();
+  resumeSocraticDefense();
+}
+
 
 // --- SUBTLE 3D CARD TILT ON HOVER (MODERN SAAS AESTHETIC) ---
 function init3DCardTilt() {
@@ -2706,7 +3474,7 @@ function renderVizStep() {
       }
 
       boxesHtml += `
-        <div class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center border-r-2 last:border-r-0 border-slate-600 transition-colors duration-150 ${cellBg}">
+        <div id="vizArrayCell_${i}" class="w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center border-r-2 last:border-r-0 border-slate-600 transition-all duration-200 ${cellBg}">
           <span class="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">${val}</span>
         </div>
       `;
