@@ -117,6 +117,14 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
+  <!-- Floating Execution Toast Notification -->
+  <div id="runToastNotification" class="fixed top-5 right-5 z-50 transform -translate-y-12 opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#1b1d22] border border-emerald-500/50 text-white text-xs sm:text-sm shadow-2xl shadow-black/80">
+    <div id="toastIcon" class="p-1 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+      <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+    </div>
+    <span id="toastMessage" class="font-medium">Compiling & executing tests...</span>
+  </div>
+
   <!-- ================= TOP NAVIGATION BAR ================= -->
   <header class="border-b border-white/[.07] bg-[#151618]/90 backdrop-blur-xl sticky top-0 z-40 px-5 py-3 shadow-md">
     <div class="max-w-[1740px] mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -354,8 +362,8 @@
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                 <span>Reset</span>
               </button>
-              <button onclick="runTestsAndEvaluate()" class="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[#65c994] hover:bg-[#82deae] text-[#132319] font-bold text-xs sm:text-sm transition shadow-lg shadow-emerald-950/40" title="Run tests for selected language">
-                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <button id="runTestsBtn" onclick="runTestsAndEvaluate()" class="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-[#65c994] hover:bg-[#82deae] active:scale-95 text-[#132319] font-bold text-xs sm:text-sm transition-all duration-150 shadow-lg shadow-emerald-950/40 select-none cursor-pointer" title="Run tests for selected language">
+                <span id="runBtnIconWrapper" class="flex items-center"><i data-lucide="play" class="w-4 h-4 fill-current"></i></span>
                 <span id="runBtnLabel">Compile & Run (WASM)</span>
               </button>
               <button onclick="openReflectionModal()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#303f36] hover:bg-[#3d5145] text-[#a8e7c3] border border-[#405448] font-bold text-xs transition">
@@ -421,7 +429,8 @@
                 </button>
                 <button id="tabBtnMemory" onclick="switchDrawerTab('memory')" class="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">
                   <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
-                  <span>RAM Inspector</span>
+                  <span>Memory Frame Visualizer</span>
+                  <span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Live Trace</span>
                 </button>
               </div>
 
@@ -455,11 +464,93 @@ Ready to compile. Press "Compile & Run (WASM)" above.</div>
               </div>
             </div>
 
-            <!-- Tab 4: RAM / Linear Memory Inspector -->
-            <div id="tabViewMemory" class="hidden">
-              <div class="rounded-xl bg-[#0d0e10] border border-[#26282b] p-3 font-mono text-xs text-[#80d9ac] leading-relaxed max-h-56 overflow-y-auto whitespace-pre selection:bg-emerald-500/30">
-                <div id="memoryBody">;; WebAssembly Linear Memory (Page 0: 64KB)
-;; Offset 0x1000 holds array and string buffers. Run compilation to inspect raw byte addresses.</div>
+            <!-- Tab 4: Interactive Memory Frame Visualizer (Clean, Consecutive Boxes & Eye-Friendly) -->
+            <div id="tabViewMemory" class="hidden space-y-4">
+              <!-- Top Controls: Scenario, Mode & Clean Stepping -->
+              <div class="flex items-center justify-between flex-wrap gap-3 p-3 rounded-xl bg-[#141619] border border-[#2d3036]">
+                <!-- Scenario & Trace Mode Toggle -->
+                <div class="flex items-center gap-3 flex-wrap">
+                  <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-300">
+                    <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="font-semibold text-white">Scenario:</span>
+                  </div>
+                  <select id="vizScenarioSelect" onchange="onVizScenarioChanged()" class="bg-[#1c1e23] text-white font-medium text-xs sm:text-sm px-3 py-1.5 rounded-lg border border-[#3e424b] focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                    <!-- Populated dynamically -->
+                  </select>
+                  <div class="flex items-center bg-[#191b1f] p-1 rounded-lg border border-[#32363e] text-xs">
+                    <button id="vizBtnBuggyMode" onclick="toggleVizTraceMode(true)" class="px-3 py-1 rounded-md text-xs font-bold transition bg-rose-500/25 text-rose-300 border border-rose-500/40 shadow-sm">Buggy Trace</button>
+                    <button id="vizBtnCorrectMode" onclick="toggleVizTraceMode(false)" class="px-3 py-1 rounded-md text-xs font-bold transition text-slate-400 hover:text-white">Correct Trace</button>
+                  </div>
+                </div>
+
+                <!-- Clean Step Controls -->
+                <div class="flex items-center gap-2.5">
+                  <div class="text-xs sm:text-sm text-slate-200 font-mono flex items-center gap-1.5 bg-[#1b1d22] px-3 py-1.5 rounded-lg border border-[#32353d]">
+                    <span class="text-slate-400">Step</span>
+                    <strong id="vizStepNum" class="text-emerald-400 text-sm font-bold">1</strong>
+                    <span class="text-slate-500">of</span>
+                    <span id="vizStepTotal" class="text-white font-bold">6</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 bg-[#191b1f] p-1 rounded-lg border border-[#32363e]">
+                    <button onclick="vizReset()" class="flex items-center gap-1 px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-[#25282f] rounded-md transition text-xs font-semibold" title="Reset to step 1">
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                      <span>Reset</span>
+                    </button>
+                    <button onclick="vizStep(-1)" class="flex items-center gap-1 px-3 py-1.5 text-slate-200 hover:text-white hover:bg-[#25282f] rounded-md transition text-xs sm:text-sm font-semibold border border-transparent hover:border-[#3e424b]" title="Previous Step">
+                      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                      <span>Previous</span>
+                    </button>
+                    <button onclick="vizStep(1)" class="flex items-center gap-1.5 px-4 py-1.5 bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-md transition text-xs sm:text-sm font-bold shadow-md shadow-blue-950/40" title="Next Step">
+                      <span>Next</span>
+                      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Main Visualizer Panel: Clean Consecutive Array + Pointers Outside -->
+              <div class="p-4 sm:p-5 rounded-2xl bg-[#141619] border border-[#2d3036] space-y-4">
+                
+                <!-- Section Header: Function Title & Status Badge -->
+                <div class="flex items-center justify-between flex-wrap gap-2 border-b border-[#25282e] pb-3">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-xs font-mono font-bold">ARRAY VISUALIZER</span>
+                    <h4 id="vizFunctionName" class="text-sm sm:text-base font-bold text-white font-mono">find_max(numbers, size)</h4>
+                  </div>
+                  <span id="vizInvariantBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                    Step Ready
+                  </span>
+                </div>
+
+                <!-- Array Visualizer Area (Pointers Above -> Consecutive Boxes -> Indices Below) -->
+                <div class="py-2 overflow-x-auto">
+                  <div id="vizArrayWrapper" class="inline-flex flex-col items-start min-w-full sm:min-w-0 sm:items-center py-2 space-y-1">
+                    <!-- Dynamic: Pointers Row (Above), Consecutive Boxes (Middle), Indices Row (Below) -->
+                  </div>
+                </div>
+
+                <!-- Explanation / Plain English Action Bar -->
+                <div id="vizExplanationBox" class="p-3.5 rounded-xl bg-[#1a1d22] border border-[#2d3036] space-y-1.5">
+                  <div class="flex items-center gap-2 text-xs sm:text-sm font-mono text-cyan-300 font-semibold">
+                    <i data-lucide="code" class="w-4 h-4 text-cyan-400 shrink-0"></i>
+                    <span id="vizCodeLine">Evaluating statement...</span>
+                  </div>
+                  <div id="vizExplanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed font-sans">
+                    Explanation will appear here.
+                  </div>
+                </div>
+
+                <!-- Clean Student-Friendly Variable Cards (No RCX/RAX/RDX) -->
+                <div class="space-y-2 pt-1">
+                  <div class="text-xs uppercase tracking-wider font-bold text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="cpu" class="w-3.5 h-3.5 text-slate-400"></i>
+                    <span>Current Variables</span>
+                  </div>
+                  <div id="vizVarsList" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <!-- Rendered dynamically as clean, simple cards -->
+                  </div>
+                </div>
+
               </div>
             </div>
 
