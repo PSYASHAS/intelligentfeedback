@@ -13,7 +13,8 @@ import {
   X, 
   Sparkles, 
   Award,
-  AlertTriangle 
+  AlertTriangle,
+  Cpu
 } from 'lucide-react';
 
 interface SocraticDefenseModalProps {
@@ -23,6 +24,7 @@ interface SocraticDefenseModalProps {
   studentCode: string;
   language: ProgrammingLanguage;
   onDefenseComplete: (finalScoreBonus: number) => void;
+  onInspectVisualizer?: () => void;
 }
 
 export function SocraticDefenseModal({
@@ -32,6 +34,7 @@ export function SocraticDefenseModal({
   studentCode,
   language,
   onDefenseComplete,
+  onInspectVisualizer,
 }: SocraticDefenseModalProps) {
   const [questions, setQuestions] = useState<DefenseQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -215,9 +218,21 @@ export function SocraticDefenseModal({
                 <span className="font-semibold text-slate-300">
                   Question {currentIndex + 1} of {questions.length}
                 </span>
-                <span className="uppercase text-[10px] tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold border border-slate-700">
-                  Insight: {currentQ.targetedInsight.replace('_', ' ')}
-                </span>
+                <div className="flex items-center gap-2">
+                  {onInspectVisualizer && (
+                    <button
+                      type="button"
+                      onClick={onInspectVisualizer}
+                      className="flex items-center gap-1 px-2.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold transition"
+                    >
+                      <Cpu className="h-3 w-3" />
+                      <span>Inspect in Memory Visualizer</span>
+                    </button>
+                  )}
+                  <span className="uppercase text-[10px] tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold border border-slate-700">
+                    Insight: {currentQ.targetedInsight.replace('_', ' ')}
+                  </span>
+                </div>
               </div>
 
               {/* Question Card */}

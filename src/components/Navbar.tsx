@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Brain, BookOpen, ChevronDown, GraduationCap, Code2, Trophy } from 'lucide-react';
+import { Brain, BookOpen, ChevronDown, GraduationCap, Code2, Trophy, Cpu } from 'lucide-react';
 import { AssessmentChallenge } from '@/lib/types';
 
-export type ViewMode = 'student' | 'educator';
+export type ViewMode = 'student' | 'visualizer' | 'educator';
 
 interface NavbarProps {
   challenges: AssessmentChallenge[];
@@ -73,6 +73,18 @@ export function Navbar({
           >
             <Code2 size={12} />
             Student Studio
+          </button>
+          <button
+            onClick={() => onModeChange('visualizer')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all ${
+              mode === 'visualizer'
+                ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm'
+                : 'text-[#6b706a] hover:text-[#9ea39e]'
+            }`}
+            title="Memory Frame Visualizer — step-by-step array & pointer trace"
+          >
+            <Cpu size={12} />
+            Memory Visualizer
           </button>
           <button
             onClick={() => onModeChange('educator')}

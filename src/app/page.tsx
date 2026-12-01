@@ -16,7 +16,9 @@ import { TestRunnerPanel } from '@/components/TestRunnerPanel';
 import { IntelligentFeedback } from '@/components/IntelligentFeedback';
 import { SocraticDefenseModal } from '@/components/SocraticDefenseModal';
 import { EducatorView } from '@/components/EducatorView';
-import { ChevronUp, ChevronDown, Code2, Sparkles } from 'lucide-react';
+import { MemoryVisualizer } from '@/components/MemoryVisualizer';
+import { VIZ_DATA } from '@/lib/visualizer-data';
+import { ChevronUp, ChevronDown, Code2, Sparkles, ShieldCheck } from 'lucide-react';
 
 export default function AssessmentStudio() {
   const [currentChallengeId, setCurrentChallengeId] = useState<string>(ASSESSMENT_CHALLENGES[0].id);
@@ -67,6 +69,8 @@ export default function AssessmentStudio() {
 
   // Socratic Defense modal state
   const [isDefenseOpen, setIsDefenseOpen] = useState(false);
+  const [resumeDefensePending, setResumeDefensePending] = useState(false);
+  const [vizFlawStep, setVizFlawStep] = useState(0);
 
   // Telemetry Tracker instance
   const telemetryRef = useRef<TelemetryTracker>(new TelemetryTracker());
@@ -262,6 +266,12 @@ export default function AssessmentStudio() {
       <main className="studio-main flex-1 w-full mx-auto">
         {mode === 'educator' ? (
           <EducatorView challenge={currentChallenge} />
+        ) : mode === 'visualizer' ? (
+          <MemoryVisualizer
+            challengeId={currentChallenge.id}
+            initialStep={vizFlawStep}
+            initialIsBuggy={codeMode === 'buggy'}
+          />
         ) : (
           <>
         <div className="studio-intro">
@@ -348,14 +358,39 @@ export default function AssessmentStudio() {
         )}
       </main>
 
+      {/* Floating Resume Socratic Defense Pill */}
+      {resumeDefensePending && !isDefenseOpen && (
+        <button
+          type="button"
+          onClick={() => {
+            setResumeDefensePending(false);
+            setIsDefenseOpen(true);
+          }}
+          className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-2xl border border-emerald-400/40 animate-bounce"
+        >
+          <ShieldCheck className="h-4 w-4" />
+          <span>Resume Socratic Defense</span>
+        </button>
+      )}
+
       {/* Socratic Defense Modal */}
       <SocraticDefenseModal
         isOpen={isDefenseOpen}
-        onClose={() => setIsDefenseOpen(false)}
+        onClose={() => {
+          setIsDefenseOpen(false);
+          setResumeDefensePending(false);
+        }}
         challenge={currentChallenge}
         studentCode={code}
         language={language}
         onDefenseComplete={handleDefenseComplete}
+        onInspectVisualizer={() => {
+          const flawStep = VIZ_DATA[currentChallenge.id]?.flawStepIdx ?? 0;
+          setVizFlawStep(flawStep);
+          setIsDefenseOpen(false);
+          setResumeDefensePending(true);
+          setMode('visualizer');
+        }}
       />
     </div>
   );

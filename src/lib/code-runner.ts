@@ -168,11 +168,6 @@ function validateSemicolonSyntax(code: string, language: ProgrammingLanguage) {
       continue;
     }
 
-    // In Rust, final implicit return expression without semicolon is valid before '}'
-    if (language === 'rust' && nextNonEmpty?.startsWith('}')) {
-      continue;
-    }
-
     throw new Error(`Syntax error on line ${idx + 1}: expected ';' at end of statement ("${line}")`);
   }
 }
@@ -185,7 +180,7 @@ function transpileCStyle(code: string, language: ProgrammingLanguage): string {
     .replace(/^\s*import\s+[^;]+;/gm, '')
     .replace(/^\s*using\s+[^;]+;/gm, '');
 
-  if (language === 'java' || language === 'csharp') {
+  if (language === 'java') {
     const classRegex = /^\s*(?:public\s+|internal\s+)?class\s+\w+\s*\{/m;
     if (classRegex.test(js)) {
       js = js.replace(classRegex, '').replace(/\}\s*$/, '');
