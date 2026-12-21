@@ -351,6 +351,11 @@ export default function AssessmentStudio() {
               language={language}
               studentCode={code}
               testSummary={testSummary}
+              onInspectVisualizer={() => {
+                const flawStep = VIZ_DATA[currentChallenge.id]?.flawStepIdx ?? 0;
+                setVizFlawStep(flawStep);
+                setMode('visualizer');
+              }}
             />
           </section>
         </div>

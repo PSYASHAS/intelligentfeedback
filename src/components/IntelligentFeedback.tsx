@@ -8,6 +8,7 @@ import {
   Lightbulb, 
   ArrowRight,
   Brain,
+  Cpu,
   Download
 } from 'lucide-react';
 import { FormattedText } from './FormattedText';
@@ -19,6 +20,7 @@ interface IntelligentFeedbackProps {
   language?: string;
   studentCode?: string;
   testSummary?: { passed: number; failed: number; total: number } | null;
+  onInspectVisualizer?: () => void;
 }
 
 export function IntelligentFeedback({
@@ -28,6 +30,7 @@ export function IntelligentFeedback({
   language,
   studentCode,
   testSummary,
+  onInspectVisualizer,
 }: IntelligentFeedbackProps) {
   const [activeTab, setActiveTab] = useState<'formative' | 'rubric'>('formative');
 
@@ -183,9 +186,22 @@ export function IntelligentFeedback({
                 4. How Can I Improve?
               </span>
               <p className="text-slate-200 text-xs leading-relaxed"><FormattedText text={formativeFeedback.improvement} /></p>
-              <div className="pt-2 border-t border-indigo-500/20 flex items-center gap-2 text-indigo-300 font-semibold text-xs">
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                <span>Next Action: <FormattedText text={formativeFeedback.nextStep} /></span>
+              <div className="pt-2 border-t border-indigo-500/20 flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2 text-indigo-300 font-semibold text-xs">
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                  <span>Next Action: <FormattedText text={formativeFeedback.nextStep} /></span>
+                </div>
+                {overallScore < 100 && onInspectVisualizer && (
+                  <button
+                    type="button"
+                    onClick={onInspectVisualizer}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-[11px] font-semibold transition shrink-0"
+                    title="Jump straight to the failing step in the Interactive Memory Frame Visualizer"
+                  >
+                    <Cpu className="h-3.5 w-3.5" />
+                    <span>Trace Flaw in Memory Visualizer</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>

@@ -44,7 +44,9 @@ interface CodeFeatures {
   loopStartsAtOne: boolean;
   inclusiveSizeBound: boolean;
   hasCaseFold: boolean;
+  hasUppercaseVowelChecks: boolean;
   usesReverseIndexing: boolean;
+  usesForwardCopy: boolean;
   usesStrictBinarySearch: boolean;
   hasWhilePositiveOnly: boolean;
   hasNegNormalize: boolean;
@@ -72,33 +74,44 @@ export class IntelligentFeedbackEngine {
     return Math.max(15, Math.min(98, Math.round(confidence)));
   }
 
+  private static stripComments(code: string): string {
+    return code
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '')
+      .replace(/(^|\s)#(?!include\b).*$/gm, '$1');
+  }
+
   private static inspectCodeFeatures(code: string): CodeFeatures {
+    const cleanCode = this.stripComments(code);
     const lines = code.split('\n').filter((l) => l.trim().length > 0);
-    const hasFunction = /\b(function|def|int|void|public|fn|func|fun)\b\s+[A-Za-z_]\w*\s*\(/.test(code);
-    const hasLoop = /\b(for|while|do)\b|\.each_char\b|\.forEach\b/.test(code);
-    const hasConditional = /\bif\b|\bswitch\b|\?.*:/.test(code);
-    const hasReturn = /\breturn\b/.test(code);
-    const hasGuard = /if\s*\(?\s*(?:!|size\s*<=|len\([^)]+\)\s*<=|\.length\s*<=|\.length\s*===\s*0)/.test(code);
+    const hasFunction = /\b(function|def|int|void|public|fn|func|fun)\b\s+[A-Za-z_]\w*\s*\(/.test(cleanCode);
+    const hasLoop = /\b(for|while|do)\b|\.each_char\b|\.forEach\b/.test(cleanCode);
+    const hasConditional = /\bif\b|\bswitch\b|\?.*:/.test(cleanCode);
+    const hasReturn = /\breturn\b/.test(cleanCode);
+    const hasGuard = /if\s*\(?\s*(?:!|size\s*<=|len\([^)]+\)\s*<=|\.length\s*<=|\.length\s*===\s*0)/.test(cleanCode);
 
     const literalInits: Array<{ name: string; value: string }> = [];
     const initRegex = /\b(?:let|const|var|int|long|double|float|auto)?\s*([A-Za-z_]\w*)\s*(?::?=)\s*(-?\d+)\b/g;
     let m: RegExpExecArray | null;
-    while ((m = initRegex.exec(code)) !== null) {
-      if (m[1] !== 'i' && m[1] !== 'j' && m[1] !== 'k') {
+    while ((m = initRegex.exec(cleanCode)) !== null) {
+      if (!['i', 'j', 'k', 'count', 'total', 'sum'].includes(m[1])) {
         literalInits.push({ name: m[1], value: m[2] });
       }
     }
 
     const loopStartsAtOne =
-      /for\s*\([^;]*\bi\s*:?=\s*1\b|range\s*\(\s*1\b|\b1\s*\.\.=?\.?\s*size\b|\b1\s+until\b/.test(code);
+      /for\s*\([^;]*\bi\s*:?=\s*1\b|range\s*\(\s*1\b|\b1\s*\.\.=?\.?\s*size\b|\b1\s+until\b/.test(cleanCode);
     const inclusiveSizeBound =
-      /\bi\s*<=\s*(?:\$)?size\b|\.\.=\s*size\b|\b1\.\.size\b|\b1\.\.\.size\b/.test(code);
+      /\bi\s*<=\s*(?:\$)?size\b|\.\.=\s*size\b|\b1\.\.size\b|\b1\.\.\.size\b/.test(cleanCode);
     const hasCaseFold =
-      /tolower|toLower|ToLower|lower\(|lowercase|downcase|strtolower/i.test(code);
-    const usesReverseIndexing = /size\s*-\s*1\s*-\s*i|\blen\([^)]+\)\s*-\s*1\s*-\s*i/.test(code);
-    const usesStrictBinarySearch = /\b(?:while|for)\s*\(?\s*left\s*<\s*right\b/.test(code);
-    const hasWhilePositiveOnly = /\b(?:while|for)\s*\(?\s*n\s*>\s*0\b/.test(code);
-    const hasNegNormalize = /\bn\s*<\s*0\b/.test(code);
+      /tolower|toLower|ToLower|lower\(|lowercase|downcase|strtolower/i.test(cleanCode);
+    const hasUppercaseVowelChecks =
+      /['"]A['"]|['"]E['"]|['"]I['"]|['"]O['"]|['"]U['"]/.test(cleanCode);
+    const usesReverseIndexing = /size\s*-\s*1\s*-\s*i|\blen\([^)]+\)\s*-\s*1\s*-\s*i/.test(cleanCode);
+    const usesForwardCopy = /result\s*\[\s*i\s*\]\s*=\s*arr\s*\[\s*i\s*\]/.test(cleanCode);
+    const usesStrictBinarySearch = /\b(?:while|for)\s*\(?\s*left\s*<\s*right\b/.test(cleanCode);
+    const hasWhilePositiveOnly = /\b(?:while|for)\s*\(?\s*n\s*>\s*0\b/.test(cleanCode);
+    const hasNegNormalize = /\bn\s*<\s*0\b/.test(cleanCode);
 
     return {
       lineCount: lines.length,
@@ -111,7 +124,9 @@ export class IntelligentFeedbackEngine {
       loopStartsAtOne,
       inclusiveSizeBound,
       hasCaseFold,
+      hasUppercaseVowelChecks,
       usesReverseIndexing,
+      usesForwardCopy,
       usesStrictBinarySearch,
       hasWhilePositiveOnly,
       hasNegNormalize,
@@ -393,6 +408,18 @@ ${code}
         reasons.push('Your loop condition includes `size` (`<= size`), which reads one element past the valid array bounds.');
         fixes.push('Use a strict `< size` upper bound (indices `0` through `size - 1`).');
       }
+      if (challenge.id === 'count_vowels' && !features.hasCaseFold && !features.hasUppercaseVowelChecks) {
+        reasons.push('Character checks only match lowercase vowels (`a, e, i, o, u`), so uppercase ASCII letters (e.g., `\'A\'` = 65 vs `\'a\'` = 97) are skipped.');
+        fixes.push(`Normalize each character to lowercase before comparing (e.g., \`tolower()\` in C/C++, \`toLowerCase()\` in JS/Java, or \`.lower()\` in Python).`);
+      }
+      if (challenge.id === 'reverse_list' && (features.usesForwardCopy || !features.usesReverseIndexing)) {
+        reasons.push(
+          features.usesForwardCopy
+            ? 'Your loop copies elements forward (`result[i] = arr[i]`), leaving the array in its original order instead of reversing it.'
+            : 'The buffer assignment does not map indices from the rear of `arr` (`size - 1 - i`).'
+        );
+        fixes.push('Assign each output slot from its mirrored index: `result[i] = arr[size - 1 - i]`.');
+      }
       if (challenge.id === 'binary_search' && features.usesStrictBinarySearch) {
         reasons.push('Your search loop uses `left < right`, which exits before checking the 1-element closed interval when `left == right`.');
         fixes.push('Change the loop condition to `left <= right` so single-element intervals and tail matches are checked.');
@@ -401,7 +428,11 @@ ${code}
         reasons.push('Your loop condition `n > 0` is skipped whenever `n` is negative, returning `0` instead of summing its digits.');
         fixes.push('Normalize negative inputs before the loop (e.g., `if (n < 0) n = -n;`).');
       }
-      if (features.literalInits.length > 0 && logicFailures.some((f) => f.actual === features.literalInits[0]?.value)) {
+      if (
+        reasons.length === 0 &&
+        features.literalInits.length > 0 &&
+        logicFailures.some((f) => f.actual === features.literalInits[0]?.value)
+      ) {
         const init = features.literalInits[0];
         reasons.push(
           `The variable \`${init.name}\` is initialized to the literal \`${init.value}\`, and the function returned \`${init.value}\` instead of \`${logicFailures[0].expected}\`.`
