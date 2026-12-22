@@ -12,10 +12,16 @@ import {
   Lightbulb,
   ClipboardList,
   MessageSquare,
+  ShieldCheck,
+  Trophy,
+  BarChart3,
 } from 'lucide-react';
 
 interface EducatorViewProps {
   challenge: AssessmentChallenge;
+  challenges?: AssessmentChallenge[];
+  masteredIds?: string[];
+  onSelectChallenge?: (id: string) => void;
 }
 
 // ─── Bloom's level metadata ──────────────────────────────────────────────────
@@ -83,8 +89,23 @@ function solvabilityBarColor(score: number): string {
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-export function EducatorView({ challenge }: EducatorViewProps) {
+export function EducatorView({
+  challenge,
+  challenges = [challenge],
+  masteredIds = [],
+  onSelectChallenge,
+}: EducatorViewProps) {
   const bloom = BLOOM_META[challenge.bloomLevel];
+
+  const totalLabs = Math.max(1, challenges.length);
+  const avgSolvability = Math.round(
+    challenges.reduce((sum, c) => sum + c.aiSolvability.score, 0) / totalLabs
+  );
+  const higherOrderCount = challenges.filter((c) =>
+    ['analyse', 'evaluate', 'create'].includes(c.bloomLevel)
+  ).length;
+  const lowRiskCount = challenges.filter((c) => c.aiSolvability.score < 50).length;
+  const masteredCount = challenges.filter((c) => masteredIds.includes(c.id)).length;
 
   return (
     <div className="educator-view w-full max-w-[1740px] mx-auto px-4 py-8 space-y-6">
@@ -276,6 +297,135 @@ export function EducatorView({ challenge }: EducatorViewProps) {
           </p>
         </div>
       </div>
+
+      {/* ── Curriculum AI-Resilience Matrix & Mastery Overview ────────────── */}
+      {challenges.length > 1 && (
+        <div className="edu-card rounded-2xl bg-[#1a1b1d] border border-white/[.07] p-5 space-y-5">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="flex items-center gap-2 text-[12px] font-semibold text-[#9ea39e] uppercase tracking-wider">
+              <BarChart3 size={15} className="text-[#7cdda6]" />
+              Curriculum AI-Resilience Matrix &amp; Mastery Overview
+            </div>
+            <span className="text-[11px] text-[#929691]">
+              Click any lab row to inspect its Bloom&rsquo;s alignment, AI-solvability, and rubric
+            </span>
+          </div>
+
+          {/* Summary KPI Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="rounded-xl bg-[#202123] border border-white/[.06] p-3.5">
+              <div className="text-[11px] text-[#929691] font-medium">Mean AI-Solvability</div>
+              <div className={`text-2xl font-black mt-1 tabular-nums ${solvabilityColor(avgSolvability)}`}>
+                {avgSolvability}%
+              </div>
+              <div className="text-[10.5px] text-[#6b706a] mt-0.5">Across {challenges.length} labs</div>
+            </div>
+
+            <div className="rounded-xl bg-[#202123] border border-white/[.06] p-3.5">
+              <div className="text-[11px] text-[#929691] font-medium">Higher-Order Bloom</div>
+              <div className="text-2xl font-black text-amber-300 mt-1 tabular-nums">
+                {higherOrderCount}/{challenges.length}
+              </div>
+              <div className="text-[10.5px] text-[#6b706a] mt-0.5">Analyse / Evaluate tasks</div>
+            </div>
+
+            <div className="rounded-xl bg-[#202123] border border-white/[.06] p-3.5">
+              <div className="text-[11px] text-[#929691] font-medium flex items-center gap-1.5">
+                <ShieldCheck size={13} className="text-emerald-400" />
+                Low AI-Risk (&lt;50%)
+              </div>
+              <div className="text-2xl font-black text-emerald-400 mt-1 tabular-nums">
+                {lowRiskCount}/{challenges.length}
+              </div>
+              <div className="text-[10.5px] text-[#6b706a] mt-0.5">Strongest AI resilience</div>
+            </div>
+
+            <div className="rounded-xl bg-[#202123] border border-white/[.06] p-3.5">
+              <div className="text-[11px] text-[#929691] font-medium flex items-center gap-1.5">
+                <Trophy size={13} className="text-amber-400" />
+                Labs Mastered
+              </div>
+              <div className="text-2xl font-black text-[#f3f3ef] mt-1 tabular-nums">
+                {masteredCount}/{challenges.length}
+              </div>
+              <div className="text-[10.5px] text-[#6b706a] mt-0.5">Verified via Socratic defense</div>
+            </div>
+          </div>
+
+          {/* Interactive 6-Lab Matrix Table */}
+          <div className="overflow-x-auto rounded-xl">
+            <table className="w-full text-[12.5px] border-collapse">
+              <thead>
+                <tr className="border-b border-white/[.07] text-[11px] text-[#6b706a] uppercase tracking-wider">
+                  <th className="text-left py-2.5 pr-4 font-semibold">Lab Challenge</th>
+                  <th className="text-left py-2.5 pr-4 font-semibold">Bloom&rsquo;s Level</th>
+                  <th className="text-left py-2.5 pr-4 font-semibold w-48">AI-Solvability</th>
+                  <th className="text-left py-2.5 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {challenges.map((c) => {
+                  const cBloom = BLOOM_META[c.bloomLevel];
+                  const isActive = c.id === challenge.id;
+                  const isMastered = masteredIds.includes(c.id);
+                  return (
+                    <tr
+                      key={c.id}
+                      onClick={() => onSelectChallenge?.(c.id)}
+                      className={`border-b border-white/[.04] transition-colors ${
+                        onSelectChallenge ? 'cursor-pointer' : ''
+                      } ${isActive ? 'bg-[#7cdda6]/8' : 'hover:bg-white/[.025]'}`}
+                    >
+                      <td className="py-3 pr-4">
+                        <div className="font-semibold text-[#e5e7e3] flex items-center gap-2">
+                          <span>{c.title}</span>
+                          {isActive && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#7cdda6]/20 text-[#7cdda6] font-bold">
+                              Selected
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-[#8a8f8a] mt-0.5">{c.targetTopic}</div>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cBloom.bg} ${cBloom.color}`}
+                        >
+                          {cBloom.label}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <div className="flex items-center gap-2.5">
+                          <div className="flex-1 h-2 bg-[#2a2b2d] rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${solvabilityBarColor(c.aiSolvability.score)}`}
+                              style={{ width: `${c.aiSolvability.score}%` }}
+                            />
+                          </div>
+                          <span className={`font-mono font-bold text-[12px] w-10 text-right ${solvabilityColor(c.aiSolvability.score)}`}>
+                            {c.aiSolvability.score}%
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                            isMastered
+                              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                              : 'bg-slate-800/70 border-white/[.08] text-[#9ea39e]'
+                          }`}
+                        >
+                          {isMastered ? 'Mastered' : 'Pending'}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

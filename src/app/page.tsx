@@ -265,7 +265,12 @@ export default function AssessmentStudio() {
       {/* Main Studio Layout */}
       <main className="studio-main flex-1 w-full mx-auto">
         {mode === 'educator' ? (
-          <EducatorView challenge={currentChallenge} />
+          <EducatorView
+            challenge={currentChallenge}
+            challenges={ASSESSMENT_CHALLENGES}
+            masteredIds={masteredIds}
+            onSelectChallenge={setCurrentChallengeId}
+          />
         ) : mode === 'visualizer' ? (
           <MemoryVisualizer
             challengeId={currentChallenge.id}
