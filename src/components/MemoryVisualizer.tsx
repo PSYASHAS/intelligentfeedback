@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { VIZ_DATA, VizVar } from '@/lib/visualizer-data';
 import {
+  AlertTriangle,
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Code2,
@@ -15,6 +17,7 @@ interface MemoryVisualizerProps {
   challengeId: string;
   initialStep?: number;
   initialIsBuggy?: boolean;
+  onBackToStudio?: () => void;
 }
 
 const VAR_STYLES: Record<VizVar['color'], { card: string; label: string; val: string }> = {
@@ -54,6 +57,7 @@ export function MemoryVisualizer({
   challengeId,
   initialStep = 0,
   initialIsBuggy = true,
+  onBackToStudio,
 }: MemoryVisualizerProps) {
   const challengeDef = VIZ_DATA[challengeId] || VIZ_DATA.find_max;
   const [scenarioIdx, setScenarioIdx] = useState(0);
@@ -108,9 +112,21 @@ export function MemoryVisualizer({
             {challengeDef.fnName}
           </h2>
         </div>
-        <div className="ml-auto hidden md:block text-[11px] text-[#929691]">
-          Use <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">←</kbd>{' '}
-          <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">→</kbd> keys to step
+        <div className="ml-auto flex items-center gap-3">
+          <div className="hidden md:block text-[11px] text-[#929691]">
+            Use <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">←</kbd>{' '}
+            <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">→</kbd> keys to step
+          </div>
+          {onBackToStudio && (
+            <button
+              type="button"
+              onClick={onBackToStudio}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2a2c30] hover:bg-[#34373c] text-slate-200 border border-white/[.08] text-xs font-semibold transition"
+            >
+              <ArrowLeft size={14} />
+              <span>Back to Studio</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -178,6 +194,18 @@ export function MemoryVisualizer({
           </div>
 
           <div className="flex items-center gap-1 bg-[#151618] p-1 rounded-lg border border-white/[.08]">
+            <button
+              type="button"
+              onClick={() => {
+                setIsBuggy(true);
+                setStepIdx(challengeDef.flawStepIdx ?? 0);
+              }}
+              className="flex items-center gap-1 px-2.5 py-1.5 text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 rounded-md transition text-xs font-semibold"
+              title="Switch to Buggy Trace and jump directly to the step where the flaw occurs"
+            >
+              <AlertTriangle size={13} />
+              <span>Jump to Flaw</span>
+            </button>
             <button
               type="button"
               onClick={() => setStepIdx(0)}

@@ -76,19 +76,56 @@ ${studentCode}
     studentCode: string,
     langName: string
   ): DefenseQuestion[] {
-    const initMatch = studentCode.match(/\b(?:let|const|var|int|long|double|float)?\s*([A-Za-z_]\w*)\s*(?::?=)\s*([^;\n]+)/);
     const hasGuard = /if\s*\(?\s*(?:!|size\s*<=|len\([^)]+\)\s*<=|\.length\s*<=|\.length\s*===\s*0)/.test(studentCode);
     const loopMatch = studentCode.match(/\b(?:for|while)\s*\(([^)]+)\)|\bfor\s+([^\n:]+):/);
+    const loopExpr = (loopMatch?.[1] || loopMatch?.[2] || '').trim();
 
-    const rationaleSnippet = initMatch
-      ? `In your ${langName} code, you initialized \`${initMatch[1]} = ${initMatch[2].trim()}\`. Why is that initial state valid (or risky) for all inputs in "${challenge.targetTopic}"?`
-      : `Explain the core invariant in your ${langName} implementation for "${challenge.title}" and why each step preserves it.`;
+    let rationaleSnippet = '';
+    let edgeSnippet = '';
+    let tradeoffSnippet = '';
 
-    const edgeSnippet = loopMatch
-      ? `Looking at your loop \`${(loopMatch[1] || loopMatch[2] || '').trim()}\` (${hasGuard ? 'with' : 'without'} an explicit empty-input guard), what happens on boundary inputs such as empty arrays/strings, single-element inputs, or extreme values?`
-      : `What happens in your ${langName} function when given empty, single-element, or adversarial boundary inputs?`;
-
-    const tradeoffSnippet = `What is the time and auxiliary space complexity of your current ${langName} approach, and what alternative implementation could trade readability or memory for performance?`;
+    switch (challenge.id) {
+      case 'find_max':
+        rationaleSnippet = `In your ${langName} implementation of \`findMax\`, why does anchoring \`max\` to the first array element (\`numbers[0]\`) guarantee correctness compared to initializing \`max = 0\`?`;
+        edgeSnippet = `What happens in your ${langName} code when given an all-negative array like \`{-8, -3, -10}\`, a single-element array \`{-42}\`, or an empty array (${hasGuard ? 'which your guard checks' : 'without an empty-input guard'})?`;
+        tradeoffSnippet = `What is the time and auxiliary space complexity of your linear scan in ${langName}, and why is \`numbers[0]\` safer than a hardcoded sentinel like \`-999999\` or \`INT_MIN\`?`;
+        break;
+      case 'count_vowels':
+        rationaleSnippet = `In your ${langName} \`countVowels\` function, why must uppercase characters (e.g., \`'A'\` = 65 vs \`'a'\` = 97 in ASCII) be normalized before checking against lowercase vowels?`;
+        edgeSnippet = `What happens in your loop${loopExpr ? ` (\`${loopExpr}\`)` : ''} when the input is all uppercase (\`"PROGRAMMING"\`), mixed case (\`"Apple"\`), empty (\`""\`), or contains digits and punctuation?`;
+        tradeoffSnippet = `Compare normalizing characters with \`tolower\` / \`toLowerCase\` against checking all 10 uppercase and lowercase vowel literals or using a 256-entry lookup table in terms of readability and O(1) vs O(n) cost.`;
+        break;
+      case 'even_sum':
+        rationaleSnippet = `In your ${langName} \`sumEvenNumbers\` loop${loopExpr ? ` (\`${loopExpr}\`)` : ''}, why must array traversal begin at index \`0\` and stop strictly before \`size\` (\`i < size\`)?`;
+        edgeSnippet = `Explain what goes wrong across languages (e.g., C/C++ undefined memory read vs Java \`ArrayIndexOutOfBoundsException\`) if a loop uses 1-based bounds \`i = 1; i <= size\`, and how your code handles negative even numbers like \`-2\`.`;
+        tradeoffSnippet = `Your current ${langName} solution runs in O(n) time and O(1) auxiliary space. Could this filtering sum be written with a \`while\` loop or pointer arithmetic in C without changing asymptotic complexity?`;
+        break;
+      case 'reverse_list':
+        rationaleSnippet = `In your ${langName} \`reverseArray\` function, explain how the mirror index expression \`size - 1 - i\` maps tail elements to the front of \`result[]\` without overwriting unread values.`;
+        edgeSnippet = `Trace your loop on an odd-length array like \`{10, 20, 30}\`, a single-element array \`{100}\`, and an empty input. Why does \`size - 1 - i\` stay within valid \`0 .. size - 1\` bounds?`;
+        tradeoffSnippet = `Your buffer-based approach uses O(n) auxiliary space for \`result[]\`. How would an in-place two-pointer swap (\`left\` and \`right\`) reduce auxiliary space to O(1), and what tradeoff does it introduce?`;
+        break;
+      case 'sum_digits':
+        rationaleSnippet = `In your ${langName} \`sumDigits\` code, why is normalizing negative inputs (\`if (n < 0) n = -n;\`) essential before entering \`while (n > 0)\`?`;
+        edgeSnippet = `Trace your implementation step-by-step on \`n = -456\`, \`n = 0\`, and \`n = -9\`. What happens in 32-bit signed arithmetic if \`n\` equals \`INT_MIN\` (-2147483648)?`;
+        tradeoffSnippet = `What is the time complexity of extracting base-10 digits via \`% 10\` and \`/ 10\` in terms of the magnitude of \`n\` (O(log10 n) / O(d) digits), and how does that compare to converting \`n\` to a string?`;
+        break;
+      case 'binary_search':
+        rationaleSnippet = `In your ${langName} \`binarySearch\` implementation, why does initializing \`right = size - 1\` require \`while (left <= right)\` rather than strict \`left < right\`?`;
+        edgeSnippet = `Trace what happens on a single-element array \`{7}\` (target \`7\`), a tail element \`{2, 4, 6, 8}\` (target \`8\`), and a missing target \`25\`. Why does \`left + (right - left) / 2\` prevent integer overflow?`;
+        tradeoffSnippet = `Compare your iterative O(log n) time / O(1) space binary search with a recursive binary search (O(log n) call-stack space) or a half-open \`[left, right)\` interval variant.`;
+        break;
+      default: {
+        const initMatch = studentCode.match(/\b(?:let|const|var|int|long|double|float)?\s*([A-Za-z_]\w*)\s*(?::?=)\s*([^;\n]+)/);
+        rationaleSnippet = initMatch
+          ? `In your ${langName} code, you initialized \`${initMatch[1]} = ${initMatch[2].trim()}\`. Why is that initial state valid (or risky) for all inputs in "${challenge.targetTopic}"?`
+          : `Explain the core invariant in your ${langName} implementation for "${challenge.title}" and why each step preserves it.`;
+        edgeSnippet = loopExpr
+          ? `Looking at your loop \`${loopExpr}\` (${hasGuard ? 'with' : 'without'} an explicit empty-input guard), what happens on boundary inputs such as empty arrays/strings, single-element inputs, or extreme values?`
+          : `What happens in your ${langName} function when given empty, single-element, or adversarial boundary inputs?`;
+        tradeoffSnippet = `What is the time and auxiliary space complexity of your current ${langName} approach, and what alternative implementation could trade readability or memory for performance?`;
+      }
+    }
 
     return [
       {
@@ -174,6 +211,8 @@ ${trimmed}`,
     const technicalTerms = [
       'index',
       'bounds',
+      'out-of-bounds',
+      '0-based',
       'loop',
       'array',
       'string',
@@ -190,15 +229,34 @@ ${trimmed}`,
       'time',
       'o(n)',
       'o(1)',
+      'o(log n)',
+      'logarithmic',
       'complexity',
       'ascii',
       'case',
       'lowercase',
       'uppercase',
+      'tolower',
+      'vowel',
       'null',
       'undefined',
       'overflow',
       'swap',
+      'two-pointer',
+      'in-place',
+      'buffer',
+      'mirror',
+      'reverse',
+      'modulo',
+      'digit',
+      'remainder',
+      'midpoint',
+      'binary',
+      'sorted',
+      'interval',
+      'closed',
+      'even',
+      'sentinel',
       'pointer',
       'guard',
       'return',

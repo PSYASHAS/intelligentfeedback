@@ -276,6 +276,7 @@ export default function AssessmentStudio() {
             challengeId={currentChallenge.id}
             initialStep={vizFlawStep}
             initialIsBuggy={codeMode === 'buggy'}
+            onBackToStudio={() => setMode('student')}
           />
         ) : (
           <>
