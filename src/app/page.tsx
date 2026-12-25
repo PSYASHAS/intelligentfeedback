@@ -72,8 +72,17 @@ export default function AssessmentStudio() {
   const [resumeDefensePending, setResumeDefensePending] = useState(false);
   const [vizFlawStep, setVizFlawStep] = useState(0);
 
-  // Telemetry Tracker instance
+  // Telemetry Tracker instance & live snapshot for Navbar inspector
   const telemetryRef = useRef<TelemetryTracker>(new TelemetryTracker());
+  const [telemetrySnapshot, setTelemetrySnapshot] = useState<TelemetryMetric>({
+    totalKeystrokes: 0,
+    pasteEvents: 0,
+    pastedCharCount: 0,
+    activeTypingTimeSeconds: 0,
+    backspaceCount: 0,
+    pasteRatio: 0,
+    burstAnomalyDetected: false,
+  });
 
   // Reset code when challenge or language changes
   useEffect(() => {
@@ -84,6 +93,7 @@ export default function AssessmentStudio() {
     setFeedbackReport(null);
     setShowTestDrawer(false);
     telemetryRef.current = new TelemetryTracker();
+    setTelemetrySnapshot(telemetryRef.current.getMetrics(0));
   }, [currentChallengeId, language]);
 
   // Subtle 3D Card Tilt on Hover
@@ -141,10 +151,12 @@ export default function AssessmentStudio() {
 
   const handleKeystroke = (key: string) => {
     telemetryRef.current.recordKeystroke(key);
+    setTelemetrySnapshot(telemetryRef.current.getMetrics(code.length));
   };
 
   const handlePaste = (pastedText: string) => {
     telemetryRef.current.recordPaste(pastedText);
+    setTelemetrySnapshot(telemetryRef.current.getMetrics(code.length));
   };
 
   const handleResetCode = () => {
@@ -200,6 +212,7 @@ export default function AssessmentStudio() {
       // 2. Fetch Intelligent Feedback
       setIsLoadingFeedback(true);
       const telemetryMetrics = telemetryRef.current.getMetrics(code.length);
+      setTelemetrySnapshot(telemetryMetrics);
 
       const feedbackRes = await fetch('/api/feedback', {
         method: 'POST',
@@ -256,6 +269,7 @@ export default function AssessmentStudio() {
         currentChallengeId={currentChallengeId}
         onSelectChallenge={setCurrentChallengeId}
         authenticityScore={feedbackReport?.authenticityConfidence ?? 90}
+        telemetry={telemetrySnapshot}
         mode={mode}
         onModeChange={setMode}
         masteredCount={masteredIds.length}

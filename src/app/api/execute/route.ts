@@ -95,6 +95,7 @@ export async function POST(req: NextRequest) {
           error: compileErr.message,
         })),
         summary: { passed: 0, failed: challenge.testCases.length, total: challenge.testCases.length },
+        executionEngine: 'vm',
       });
     }
 
@@ -236,6 +237,7 @@ export async function POST(req: NextRequest) {
         failed: challenge.testCases.length - passedCount,
         total: challenge.testCases.length,
       },
+      executionEngine: 'vm',
     });
   } catch (error: any) {
     console.error('Execution handler error:', error);

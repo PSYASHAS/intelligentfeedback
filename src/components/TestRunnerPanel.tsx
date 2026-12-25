@@ -132,6 +132,10 @@ export function TestRunnerPanel({
               ? `WASM 1.0 (${wasmReport.binarySize}B in ${wasmReport.compileTimeMs}ms)`
               : executionEngine === 'wasm'
               ? 'WASM JIT Engine'
+              : executionEngine === 'native'
+              ? 'Native Compiler / Runtime'
+              : executionEngine === 'vm'
+              ? 'Sandboxed JS VM'
               : 'Test Engine'}
           </span>
         </div>

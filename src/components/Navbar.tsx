@@ -1,8 +1,21 @@
 'use client';
 
-import React from 'react';
-import { Brain, BookOpen, ChevronDown, GraduationCap, Code2, Trophy, Cpu } from 'lucide-react';
-import { AssessmentChallenge } from '@/lib/types';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Brain,
+  BookOpen,
+  ChevronDown,
+  GraduationCap,
+  Code2,
+  Trophy,
+  Cpu,
+  Keyboard,
+  ClipboardPaste,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+} from 'lucide-react';
+import { AssessmentChallenge, TelemetryMetric } from '@/lib/types';
 
 export type ViewMode = 'student' | 'visualizer' | 'educator';
 
@@ -11,6 +24,7 @@ interface NavbarProps {
   currentChallengeId: string;
   onSelectChallenge: (id: string) => void;
   authenticityScore: number;
+  telemetry?: TelemetryMetric | null;
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;
   masteredCount?: number;
@@ -22,12 +36,27 @@ export function Navbar({
   currentChallengeId,
   onSelectChallenge,
   authenticityScore,
+  telemetry = null,
   mode,
   onModeChange,
   masteredCount = 0,
   totalLabs = challenges.length,
 }: NavbarProps) {
-  const current = challenges.find((c) => c.id === currentChallengeId);
+  const [showTelemetry, setShowTelemetry] = useState(false);
+  const popoverRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showTelemetry) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+        setShowTelemetry(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [showTelemetry]);
+
+  const pastePct = Math.round((telemetry?.pasteRatio ?? 0) * 100);
 
   return (
     <header className="border-b border-white/[.07] bg-[#151618]/90 backdrop-blur-xl sticky top-0 z-40 px-5 py-3">
@@ -110,24 +139,133 @@ export function Navbar({
             <span className="font-semibold text-[#e5e7e3]">{masteredCount}/{totalLabs}</span>
             <span className="text-[#929691] text-[11px]">Mastered</span>
           </div>
-          <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#202123] border border-white/[.08] text-xs">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-[#72daa4] opacity-50 animate-ping"/>
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#72daa4]"/>
-            </span>
-            <Brain className="h-3.5 w-3.5 text-[#9baba0]" />
-            <span className="text-[#b3b7b2]">Integrity</span>
-            <span
-              className={`font-semibold ${
-                authenticityScore >= 80
-                  ? 'text-[#82dfad]'
-                  : authenticityScore >= 60
-                  ? 'text-amber-400'
-                  : 'text-rose-400'
-              }`}
+          <div className="relative" ref={popoverRef}>
+            <button
+              type="button"
+              onClick={() => setShowTelemetry((prev) => !prev)}
+              className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#202123] hover:bg-[#27292c] border border-white/[.08] text-xs transition cursor-pointer"
+              title="Inspect live keystroke and paste telemetry"
             >
-              {authenticityScore}%
-            </span>
+              <span className="relative flex h-2 w-2">
+                <span
+                  className={`absolute inline-flex h-full w-full rounded-full opacity-50 animate-ping ${
+                    telemetry?.burstAnomalyDetected ? 'bg-rose-400' : 'bg-[#72daa4]'
+                  }`}
+                />
+                <span
+                  className={`relative inline-flex h-2 w-2 rounded-full ${
+                    telemetry?.burstAnomalyDetected ? 'bg-rose-400' : 'bg-[#72daa4]'
+                  }`}
+                />
+              </span>
+              <Brain className="h-3.5 w-3.5 text-[#9baba0]" />
+              <span className="text-[#b3b7b2]">Integrity</span>
+              <span
+                className={`font-semibold ${
+                  authenticityScore >= 80
+                    ? 'text-[#82dfad]'
+                    : authenticityScore >= 60
+                    ? 'text-amber-400'
+                    : 'text-rose-400'
+                }`}
+              >
+                {authenticityScore}%
+              </span>
+            </button>
+
+            {showTelemetry && (
+              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-[#1a1b1e] border border-white/[.1] shadow-2xl p-4 z-50 space-y-3 whitespace-normal text-xs">
+                <div className="flex items-center justify-between border-b border-white/[.07] pb-2">
+                  <span className="font-bold text-[#f3f3ef] text-[12px]">Live Editing Telemetry</span>
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      telemetry?.burstAnomalyDetected
+                        ? 'bg-rose-500/15 border-rose-500/35 text-rose-300'
+                        : 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                    }`}
+                  >
+                    {telemetry?.burstAnomalyDetected ? (
+                      <>
+                        <AlertTriangle className="h-3 w-3" />
+                        <span>Burst Flagged</span>
+                      </>
+                    ) : (
+                      <>
+                        <CheckCircle2 className="h-3 w-3" />
+                        <span>Organic</span>
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="rounded-lg bg-[#202124] border border-white/[.06] p-2.5">
+                    <div className="flex items-center gap-1.5 text-[10px] text-[#929691]">
+                      <Keyboard className="h-3 w-3 text-[#7cdda6]" />
+                      <span>Keystrokes</span>
+                    </div>
+                    <div className="font-mono font-bold text-sm text-[#f3f3ef] mt-0.5">
+                      {telemetry?.totalKeystrokes ?? 0}
+                    </div>
+                    <div className="text-[10px] text-[#6b706a]">
+                      {telemetry?.backspaceCount ?? 0} backspaces
+                    </div>
+                  </div>
+
+                  <div className="rounded-lg bg-[#202124] border border-white/[.06] p-2.5">
+                    <div className="flex items-center gap-1.5 text-[10px] text-[#929691]">
+                      <ClipboardPaste className="h-3 w-3 text-amber-400" />
+                      <span>Paste Events</span>
+                    </div>
+                    <div className="font-mono font-bold text-sm text-[#f3f3ef] mt-0.5">
+                      {telemetry?.pasteEvents ?? 0}
+                    </div>
+                    <div className="text-[10px] text-[#6b706a]">
+                      {telemetry?.pastedCharCount ?? 0} chars pasted
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="text-[#9ea39e]">Paste Ratio</span>
+                    <span
+                      className={`font-mono font-bold ${
+                        pastePct > 65
+                          ? 'text-rose-400'
+                          : pastePct > 35
+                          ? 'text-amber-400'
+                          : 'text-[#82dfad]'
+                      }`}
+                    >
+                      {pastePct}%
+                    </span>
+                  </div>
+                  <div className="h-2 bg-[#2a2b2e] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        pastePct > 65
+                          ? 'bg-rose-500'
+                          : pastePct > 35
+                          ? 'bg-amber-500'
+                          : 'bg-emerald-500'
+                      }`}
+                      style={{ width: `${pastePct}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-white/[.07] text-[11px] text-[#929691]">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="h-3 w-3 text-cyan-400" />
+                    <span>Active Typing</span>
+                  </span>
+                  <span className="font-mono font-semibold text-[#e5e7e3]">
+                    {telemetry?.activeTypingTimeSeconds ?? 0}s
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
