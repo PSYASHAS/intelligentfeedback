@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Trophy,
   BarChart3,
+  Download,
 } from 'lucide-react';
 
 interface EducatorViewProps {
@@ -106,6 +107,58 @@ export function EducatorView({
   ).length;
   const lowRiskCount = challenges.filter((c) => c.aiSolvability.score < 50).length;
   const masteredCount = challenges.filter((c) => masteredIds.includes(c.id)).length;
+  const masteredPct = Math.round((masteredCount / totalLabs) * 100);
+
+  const downloadBlob = (content: string, mime: string, filename: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportLabSpec = () => {
+    const spec = {
+      id: challenge.id,
+      title: challenge.title,
+      targetTopic: challenge.targetTopic,
+      difficulty: challenge.difficulty,
+      bloomLevel: challenge.bloomLevel,
+      aiSolvability: challenge.aiSolvability,
+      flawExplanation: challenge.flawExplanation,
+      rubricCriteria: challenge.rubricCriteria,
+      reflectionPrompt: challenge.reflectionPrompt,
+      testCases: challenge.testCases,
+      mastered: masteredIds.includes(challenge.id),
+    };
+    downloadBlob(
+      JSON.stringify(spec, null, 2),
+      'application/json;charset=utf-8',
+      `educator-spec-${challenge.id}.json`
+    );
+  };
+
+  const handleExportSyllabusMd = () => {
+    const lines = [
+      '# Mistake-to-Mastery Curriculum AI-Resilience Syllabus',
+      '',
+      `- **Total Labs:** ${challenges.length}`,
+      `- **Mean AI-Solvability:** ${avgSolvability}%`,
+      `- **Higher-Order Bloom Tasks:** ${higherOrderCount}/${challenges.length}`,
+      `- **Low AI-Risk (<50%) Tasks:** ${lowRiskCount}/${challenges.length}`,
+      `- **Labs Mastered:** ${masteredCount}/${challenges.length} (${masteredPct}%)`,
+      '',
+      '| Lab | Topic | Bloom Level | AI-Solvability | Target Flaw | Status |',
+      '| :--- | :--- | :--- | :---: | :--- | :---: |',
+      ...challenges.map(
+        (c) =>
+          `| ${c.title} | ${c.targetTopic} | ${BLOOM_META[c.bloomLevel].label} | ${c.aiSolvability.score}% | ${c.flawExplanation.identifiedMistake.replace(/\|/g, '/')} | ${masteredIds.includes(c.id) ? 'Mastered' : 'Pending'} |`
+      ),
+    ];
+    downloadBlob(lines.join('\n'), 'text/markdown;charset=utf-8', 'curriculum-ai-resilience.md');
+  };
 
   return (
     <div className="educator-view w-full max-w-[1740px] mx-auto px-4 py-8 space-y-6">
@@ -123,8 +176,17 @@ export function EducatorView({
           </h2>
           <p className="text-[12px] text-[#929691] mt-0.5">{challenge.targetTopic}</p>
         </div>
-        <div className="ml-auto hidden md:flex items-center gap-2 text-[11px] text-[#929691]">
-          <span className="font-medium">{challenge.difficulty}</span>
+        <div className="ml-auto flex items-center gap-3">
+          <span className="hidden md:inline text-[11px] text-[#929691] font-medium">{challenge.difficulty}</span>
+          <button
+            type="button"
+            onClick={handleExportLabSpec}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151618] hover:bg-[#2a2c30] text-[#e5e7e3] border border-white/[.08] text-[11px] font-semibold transition shrink-0"
+            title="Download structured JSON assessment specification for this lab"
+          >
+            <Download size={13} className="text-[#7cdda6]" />
+            <span>Export Spec (JSON)</span>
+          </button>
         </div>
       </div>
 
@@ -306,9 +368,18 @@ export function EducatorView({
               <BarChart3 size={15} className="text-[#7cdda6]" />
               Curriculum AI-Resilience Matrix &amp; Mastery Overview
             </div>
-            <span className="text-[11px] text-[#929691]">
+            <span className="text-[11px] text-[#929691] hidden md:inline">
               Click any lab row to inspect its Bloom&rsquo;s alignment, AI-solvability, and rubric
             </span>
+            <button
+              type="button"
+              onClick={handleExportSyllabusMd}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#202123] hover:bg-[#2a2c30] text-[#e5e7e3] border border-white/[.08] text-[11px] font-semibold transition shrink-0"
+              title="Download full curriculum matrix as Markdown"
+            >
+              <Download size={13} className="text-[#7cdda6]" />
+              <span>Export Syllabus (MD)</span>
+            </button>
           </div>
 
           {/* Summary KPI Strip */}
@@ -348,7 +419,13 @@ export function EducatorView({
               <div className="text-2xl font-black text-[#f3f3ef] mt-1 tabular-nums">
                 {masteredCount}/{challenges.length}
               </div>
-              <div className="text-[10.5px] text-[#6b706a] mt-0.5">Verified via Socratic defense</div>
+              <div className="h-1.5 w-full bg-[#2a2b2d] rounded-full overflow-hidden mt-1.5">
+                <div
+                  className="h-full rounded-full bg-amber-400 transition-all duration-500"
+                  style={{ width: `${masteredPct}%` }}
+                />
+              </div>
+              <div className="text-[10.5px] text-[#6b706a] mt-1">{masteredPct}% verified via Socratic defense</div>
             </div>
           </div>
 
