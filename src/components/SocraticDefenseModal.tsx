@@ -14,7 +14,8 @@ import {
   Sparkles, 
   Award,
   AlertTriangle,
-  Cpu
+  Cpu,
+  Download
 } from 'lucide-react';
 
 interface SocraticDefenseModalProps {
@@ -131,6 +132,52 @@ export function SocraticDefenseModal({
   const currentQ = questions[currentIndex];
   const isCurrentEvaluated = Boolean(currentQ?.evaluation);
 
+  const handleExportTranscript = () => {
+    const verifiedCount = questions.filter((q) => q.evaluation?.verifiedMastery).length;
+    const avgConf =
+      questions.length > 0
+        ? Math.round(
+            questions.reduce((s, q) => s + (q.evaluation?.confidenceScore ?? 0), 0) /
+              questions.length
+          )
+        : 0;
+    const lines = [
+      `# Socratic Viva Voce Defense Transcript`,
+      ``,
+      `- **Challenge:** ${challenge.title}`,
+      `- **Language:** ${language.toUpperCase()}`,
+      `- **Verified Questions:** ${verifiedCount} / ${questions.length}`,
+      `- **Average Confidence:** ${avgConf}%`,
+      ``,
+      ...questions.flatMap((q, idx) => [
+        `## Question ${idx + 1} (${q.targetedInsight.replace('_', ' ')})`,
+        `**Prompt:** ${q.prompt}`,
+        ``,
+        `**Student Explanation:** ${q.studentAnswer || '(no answer)'}`,
+        ``,
+        `**Evaluation:** ${q.evaluation?.verifiedMastery ? 'Verified Conceptual Mastery' : 'Partial / Needs Clarification'} (${q.evaluation?.confidenceScore ?? 0}% Confidence)`,
+        `**Analysis:** ${q.evaluation?.analysis || ''}`,
+        ``,
+      ]),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `socratic-defense-${challenge.id}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const verifiedCount = questions.filter((q) => q.evaluation?.verifiedMastery).length;
+  const avgConfidence =
+    questions.length > 0
+      ? Math.round(
+          questions.reduce((s, q) => s + (q.evaluation?.confidenceScore ?? 0), 0) /
+            questions.length
+        )
+      : 0;
+
   return (
     <div
       role="dialog"
@@ -184,6 +231,25 @@ export function SocraticDefenseModal({
                 </p>
               </div>
 
+              <div className="grid grid-cols-3 gap-2.5 max-w-md mx-auto">
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-500">Verified</div>
+                  <div className="text-base font-bold text-emerald-400 font-mono">
+                    {verifiedCount}/{questions.length}
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-500">Avg. Confidence</div>
+                  <div className="text-base font-bold text-indigo-300 font-mono">{avgConfidence}%</div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                  <div className="text-[10px] uppercase tracking-wider text-slate-500">Status</div>
+                  <div className={`text-xs font-bold mt-1 ${verifiedCount >= Math.ceil(questions.length / 2) ? 'text-emerald-400' : 'text-amber-400'}`}>
+                    {verifiedCount >= Math.ceil(questions.length / 2) ? 'Mastered' : 'Review'}
+                  </div>
+                </div>
+              </div>
+
               <div className="space-y-2 text-left bg-slate-950/70 p-4 rounded-xl border border-slate-800 text-xs">
                 {questions.map((q, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 py-1.5 border-b border-slate-800/60 last:border-0">
@@ -203,12 +269,22 @@ export function SocraticDefenseModal({
                 ))}
               </div>
 
-              <button
-                onClick={onClose}
-                className="px-6 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-lg"
-              >
-                Return to Workspace
-              </button>
+              <div className="flex items-center justify-center gap-2.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={handleExportTranscript}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition"
+                >
+                  <Download className="h-3.5 w-3.5 text-[#7cdda6]" />
+                  <span>Export Transcript (.md)</span>
+                </button>
+                <button
+                  onClick={onClose}
+                  className="px-6 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-lg"
+                >
+                  Return to Workspace
+                </button>
+              </div>
             </div>
           ) : currentQ ? (
             /* Active Question State */
@@ -252,7 +328,13 @@ export function SocraticDefenseModal({
                   <textarea
                     value={studentAnswer}
                     onChange={(e) => setStudentAnswer(e.target.value)}
-                    placeholder="Articulate your engineering reasoning, data structure tradeoffs, and invariant guarantees..."
+                    onKeyDown={(e) => {
+                      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && studentAnswer.trim() && !isSubmitting) {
+                        e.preventDefault();
+                        submitAnswer();
+                      }
+                    }}
+                    placeholder="Articulate your engineering reasoning, data structure tradeoffs, and invariant guarantees... (Ctrl+Enter to submit)"
                     className="w-full h-28 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-500/50 placeholder:text-slate-600 font-sans"
                   />
                   <div className="flex justify-end">
