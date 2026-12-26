@@ -55,6 +55,28 @@ export default function AssessmentStudio() {
     });
   };
   const [code, setCode] = useState<string>(currentChallenge.starterCode.c);
+  const [hasSavedDraft, setHasSavedDraft] = useState<boolean>(false);
+
+  const getDraftKey = (challengeId: string, lang: ProgrammingLanguage) =>
+    `m2m_draft_v1_${challengeId}_${lang}`;
+
+  const saveDraft = (challengeId: string, lang: ProgrammingLanguage, nextCode: string) => {
+    try {
+      localStorage.setItem(getDraftKey(challengeId, lang), nextCode);
+      setHasSavedDraft(true);
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const clearDraft = (challengeId: string, lang: ProgrammingLanguage) => {
+    try {
+      localStorage.removeItem(getDraftKey(challengeId, lang));
+    } catch {
+      // ignore storage errors
+    }
+    setHasSavedDraft(false);
+  };
 
   // Execution & Feedback states
   const [isExecuting, setIsExecuting] = useState(false);
@@ -84,10 +106,26 @@ export default function AssessmentStudio() {
     burstAnomalyDetected: false,
   });
 
-  // Reset code when challenge or language changes
+  // Reset code (or restore saved draft) when challenge or language changes
   useEffect(() => {
-    setCodeMode('buggy');
-    setCode(currentChallenge.starterCode[language] || currentChallenge.starterCode.c);
+    const starter = currentChallenge.starterCode[language] || currentChallenge.starterCode.c;
+    const correct = currentChallenge.correctCode?.[language] || starter;
+    let restored: string | null = null;
+    try {
+      restored = localStorage.getItem(getDraftKey(currentChallengeId, language));
+    } catch {
+      restored = null;
+    }
+
+    if (restored !== null && restored !== starter) {
+      setCode(restored);
+      setCodeMode(restored === correct ? 'correct' : 'buggy');
+      setHasSavedDraft(true);
+    } else {
+      setCodeMode('buggy');
+      setCode(starter);
+      setHasSavedDraft(false);
+    }
     setTestResults([]);
     setTestSummary(null);
     setFeedbackReport(null);
@@ -159,9 +197,20 @@ export default function AssessmentStudio() {
     setTelemetrySnapshot(telemetryRef.current.getMetrics(code.length));
   };
 
+  const handleCodeChange = (nextCode: string) => {
+    setCode(nextCode);
+    const starter = currentChallenge.starterCode[language] || currentChallenge.starterCode.c;
+    if (nextCode === starter) {
+      clearDraft(currentChallengeId, language);
+    } else {
+      saveDraft(currentChallengeId, language, nextCode);
+    }
+  };
+
   const handleResetCode = () => {
     setCodeMode('buggy');
     setCode(currentChallenge.starterCode[language] || currentChallenge.starterCode.c);
+    clearDraft(currentChallengeId, language);
     setTestResults([]);
     setTestSummary(null);
     setFeedbackReport(null);
@@ -173,12 +222,14 @@ export default function AssessmentStudio() {
     if (mode === 'correct') {
       const correctCodeStr = currentChallenge.correctCode?.[language] || currentChallenge.starterCode[language];
       setCode(correctCodeStr);
+      saveDraft(currentChallengeId, language, correctCodeStr);
       setTestResults([]);
       setTestSummary(null);
       setFeedbackReport(null);
       setShowTestDrawer(false);
     } else {
       setCode(currentChallenge.starterCode[language] || currentChallenge.starterCode.c);
+      clearDraft(currentChallengeId, language);
       setTestResults([]);
       setTestSummary(null);
       setFeedbackReport(null);
@@ -238,6 +289,19 @@ export default function AssessmentStudio() {
       setIsLoadingFeedback(false);
     }
   };
+
+  // Ctrl+Enter / Cmd+Enter shortcut to run tests from Student Studio
+  useEffect(() => {
+    if (mode !== 'student') return;
+    const onShortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !isExecuting && !isDefenseOpen) {
+        e.preventDefault();
+        handleRunTests();
+      }
+    };
+    window.addEventListener('keydown', onShortcut);
+    return () => window.removeEventListener('keydown', onShortcut);
+  });
 
   const handleLaunchDefense = () => {
     setIsDefenseOpen(true);
@@ -325,7 +389,7 @@ export default function AssessmentStudio() {
             <div className="flex-1 min-h-0">
               <CodeEditor
                 code={code}
-                onChange={setCode}
+                onChange={handleCodeChange}
                 language={language}
                 onLanguageChange={setLanguage}
                 codeMode={codeMode}
@@ -334,6 +398,7 @@ export default function AssessmentStudio() {
                 onDefend={handleLaunchDefense}
                 onReset={handleResetCode}
                 isExecuting={isExecuting}
+                hasSavedDraft={hasSavedDraft}
                 onKeystroke={handleKeystroke}
                 onPaste={handlePaste}
               />

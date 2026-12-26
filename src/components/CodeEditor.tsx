@@ -22,6 +22,7 @@ interface CodeEditorProps {
   onDefend: () => void;
   onReset: () => void;
   isExecuting: boolean;
+  hasSavedDraft?: boolean;
   onKeystroke: (key: string) => void;
   onPaste: (text: string) => void;
 }
@@ -37,6 +38,7 @@ export function CodeEditor({
   onDefend,
   onReset,
   isExecuting,
+  hasSavedDraft = false,
   onKeystroke,
   onPaste,
 }: CodeEditorProps) {
@@ -55,6 +57,14 @@ export function CodeEditor({
         <div className="flex items-center gap-2 flex-wrap">
           <Terminal className="h-4 w-4 text-indigo-400" />
           <span className="font-semibold text-slate-300">Workspace Editor</span>
+          {hasSavedDraft && (
+            <span
+              className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+              title="Your edits are automatically saved in localStorage for this lab and language"
+            >
+              Draft saved
+            </span>
+          )}
           <select
             value={language}
             onChange={(e) => onLanguageChange(e.target.value as ProgrammingLanguage)}
@@ -132,6 +142,9 @@ export function CodeEditor({
             <span className="ml-0.5 px-1 py-0.2 rounded text-[9px] font-extrabold bg-[#132319] text-[#65c994]">
               {language === 'c' ? 'WASM 1.0' : 'Test Engine'}
             </span>
+            <kbd className="hidden xl:inline-block ml-0.5 px-1 py-0.2 rounded text-[9px] font-mono bg-[#132319]/20 text-[#132319]/80 border border-[#132319]/25">
+              Ctrl+↵
+            </kbd>
           </button>
           <button
             onClick={onDefend}
