@@ -10,6 +10,8 @@ import {
   Code2,
   Cpu,
   Layers,
+  Pause,
+  Play,
   RotateCcw,
 } from 'lucide-react';
 
@@ -63,12 +65,14 @@ export function MemoryVisualizer({
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [isBuggy, setIsBuggy] = useState(initialIsBuggy);
   const [stepIdx, setStepIdx] = useState(initialStep);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   // Reset when challenge changes
   useEffect(() => {
     setScenarioIdx(0);
     setIsBuggy(initialIsBuggy);
     setStepIdx(initialStep);
+    setIsPlaying(false);
   }, [challengeId, initialStep, initialIsBuggy]);
 
   const trace = challengeDef.generateTrace(scenarioIdx, isBuggy);
@@ -78,8 +82,21 @@ export function MemoryVisualizer({
   const arrToRender = currentStep.currentArr || trace.arr;
 
   const stepBy = (delta: number) => {
+    setIsPlaying(false);
     setStepIdx((prev) => Math.min(totalSteps - 1, Math.max(0, prev + delta)));
   };
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    if (safeStepIdx >= totalSteps - 1) {
+      setIsPlaying(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setStepIdx((prev) => Math.min(totalSteps - 1, prev + 1));
+    }, 1100);
+    return () => window.clearTimeout(timer);
+  }, [isPlaying, safeStepIdx, totalSteps]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -197,6 +214,7 @@ export function MemoryVisualizer({
             <button
               type="button"
               onClick={() => {
+                setIsPlaying(false);
                 setIsBuggy(true);
                 setStepIdx(challengeDef.flawStepIdx ?? 0);
               }}
@@ -208,7 +226,26 @@ export function MemoryVisualizer({
             </button>
             <button
               type="button"
-              onClick={() => setStepIdx(0)}
+              onClick={() => {
+                if (safeStepIdx >= totalSteps - 1) setStepIdx(0);
+                setIsPlaying((prev) => !prev);
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-md transition text-xs font-semibold ${
+                isPlaying
+                  ? 'bg-amber-500/20 text-amber-200 border border-amber-500/40'
+                  : 'text-cyan-300 hover:text-cyan-200 hover:bg-cyan-500/15'
+              }`}
+              title="Auto-step through the execution trace"
+            >
+              {isPlaying ? <Pause size={13} /> : <Play size={13} />}
+              <span>{isPlaying ? 'Pause' : 'Auto-Play'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsPlaying(false);
+                setStepIdx(0);
+              }}
               className="flex items-center gap-1 px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-[#25282f] rounded-md transition text-xs font-semibold"
             >
               <RotateCcw size={13} />
@@ -248,6 +285,47 @@ export function MemoryVisualizer({
           <span className={`px-3 py-0.5 rounded-full text-xs font-bold border ${badgeClass}`}>
             {currentStep.invariantBadge}
           </span>
+        </div>
+
+        {/* Interactive Invariant Step Timeline */}
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5">
+            {trace.steps.map((st, idx) => {
+              const isCurrent = idx === safeStepIdx;
+              const segColor =
+                st.invariantType === 'violated'
+                  ? 'bg-rose-500'
+                  : st.invariantType === 'ok'
+                  ? 'bg-emerald-500'
+                  : 'bg-cyan-500';
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setIsPlaying(false);
+                    setStepIdx(idx);
+                  }}
+                  title={`Step ${idx + 1}: ${st.invariantBadge}`}
+                  className={`flex-1 h-2 rounded-full transition-all cursor-pointer ${segColor} ${
+                    isCurrent
+                      ? 'opacity-100 ring-2 ring-white/80 scale-y-125'
+                      : idx < safeStepIdx
+                      ? 'opacity-65 hover:opacity-90'
+                      : 'opacity-25 hover:opacity-55'
+                  }`}
+                />
+              );
+            })}
+          </div>
+          <div className="flex items-center justify-between text-[10px] text-slate-500">
+            <span>Timeline: click any segment to inspect that step</span>
+            <div className="flex items-center gap-2.5">
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />Flaw</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan-500 inline-block" />Step</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />Valid</span>
+            </div>
+          </div>
         </div>
 
         {/* Consecutive Array Boxes with Pointers Above & Indices Below */}
