@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, XCircle, Play, Terminal, Binary, Cpu } from 'lucide-react';
+import { CheckCircle2, XCircle, Play, Terminal, Binary, Cpu, Copy, Check } from 'lucide-react';
 
 export interface WasmReportProp {
   compileTimeMs?: number;
@@ -40,6 +40,13 @@ export function TestRunnerPanel({
   executionEngine,
 }: TestRunnerPanelProps) {
   const [activeTab, setActiveTab] = useState<'invariants' | 'terminal' | 'wat' | 'memory'>('invariants');
+  const [copiedTab, setCopiedTab] = useState<string | null>(null);
+
+  const handleCopy = (tabKey: string, text: string) => {
+    navigator.clipboard?.writeText(text);
+    setCopiedTab(tabKey);
+    window.setTimeout(() => setCopiedTab(null), 1800);
+  };
 
   if (isExecuting) {
     return (
@@ -61,6 +68,15 @@ export function TestRunnerPanel({
   }
 
   const warningCount = wasmReport?.warnings?.length || 0;
+  const passPct = summary.total > 0 ? Math.round((summary.passed / summary.total) * 100) : 0;
+  const terminalText =
+    wasmReport?.terminalOutput ||
+    `$ clang -Wall -Wextra -std=c99 -pedantic solution.c -o solution.wasm\nTarget: wasm32-unknown-wasi (Linear Memory 64KB)\nCompilation clean.`;
+  const watText =
+    wasmReport?.watText || ';; Disassembled WASM 1.0 bytecode is generated upon compilation.';
+  const memoryText =
+    wasmReport?.memoryHex ||
+    ';; WebAssembly Linear Memory (Page 0: 64KB)\n;; Offset 0x1000 holds array/string buffers.';
 
   return (
     <div className="space-y-3 p-3 text-xs">
@@ -141,6 +157,31 @@ export function TestRunnerPanel({
         </div>
       </div>
 
+      {/* Pass-Rate Progress Bar */}
+      <div className="space-y-1">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="text-slate-400">
+            Suite Pass Rate: <strong className="text-slate-200">{summary.passed}</strong> passed,{' '}
+            <strong className={summary.failed > 0 ? 'text-rose-400' : 'text-slate-300'}>{summary.failed}</strong> failed
+          </span>
+          <span
+            className={`font-mono font-bold ${
+              passPct === 100 ? 'text-emerald-400' : passPct > 0 ? 'text-amber-400' : 'text-rose-400'
+            }`}
+          >
+            {passPct}%
+          </span>
+        </div>
+        <div className="h-1.5 w-full bg-[#1a1c20] rounded-full overflow-hidden border border-white/[.05]">
+          <div
+            className={`h-full rounded-full transition-all duration-500 ${
+              passPct === 100 ? 'bg-emerald-500' : passPct > 0 ? 'bg-amber-500' : 'bg-rose-500'
+            }`}
+            style={{ width: `${passPct}%` }}
+          />
+        </div>
+      </div>
+
       {/* Tab 1: Unit Invariants */}
       {activeTab === 'invariants' && (
         <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -200,22 +241,49 @@ export function TestRunnerPanel({
 
       {/* Tab 2: Clang Terminal */}
       {activeTab === 'terminal' && (
-        <div className="rounded-xl bg-[#0d0e10] border border-[#26282b] p-3 font-mono text-xs text-[#a0e4be] leading-relaxed max-h-60 overflow-y-auto whitespace-pre selection:bg-emerald-500/30">
-          {wasmReport?.terminalOutput || `$ clang -Wall -Wextra -std=c99 -pedantic solution.c -o solution.wasm\nTarget: wasm32-unknown-wasi (Linear Memory 64KB)\nCompilation clean.`}
+        <div className="relative rounded-xl bg-[#0d0e10] border border-[#26282b] p-3 font-mono text-xs text-[#a0e4be] leading-relaxed max-h-60 overflow-y-auto whitespace-pre selection:bg-emerald-500/30">
+          <button
+            type="button"
+            onClick={() => handleCopy('terminal', terminalText)}
+            className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded bg-[#1b1d21] hover:bg-[#25282e] border border-white/[.08] text-[10px] font-sans text-slate-300 transition"
+            title="Copy terminal output"
+          >
+            {copiedTab === 'terminal' ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+            <span>{copiedTab === 'terminal' ? 'Copied' : 'Copy'}</span>
+          </button>
+          {terminalText}
         </div>
       )}
 
       {/* Tab 3: WebAssembly (WAT) */}
       {activeTab === 'wat' && (
-        <div className="rounded-xl bg-[#0d0e10] border border-[#26282b] p-3 font-mono text-xs text-slate-300 leading-relaxed max-h-60 overflow-y-auto whitespace-pre selection:bg-emerald-500/30">
-          {wasmReport?.watText || ';; Disassembled WASM 1.0 bytecode is generated upon compilation.'}
+        <div className="relative rounded-xl bg-[#0d0e10] border border-[#26282b] p-3 font-mono text-xs text-slate-300 leading-relaxed max-h-60 overflow-y-auto whitespace-pre selection:bg-emerald-500/30">
+          <button
+            type="button"
+            onClick={() => handleCopy('wat', watText)}
+            className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded bg-[#1b1d21] hover:bg-[#25282e] border border-white/[.08] text-[10px] font-sans text-slate-300 transition"
+            title="Copy WAT disassembly"
+          >
+            {copiedTab === 'wat' ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+            <span>{copiedTab === 'wat' ? 'Copied' : 'Copy'}</span>
+          </button>
+          {watText}
         </div>
       )}
 
       {/* Tab 4: RAM / Memory Inspector */}
       {activeTab === 'memory' && (
-        <div className="rounded-xl bg-[#0d0e10] border border-[#26282b] p-3 font-mono text-xs text-[#80d9ac] leading-relaxed max-h-60 overflow-y-auto whitespace-pre selection:bg-emerald-500/30">
-          {wasmReport?.memoryHex || ';; WebAssembly Linear Memory (Page 0: 64KB)\n;; Offset 0x1000 holds array/string buffers.'}
+        <div className="relative rounded-xl bg-[#0d0e10] border border-[#26282b] p-3 font-mono text-xs text-[#80d9ac] leading-relaxed max-h-60 overflow-y-auto whitespace-pre selection:bg-emerald-500/30">
+          <button
+            type="button"
+            onClick={() => handleCopy('memory', memoryText)}
+            className="absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded bg-[#1b1d21] hover:bg-[#25282e] border border-white/[.08] text-[10px] font-sans text-slate-300 transition"
+            title="Copy memory hex dump"
+          >
+            {copiedTab === 'memory' ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+            <span>{copiedTab === 'memory' ? 'Copied' : 'Copy'}</span>
+          </button>
+          {memoryText}
         </div>
       )}
     </div>
