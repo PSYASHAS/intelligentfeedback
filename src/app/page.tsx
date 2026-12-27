@@ -337,6 +337,7 @@ export default function AssessmentStudio() {
         mode={mode}
         onModeChange={setMode}
         masteredCount={masteredIds.length}
+        masteredIds={masteredIds}
         totalLabs={ASSESSMENT_CHALLENGES.length}
       />
 

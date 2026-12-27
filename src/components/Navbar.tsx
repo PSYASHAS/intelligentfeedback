@@ -5,6 +5,8 @@ import {
   Brain,
   BookOpen,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   GraduationCap,
   Code2,
   Trophy,
@@ -28,6 +30,7 @@ interface NavbarProps {
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;
   masteredCount?: number;
+  masteredIds?: string[];
   totalLabs?: number;
 }
 
@@ -40,8 +43,12 @@ export function Navbar({
   mode,
   onModeChange,
   masteredCount = 0,
+  masteredIds = [],
   totalLabs = challenges.length,
 }: NavbarProps) {
+  const currentIdx = Math.max(0, challenges.findIndex((c) => c.id === currentChallengeId));
+  const hasPrev = currentIdx > 0;
+  const hasNext = currentIdx < challenges.length - 1;
   const [showTelemetry, setShowTelemetry] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -71,23 +78,45 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Challenge Selector */}
-        <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#202123] border border-white/[.08] text-[#9ea39e] shrink-0">
-          <BookOpen className="h-4 w-4 text-[#7cd9a7] shrink-0" />
-          <span className="hidden 2xl:block text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap">Lab Question</span>
-          <select 
-            value={currentChallengeId} 
-            onChange={(e) => onSelectChallenge(e.target.value)} 
-            className="max-w-[220px] xl:max-w-[260px] bg-transparent text-[#e5e7e3] text-xs font-medium outline-none cursor-pointer truncate"
+        {/* Challenge Selector with Prev / Next Navigation */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            disabled={!hasPrev}
+            onClick={() => hasPrev && onSelectChallenge(challenges[currentIdx - 1].id)}
+            className="p-2 rounded-xl bg-[#202123] hover:bg-[#2a2c30] disabled:opacity-35 disabled:cursor-not-allowed border border-white/[.08] text-[#c5c9c4] transition"
+            title="Previous lab"
+            aria-label="Previous lab"
           >
-            {challenges.map((c) => (
-              <option key={c.id} value={c.id} className="bg-[#1b1c1e] text-slate-100">
-                {c.title}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="h-3.5 w-3.5" />
-        </label>
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+          <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#202123] border border-white/[.08] text-[#9ea39e] shrink-0">
+            <BookOpen className="h-4 w-4 text-[#7cd9a7] shrink-0" />
+            <span className="hidden 2xl:block text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap">Lab Question</span>
+            <select 
+              value={currentChallengeId} 
+              onChange={(e) => onSelectChallenge(e.target.value)} 
+              className="max-w-[200px] xl:max-w-[245px] bg-transparent text-[#e5e7e3] text-xs font-medium outline-none cursor-pointer truncate"
+            >
+              {challenges.map((c) => (
+                <option key={c.id} value={c.id} className="bg-[#1b1c1e] text-slate-100">
+                  {masteredIds.includes(c.id) ? `✓ ${c.title}` : c.title}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="h-3.5 w-3.5" />
+          </label>
+          <button
+            type="button"
+            disabled={!hasNext}
+            onClick={() => hasNext && onSelectChallenge(challenges[currentIdx + 1].id)}
+            className="p-2 rounded-xl bg-[#202123] hover:bg-[#2a2c30] disabled:opacity-35 disabled:cursor-not-allowed border border-white/[.08] text-[#c5c9c4] transition"
+            title="Next lab"
+            aria-label="Next lab"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
 
         {/* View Mode Toggle */}
         <div className="flex items-center bg-[#202123] p-0.5 rounded-xl border border-white/[.08] gap-0.5 shrink-0 whitespace-nowrap">
