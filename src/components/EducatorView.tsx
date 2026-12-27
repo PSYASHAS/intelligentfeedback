@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { AssessmentChallenge, BloomLevel } from '@/lib/types';
 import { FormattedText } from './FormattedText';
 import {
@@ -16,6 +16,7 @@ import {
   Trophy,
   BarChart3,
   Download,
+  Search,
 } from 'lucide-react';
 
 interface EducatorViewProps {
@@ -108,6 +109,25 @@ export function EducatorView({
   const lowRiskCount = challenges.filter((c) => c.aiSolvability.score < 50).length;
   const masteredCount = challenges.filter((c) => masteredIds.includes(c.id)).length;
   const masteredPct = Math.round((masteredCount / totalLabs) * 100);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [bloomFilter, setBloomFilter] = useState<'all' | BloomLevel>('all');
+  const [riskFilter, setRiskFilter] = useState<'all' | 'low' | 'medium_plus'>('all');
+
+  const availableBlooms = Array.from(new Set(challenges.map((c) => c.bloomLevel)));
+  const filteredChallenges = challenges.filter((c) => {
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      c.title.toLowerCase().includes(q) ||
+      c.targetTopic.toLowerCase().includes(q) ||
+      c.flawExplanation.identifiedMistake.toLowerCase().includes(q);
+    const matchesBloom = bloomFilter === 'all' || c.bloomLevel === bloomFilter;
+    const matchesRisk =
+      riskFilter === 'all' ||
+      (riskFilter === 'low' ? c.aiSolvability.score < 50 : c.aiSolvability.score >= 50);
+    return matchesSearch && matchesBloom && matchesRisk;
+  });
 
   const downloadBlob = (content: string, mime: string, filename: string) => {
     const blob = new Blob([content], { type: mime });
@@ -429,6 +449,62 @@ export function EducatorView({
             </div>
           </div>
 
+          {/* Search & Filter Controls */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="relative flex-1 min-w-[200px] max-w-sm">
+              <Search className="h-3.5 w-3.5 text-[#6b706a] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search labs by title, topic, or flaw..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#151618] border border-white/[.08] text-xs text-[#e5e7e3] placeholder:text-[#6b706a] focus:outline-none focus:border-[#7cdda6]/50"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setBloomFilter('all')}
+                className={`px-2.5 py-1 rounded-full font-semibold border transition ${
+                  bloomFilter === 'all'
+                    ? 'bg-[#7cdda6]/15 border-[#7cdda6]/35 text-[#7cdda6]'
+                    : 'bg-[#202123] border-white/[.07] text-[#929691] hover:text-[#e5e7e3]'
+                }`}
+              >
+                All Bloom
+              </button>
+              {availableBlooms.map((bl) => {
+                const meta = BLOOM_META[bl];
+                return (
+                  <button
+                    key={bl}
+                    type="button"
+                    onClick={() => setBloomFilter(bl)}
+                    className={`px-2.5 py-1 rounded-full font-semibold border transition ${
+                      bloomFilter === bl
+                        ? `${meta.bg} ${meta.color}`
+                        : 'bg-[#202123] border-white/[.07] text-[#929691] hover:text-[#e5e7e3]'
+                    }`}
+                  >
+                    {meta.label}
+                  </button>
+                );
+              })}
+
+              <select
+                value={riskFilter}
+                onChange={(e) => setRiskFilter(e.target.value as 'all' | 'low' | 'medium_plus')}
+                className="ml-1 px-2.5 py-1 rounded-lg bg-[#202123] border border-white/[.08] text-[#d6d9d5] text-[11px] font-medium focus:outline-none cursor-pointer"
+                aria-label="Filter by AI-solvability risk"
+              >
+                <option value="all">All AI-Risk</option>
+                <option value="low">Low (&lt;50%)</option>
+                <option value="medium_plus">Medium+ (&ge;50%)</option>
+              </select>
+            </div>
+          </div>
+
           {/* Interactive 6-Lab Matrix Table */}
           <div className="overflow-x-auto rounded-xl">
             <table className="w-full text-[12.5px] border-collapse">
@@ -441,7 +517,25 @@ export function EducatorView({
                 </tr>
               </thead>
               <tbody>
-                {challenges.map((c) => {
+                {filteredChallenges.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-6 text-center text-[#929691] text-xs">
+                      No labs match your current filter.{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setBloomFilter('all');
+                          setRiskFilter('all');
+                        }}
+                        className="text-[#7cdda6] underline font-semibold ml-1"
+                      >
+                        Clear filters
+                      </button>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredChallenges.map((c) => {
                   const cBloom = BLOOM_META[c.bloomLevel];
                   const isActive = c.id === challenge.id;
                   const isMastered = masteredIds.includes(c.id);
@@ -497,7 +591,8 @@ export function EducatorView({
                       </td>
                     </tr>
                   );
-                })}
+                })
+                )}
               </tbody>
             </table>
           </div>
