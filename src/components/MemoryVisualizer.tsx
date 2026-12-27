@@ -66,6 +66,9 @@ export function MemoryVisualizer({
   const [isBuggy, setIsBuggy] = useState(initialIsBuggy);
   const [stepIdx, setStepIdx] = useState(initialStep);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [speed, setSpeed] = useState<0.5 | 1 | 2>(1);
+
+  const speedDelayMs = speed === 0.5 ? 2000 : speed === 2 ? 550 : 1100;
 
   // Reset when challenge changes
   useEffect(() => {
@@ -77,6 +80,9 @@ export function MemoryVisualizer({
 
   const trace = challengeDef.generateTrace(scenarioIdx, isBuggy);
   const totalSteps = trace.steps.length;
+  const flawCount = trace.steps.filter((s) => s.invariantType === 'violated').length;
+  const infoCount = trace.steps.filter((s) => s.invariantType === 'info').length;
+  const okCount = trace.steps.filter((s) => s.invariantType === 'ok').length;
   const safeStepIdx = Math.min(Math.max(0, stepIdx), totalSteps - 1);
   const currentStep = trace.steps[safeStepIdx] || trace.steps[0];
   const arrToRender = currentStep.currentArr || trace.arr;
@@ -94,9 +100,9 @@ export function MemoryVisualizer({
     }
     const timer = window.setTimeout(() => {
       setStepIdx((prev) => Math.min(totalSteps - 1, prev + 1));
-    }, 1100);
+    }, speedDelayMs);
     return () => window.clearTimeout(timer);
-  }, [isPlaying, safeStepIdx, totalSteps]);
+  }, [isPlaying, safeStepIdx, totalSteps, speedDelayMs]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -240,6 +246,23 @@ export function MemoryVisualizer({
               {isPlaying ? <Pause size={13} /> : <Play size={13} />}
               <span>{isPlaying ? 'Pause' : 'Auto-Play'}</span>
             </button>
+            <div className="flex items-center bg-[#0f1013] rounded-md border border-white/[.06] p-0.5 text-[10px] font-mono">
+              {([0.5, 1, 2] as const).map((sp) => (
+                <button
+                  key={sp}
+                  type="button"
+                  onClick={() => setSpeed(sp)}
+                  className={`px-1.5 py-0.5 rounded transition ${
+                    speed === sp
+                      ? 'bg-cyan-500/25 text-cyan-200 font-bold'
+                      : 'text-slate-500 hover:text-slate-200'
+                  }`}
+                  title={`Playback speed: ${sp}x`}
+                >
+                  {sp}x
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               onClick={() => {
@@ -321,9 +344,9 @@ export function MemoryVisualizer({
           <div className="flex items-center justify-between text-[10px] text-slate-500">
             <span>Timeline: click any segment to inspect that step</span>
             <div className="flex items-center gap-2.5">
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />Flaw</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan-500 inline-block" />Step</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />Valid</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />Flaw ({flawCount})</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-cyan-500 inline-block" />Step ({infoCount})</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />Valid ({okCount})</span>
             </div>
           </div>
         </div>
