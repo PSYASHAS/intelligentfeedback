@@ -9,7 +9,9 @@ import {
   ArrowRight,
   Brain,
   Cpu,
-  Download
+  Download,
+  Copy,
+  Check
 } from 'lucide-react';
 import { FormattedText } from './FormattedText';
 
@@ -33,6 +35,7 @@ export function IntelligentFeedback({
   onInspectVisualizer,
 }: IntelligentFeedbackProps) {
   const [activeTab, setActiveTab] = useState<'formative' | 'rubric'>('formative');
+  const [copiedReport, setCopiedReport] = useState(false);
 
   if (isLoading) {
     return (
@@ -60,8 +63,8 @@ export function IntelligentFeedback({
 
   const { formativeFeedback, overallScore, rubricBreakdown, masteryStage } = report;
 
-  const handleExportReport = () => {
-    const lines = [
+  const buildReportMarkdown = () =>
+    [
       `# Mistake-to-Mastery Assessment Report`,
       ``,
       `- **Challenge:** ${challengeTitle || 'Coding Lab'}`,
@@ -82,9 +85,18 @@ export function IntelligentFeedback({
       ...rubricBreakdown.map((r) => `- **${r.criterion}** (${r.score}/${r.maxScore}): ${r.comment}`),
       ``,
       studentCode ? `## Submitted Code\n\`\`\`${language || 'c'}\n${studentCode}\n\`\`\`` : '',
-    ].filter(Boolean);
+    ]
+      .filter(Boolean)
+      .join('\n');
 
-    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+  const handleCopyReport = () => {
+    navigator.clipboard?.writeText(buildReportMarkdown());
+    setCopiedReport(true);
+    window.setTimeout(() => setCopiedReport(false), 1800);
+  };
+
+  const handleExportReport = () => {
+    const blob = new Blob([buildReportMarkdown()], { type: 'text/markdown;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -113,15 +125,30 @@ export function IntelligentFeedback({
             )}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={handleExportReport}
-          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium transition shrink-0"
-          title="Download assessment report as Markdown"
-        >
-          <Download className="h-3.5 w-3.5 text-[#7cdda6]" />
-          <span>Export Report</span>
-        </button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={handleCopyReport}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium transition"
+            title="Copy Markdown assessment report to clipboard"
+          >
+            {copiedReport ? (
+              <Check className="h-3.5 w-3.5 text-emerald-400" />
+            ) : (
+              <Copy className="h-3.5 w-3.5 text-slate-300" />
+            )}
+            <span>{copiedReport ? 'Copied' : 'Copy'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportReport}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[11px] font-medium transition"
+            title="Download assessment report as Markdown"
+          >
+            <Download className="h-3.5 w-3.5 text-[#7cdda6]" />
+            <span>Export Report</span>
+          </button>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -209,17 +236,35 @@ export function IntelligentFeedback({
 
         {activeTab === 'rubric' && (
           <div className="space-y-2.5">
-            {rubricBreakdown.map((item, idx) => (
-              <div key={idx} className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-200 text-xs">{item.criterion}</span>
-                  <span className="font-mono font-bold text-indigo-400 text-xs">
-                    {item.score} / {item.maxScore}
-                  </span>
+            {rubricBreakdown.map((item, idx) => {
+              const pct = item.maxScore > 0 ? Math.round((item.score / item.maxScore) * 100) : 0;
+              const barColor =
+                pct >= 90 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500';
+              const textColor =
+                pct >= 90 ? 'text-emerald-400' : pct >= 50 ? 'text-amber-400' : 'text-rose-400';
+              return (
+                <div key={idx} className="p-3 bg-slate-950/70 border border-slate-800 rounded-xl space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-200 text-xs">{item.criterion}</span>
+                    <span className={`font-mono font-bold text-xs whitespace-nowrap ${textColor}`}>
+                      {item.score} / {item.maxScore} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full bg-slate-800/80 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  {item.citation && (
+                    <div className="text-[10px] font-mono text-indigo-300 bg-indigo-950/40 border border-indigo-500/20 rounded px-2 py-0.5 truncate" title={item.citation}>
+                      Evidence: {item.citation}
+                    </div>
+                  )}
+                  <p className="text-[11px] text-slate-400 leading-relaxed"><FormattedText text={item.comment} /></p>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed"><FormattedText text={item.comment} /></p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
