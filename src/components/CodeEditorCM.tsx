@@ -21,6 +21,7 @@ interface CodeEditorCMProps {
   code: string;
   onChange: (value: string) => void;
   language: ProgrammingLanguage;
+  fontSize?: number;
   onKeystroke: (key: string) => void;
   onPaste: (text: string) => void;
 }
@@ -69,7 +70,7 @@ const baseTheme = EditorView.theme({
   '.cm-activeLineGutter': { backgroundColor: 'rgba(255,255,255,0.025)' },
 });
 
-export function CodeEditorCM({ code, onChange, language, onKeystroke, onPaste }: CodeEditorCMProps) {
+export function CodeEditorCM({ code, onChange, language, fontSize = 12, onKeystroke, onPaste }: CodeEditorCMProps) {
   const handleChange = useCallback(
     (value: string) => {
       onChange(value);
@@ -77,10 +78,16 @@ export function CodeEditorCM({ code, onChange, language, onKeystroke, onPaste }:
     [onChange]
   );
 
+  const sizeTheme = EditorView.theme({
+    '&': { fontSize: `${fontSize}px` },
+    '.cm-scroller': { lineHeight: `${Math.round(fontSize * 1.6)}px` },
+  });
+
   const extensions = [
     getLanguageExtension(language),
     oneDark,
     baseTheme,
+    sizeTheme,
     closeBrackets(),
     keymap.of([indentWithTab]),
     EditorView.domEventHandlers({

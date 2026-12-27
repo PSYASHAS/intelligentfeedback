@@ -43,6 +43,10 @@ export function CodeEditor({
   onPaste,
 }: CodeEditorProps) {
   const [copied, setCopied] = React.useState(false);
+  const [fontSize, setFontSize] = React.useState(12);
+  const lineCount = code ? code.split('\n').length : 0;
+  const charCount = code.length;
+  const activeLangLabel = SUPPORTED_LANGUAGES.find((l) => l.id === language)?.shortName || language.toUpperCase();
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(code);
@@ -162,9 +166,40 @@ export function CodeEditor({
           code={code}
           onChange={onChange}
           language={language}
+          fontSize={fontSize}
           onKeystroke={onKeystroke}
           onPaste={onPaste}
         />
+      </div>
+
+      {/* Compact Editor Status Bar */}
+      <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-slate-950/90 border-t border-slate-800 text-[10.5px] font-mono text-slate-400">
+        <div className="flex items-center gap-3">
+          <span>{activeLangLabel}</span>
+          <span>{lineCount} lines</span>
+          <span>{charCount} chars</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setFontSize((s) => Math.max(10, s - 1))}
+            disabled={fontSize <= 10}
+            className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 transition font-sans font-semibold"
+            title="Decrease editor font size"
+          >
+            A−
+          </button>
+          <span className="w-8 text-center text-slate-300">{fontSize}px</span>
+          <button
+            type="button"
+            onClick={() => setFontSize((s) => Math.min(18, s + 1))}
+            disabled={fontSize >= 18}
+            className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 transition font-sans font-semibold"
+            title="Increase editor font size"
+          >
+            A+
+          </button>
+        </div>
       </div>
     </div>
   );
