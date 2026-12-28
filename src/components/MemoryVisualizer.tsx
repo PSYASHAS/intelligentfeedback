@@ -296,12 +296,26 @@ export function MemoryVisualizer({
         </div>
       </div>
 
-      {/* Main Array Visualizer Panel */}
+      {/* Main Memory Frame Visualizer Panel */}
       <div className="p-5 rounded-2xl bg-[#1a1b1d] border border-white/[.07] space-y-5">
         <div className="flex items-center justify-between flex-wrap gap-2 border-b border-white/[.06] pb-3">
           <div className="flex items-center gap-2">
             <span className="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 text-[11px] font-mono font-bold border border-cyan-500/30">
-              ARRAY VISUALIZER
+              {challengeDef.layout === 'stack'
+                ? 'STACK VISUALIZER'
+                : challengeDef.layout === 'circular_queue'
+                ? 'CIRCULAR QUEUE VISUALIZER'
+                : challengeDef.layout === 'linked_list'
+                ? 'LINKED LIST VISUALIZER'
+                : challengeDef.layout === 'stack_compare'
+                ? 'STACK VS ARRAY VISUALIZER'
+                : challengeDef.layout === 'hash_table'
+                ? 'HASH TABLE VISUALIZER'
+                : challengeDef.layout === 'matrix'
+                ? '2D MATRIX VISUALIZER'
+                : challengeDef.layout === 'bst'
+                ? 'BINARY SEARCH TREE VISUALIZER'
+                : 'ARRAY VISUALIZER'}
             </span>
             <span className="text-sm font-bold text-white font-mono">{challengeDef.fnName}</span>
           </div>
@@ -351,110 +365,519 @@ export function MemoryVisualizer({
           </div>
         </div>
 
-        {/* Consecutive Array Boxes with Pointers Above & Indices Below */}
-        <div className="py-3 overflow-x-auto flex justify-center">
-          <div className="inline-flex flex-col items-center space-y-1">
-            {/* Pointers Row */}
-            <div className="flex items-end justify-center">
-              {arrToRender.map((_, i) => {
-                const pointers: React.ReactNode[] = [];
-                if (currentStep.activeIdx === i) {
-                  pointers.push(
-                    <div key="i" className="flex flex-col items-center">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-black bg-cyan-400 text-black shadow">i</span>
-                      <span className="text-cyan-400 font-extrabold text-xs leading-none">▼</span>
-                    </div>
-                  );
-                }
-                if (currentStep.currentMaxIdx === i) {
-                  pointers.push(
-                    <div key="max" className="flex flex-col items-center">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-black bg-amber-400 text-black shadow">max</span>
-                      <span className="text-amber-400 font-extrabold text-xs leading-none">▼</span>
-                    </div>
-                  );
-                }
-                if (currentStep.activeLow === i) {
-                  pointers.push(
-                    <div key="left" className="flex flex-col items-center">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-black bg-cyan-400 text-black shadow">left</span>
-                      <span className="text-cyan-400 font-extrabold text-xs leading-none">▼</span>
-                    </div>
-                  );
-                }
-                if (currentStep.activeMid === i) {
-                  pointers.push(
-                    <div key="mid" className="flex flex-col items-center">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-black bg-purple-400 text-black shadow">mid</span>
-                      <span className="text-purple-400 font-extrabold text-xs leading-none">▼</span>
-                    </div>
-                  );
-                }
-                if (currentStep.activeHigh === i) {
-                  pointers.push(
-                    <div key="right" className="flex flex-col items-center">
-                      <span className="px-2 py-0.5 rounded text-[11px] font-black bg-violet-400 text-black shadow">right</span>
-                      <span className="text-violet-400 font-extrabold text-xs leading-none">▼</span>
-                    </div>
-                  );
-                }
-                return (
-                  <div key={i} className="w-20 sm:w-24 flex items-end justify-center gap-1 min-h-[2.4rem] pb-0.5">
-                    {pointers}
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Consecutive Boxes */}
-            <div className="inline-flex rounded-xl overflow-hidden border-2 border-slate-600 bg-[#15171c] shadow-2xl">
-              {arrToRender.map((val, i) => {
-                const isActive = currentStep.activeIdx === i;
-                const isMax = currentStep.currentMaxIdx === i;
-                const isMid = currentStep.activeMid === i;
-
-                let cellBg = 'bg-[#1c1f26] text-white';
-                if (isActive && isMax) {
-                  cellBg = 'bg-gradient-to-br from-[#0c4a6e] to-[#78350f] text-white ring-2 ring-inset ring-cyan-300';
-                } else if (isActive) {
-                  cellBg = 'bg-[#0c4a6e] text-cyan-100 ring-2 ring-inset ring-cyan-400';
-                } else if (isMax) {
-                  cellBg = 'bg-[#78350f] text-amber-100 ring-2 ring-inset ring-amber-400';
-                } else if (isMid) {
-                  cellBg = 'bg-[#4c1d95] text-purple-100 ring-2 ring-inset ring-purple-400';
-                }
-
-                return (
-                  <div
-                    key={i}
-                    className={`w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center border-r-2 last:border-r-0 border-slate-600 transition-all duration-200 ${cellBg}`}
-                  >
-                    <span className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">{String(val)}</span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Indices Row */}
-            <div className="flex items-center justify-center pt-1">
-              {arrToRender.map((_, i) => {
-                const isHighlighted =
-                  currentStep.activeIdx === i || currentStep.currentMaxIdx === i || currentStep.activeMid === i;
-                return (
-                  <div key={i} className="w-20 sm:w-24 text-center">
-                    <span
-                      className={`text-xs sm:text-sm font-bold font-mono ${
-                        isHighlighted ? 'text-cyan-300' : 'text-slate-400'
+        {/* Data Structure Specific Visual Stage */}
+        {challengeDef.layout === 'stack' ? (
+          <div className="py-3 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            {/* Operations Stream */}
+            <div className="flex flex-col items-center space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Operations Input (<code className="text-cyan-300">ops[]</code>: ≥0 Push, -1 Pop)
+              </span>
+              <div className="inline-flex rounded-xl overflow-hidden border border-slate-600 bg-[#15171c]">
+                {arrToRender.map((op, i) => {
+                  const isCurrOp = currentStep.activeIdx === i;
+                  return (
+                    <div
+                      key={i}
+                      className={`px-3.5 py-2.5 border-r last:border-r-0 border-slate-700 text-center font-mono text-xs font-bold transition-all ${
+                        isCurrOp ? 'bg-cyan-500/25 text-cyan-200 ring-2 ring-inset ring-cyan-400' : 'text-slate-300'
                       }`}
                     >
-                      [{i}]
-                    </span>
+                      <div>{String(op) === '-1' ? 'POP' : `${op}`}</div>
+                      <div className="text-[10px] text-slate-500">[{i}]</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Vertical LIFO Stack Frame */}
+            <div className="flex flex-col items-center space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                LIFO Stack Memory (<code className="text-emerald-300">stack[]</code>)
+              </span>
+              <div className="flex flex-col-reverse gap-1.5 p-3 rounded-xl border-2 border-t-0 border-slate-500 bg-[#121418] min-w-[240px]">
+                {(currentStep.stackArr || ['_', '_', '_', '_']).map((val, idx) => {
+                  const isTop = currentStep.stackTop === idx;
+                  const isEmptySlot = val === '_' || val === '0';
+                  return (
+                    <div
+                      key={idx}
+                      className={`flex items-center justify-between px-4 py-2 rounded-lg border font-mono text-sm font-bold transition-all ${
+                        isTop && currentStep.invariantType === 'violated'
+                          ? 'bg-rose-950/60 border-rose-500 text-rose-200 ring-2 ring-rose-500'
+                          : isTop
+                          ? 'bg-emerald-950/60 border-emerald-400 text-emerald-100 ring-2 ring-emerald-400'
+                          : 'bg-[#1c1f26] border-slate-700 text-slate-200'
+                      }`}
+                    >
+                      <span className="text-xs text-slate-400">[{idx}]</span>
+                      <span className={`text-base ${isEmptySlot ? 'text-slate-600' : 'text-white'}`}>{String(val)}</span>
+                      <span className="w-16 text-right text-[10px]">
+                        {isTop ? (
+                          <span className="px-1.5 py-0.5 rounded bg-amber-400 text-black font-black">◄ TOP</span>
+                        ) : null}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="text-xs font-mono text-slate-300">
+                top = <strong className={currentStep.stackTop !== undefined && currentStep.stackTop < 0 ? 'text-amber-300' : 'text-cyan-300'}>{currentStep.stackTop ?? -1}</strong>
+                {currentStep.stackTop === -1 && <span className="ml-2 text-emerald-400">(EMPTY SENTINEL)</span>}
+                {currentStep.stackTop !== undefined && currentStep.stackTop < -1 && <span className="ml-2 text-rose-400 font-bold">(UNDERFLOW!)</span>}
+              </div>
+            </div>
+          </div>
+        ) : challengeDef.layout === 'circular_queue' ? (
+          <div className="py-3 space-y-5 flex flex-col items-center">
+            {/* Operations Strip */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <span className="text-[11px] font-bold text-slate-400 mr-1">ops[]:</span>
+              {arrToRender.map((op, i) => (
+                <span
+                  key={i}
+                  className={`px-2 py-1 rounded-md font-mono text-xs font-bold border ${
+                    currentStep.activeIdx === i
+                      ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200 ring-1 ring-cyan-400'
+                      : 'bg-[#15171c] border-slate-700 text-slate-400'
+                  }`}
+                >
+                  {String(op) === '-1' ? 'DEQ' : op}
+                </span>
+              ))}
+            </div>
+
+            {/* 4-Slot Ring Buffer */}
+            <div className="flex flex-col items-center space-y-1.5">
+              <div className="flex items-end justify-center">
+                {(currentStep.queueArr || ['_', '_', '_', '_']).map((_, i) => {
+                  const badges: React.ReactNode[] = [];
+                  if (currentStep.queueFront === i) {
+                    badges.push(
+                      <div key="f" className="flex flex-col items-center">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-black bg-cyan-400 text-black">front</span>
+                        <span className="text-cyan-400 font-extrabold text-xs leading-none">▼</span>
+                      </div>
+                    );
+                  }
+                  if (currentStep.queueRear === i) {
+                    badges.push(
+                      <div key="r" className="flex flex-col items-center">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-black bg-amber-400 text-black">rear</span>
+                        <span className="text-amber-400 font-extrabold text-xs leading-none">▼</span>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={i} className="w-24 flex items-end justify-center gap-1 min-h-[2.2rem]">
+                      {badges}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="inline-flex rounded-xl overflow-hidden border-2 border-slate-600 bg-[#15171c] shadow-2xl">
+                {(currentStep.queueArr || ['_', '_', '_', '_']).map((val, i) => {
+                  const isF = currentStep.queueFront === i;
+                  const isR = currentStep.queueRear === i;
+                  return (
+                    <div
+                      key={i}
+                      className={`w-24 h-20 flex flex-col items-center justify-center border-r-2 last:border-r-0 border-slate-600 transition-all ${
+                        isF && isR
+                          ? 'bg-gradient-to-br from-[#0c4a6e] to-[#78350f] text-white'
+                          : isF
+                          ? 'bg-[#0c4a6e] text-cyan-100'
+                          : isR
+                          ? 'bg-[#78350f]/70 text-amber-100'
+                          : 'bg-[#1c1f26] text-slate-200'
+                      }`}
+                    >
+                      <span className="text-2xl font-extrabold font-mono">{String(val)}</span>
+                      <span className="text-[10px] font-mono text-slate-400 mt-0.5">[{i}]</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="text-xs font-mono text-slate-400 flex items-center gap-3 pt-1">
+                <span>Wrap rule: <code className="text-emerald-300">(idx + 1) % 4</code></span>
+                <span>•</span>
+                <span>Active Count: <strong className="text-cyan-300">{currentStep.queueCount ?? 0} / 4</strong></span>
+                {currentStep.queueRear !== undefined && currentStep.queueRear >= 4 && (
+                  <span className="text-rose-400 font-bold">• rear = {currentStep.queueRear} (OUT OF RING!)</span>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : challengeDef.layout === 'linked_list' ? (
+          <div className="py-4 overflow-x-auto flex flex-col items-center justify-center space-y-3">
+            {!currentStep.listNodes || currentStep.listNodes.length === 0 ? (
+              <div className="px-6 py-4 rounded-xl border-2 border-dashed border-rose-500/50 bg-rose-950/20 font-mono text-sm text-rose-200">
+                head = <strong>NULL</strong> (Empty List — 0 Nodes)
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-2 flex-wrap justify-center">
+                {currentStep.listNodes.map((node, i) => {
+                  const isCurr = currentStep.currNodeIdx === i;
+                  const isSkipped = Boolean(node.skipped);
+                  return (
+                    <React.Fragment key={i}>
+                      <div className="flex flex-col items-center space-y-1">
+                        <div className="min-h-[2rem] flex items-end gap-1">
+                          {i === 0 && (
+                            <span className="px-2 py-0.5 rounded text-[10px] font-black bg-emerald-400 text-black">head</span>
+                          )}
+                          {isCurr && (
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-black ${isSkipped ? 'bg-rose-500 text-white animate-pulse' : 'bg-cyan-400 text-black'}`}>
+                              curr ▼
+                            </span>
+                          )}
+                        </div>
+                        <div
+                          className={`flex rounded-xl overflow-hidden border-2 font-mono shadow-xl transition-all ${
+                            isSkipped
+                              ? 'border-rose-500 ring-2 ring-rose-500/60 bg-rose-950/40'
+                              : isCurr
+                              ? 'border-cyan-400 ring-2 ring-cyan-400/50 bg-[#0c4a6e]/40'
+                              : 'border-slate-600 bg-[#1c1f26]'
+                          }`}
+                        >
+                          <div className="px-4 py-3 border-r border-slate-600 text-center">
+                            <div className="text-[10px] text-slate-400">val</div>
+                            <div className="text-xl font-extrabold text-white">{node.val}</div>
+                          </div>
+                          <div className="px-3 py-3 bg-[#14161a] text-center flex flex-col justify-center">
+                            <div className="text-[10px] text-slate-400">next</div>
+                            <div className={`text-xs font-bold ${node.nextAddr === 'NULL' ? 'text-amber-300' : 'text-cyan-300'}`}>
+                              {node.nextAddr}
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-[10px] font-mono text-slate-500">
+                          {node.addr} {isSkipped && <span className="text-rose-400 font-bold">(SKIPPED!)</span>}
+                        </span>
+                      </div>
+                      <span className="text-cyan-400 font-bold text-lg px-1">──▶</span>
+                    </React.Fragment>
+                  );
+                })}
+                <div className="px-3 py-2 rounded-lg bg-[#15171c] border border-slate-700 font-mono text-xs font-bold text-amber-300">
+                  NULL
+                </div>
+              </div>
+            )}
+          </div>
+        ) : challengeDef.layout === 'stack_compare' ? (
+          <div className="py-3 grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+            <div className="p-3 rounded-xl bg-[#15171c] border border-slate-700 text-center space-y-2">
+              <div className="text-[10px] font-bold uppercase text-slate-400">1. Input Array (arr[])</div>
+              <div className="flex justify-center gap-1 font-mono">
+                {arrToRender.map((v, i) => (
+                  <span key={i} className="px-2.5 py-1.5 rounded bg-[#1c1f26] border border-slate-600 text-white font-bold text-sm">{String(v)}</span>
+                ))}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#15171c] border border-cyan-500/40 text-center space-y-2">
+              <div className="text-[10px] font-bold uppercase text-cyan-300">2. LIFO Stack (top = {currentStep.stackTop ?? -1})</div>
+              <div className="flex justify-center gap-1 font-mono flex-wrap">
+                {(currentStep.stackArr || []).map((v, i) => (
+                  <span
+                    key={i}
+                    className={`px-2.5 py-1.5 rounded border font-bold text-sm ${
+                      currentStep.stackTop === i
+                        ? currentStep.invariantType === 'violated'
+                          ? 'bg-rose-500/30 border-rose-400 text-rose-200'
+                          : 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
+                        : 'bg-[#1c1f26] border-slate-600 text-slate-300'
+                    }`}
+                  >
+                    {String(v)}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="p-3 rounded-xl bg-[#15171c] border border-emerald-500/40 text-center space-y-2">
+              <div className="text-[10px] font-bold uppercase text-emerald-300">3. Output Buffer (result[])</div>
+              <div className="flex justify-center gap-1 font-mono">
+                {(currentStep.auxResultArr || []).map((v, i) => (
+                  <span
+                    key={i}
+                    className={`px-2.5 py-1.5 rounded border font-bold text-sm ${
+                      currentStep.activeIdx === i
+                        ? 'bg-amber-500/25 border-amber-400 text-amber-200'
+                        : 'bg-[#1c1f26] border-slate-600 text-white'
+                    }`}
+                  >
+                    {String(v)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : challengeDef.layout === 'hash_table' ? (
+          <div className="py-3 space-y-4 flex flex-col items-center">
+            <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
+              <span className="text-slate-400">Input Keys:</span>
+              {arrToRender.map((k, i) => (
+                <span
+                  key={i}
+                  className={`px-2.5 py-1 rounded-md border font-bold ${
+                    currentStep.activeIdx === i
+                      ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200'
+                      : 'bg-[#15171c] border-slate-700 text-slate-300'
+                  }`}
+                >
+                  {String(k)} <span className="text-[10px] text-slate-400">(%8={Number(k) % 8})</span>
+                </span>
+              ))}
+            </div>
+            <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 w-full max-w-2xl">
+              {(currentStep.hashBuckets || new Array(8).fill(-1)).map((val, idx) => {
+                const isActive = currentStep.hashActiveBucket === idx;
+                const isProbeStart = currentStep.hashProbeFrom === idx;
+                const isEmpty = val === -1;
+                return (
+                  <div
+                    key={idx}
+                    className={`p-2.5 rounded-xl border-2 text-center font-mono transition-all ${
+                      isActive && currentStep.invariantType === 'violated'
+                        ? 'bg-rose-950/60 border-rose-500 ring-2 ring-rose-500 text-rose-100'
+                        : isActive
+                        ? 'bg-emerald-950/50 border-emerald-400 ring-2 ring-emerald-400 text-emerald-100'
+                        : isProbeStart
+                        ? 'bg-amber-950/40 border-amber-400 text-amber-200'
+                        : 'bg-[#1c1f26] border-slate-700 text-slate-200'
+                    }`}
+                  >
+                    <div className="text-[10px] text-slate-400">Bucket [{idx}]</div>
+                    <div className={`text-lg font-extrabold mt-0.5 ${isEmpty ? 'text-slate-600' : 'text-white'}`}>
+                      {isEmpty ? 'EMPTY' : String(val)}
+                    </div>
+                    {isProbeStart && <div className="text-[9px] text-amber-300 font-bold mt-0.5">COLLISION</div>}
                   </div>
                 );
               })}
             </div>
           </div>
-        </div>
+        ) : challengeDef.layout === 'matrix' ? (
+          <div className="py-3 flex flex-col items-center space-y-3 overflow-x-auto">
+            {(() => {
+              const grid = currentStep.matrixGrid || [[1, 2, 3], [4, 5, 6]];
+              const numRows = grid.length;
+              const numCols = grid[0]?.length || 0;
+              const displayRows = currentStep.matrixOutOfBounds && (currentStep.matrixRow ?? 0) >= numRows
+                ? numRows + 1
+                : numRows;
+              return (
+                <div className="space-y-1.5 font-mono">
+                  <div className="flex items-center gap-1.5 pl-12">
+                    {Array.from({ length: numCols }).map((_, c) => (
+                      <div key={c} className="w-16 text-center text-[11px] font-bold text-slate-400">
+                        col [{c}]
+                      </div>
+                    ))}
+                  </div>
+                  {Array.from({ length: displayRows }).map((_, r) => {
+                    const isPhantomRow = r >= numRows;
+                    return (
+                      <div key={r} className="flex items-center gap-1.5">
+                        <div className={`w-10 text-right pr-1 text-[11px] font-bold ${isPhantomRow ? 'text-rose-400' : 'text-slate-400'}`}>
+                          r[{r}]
+                        </div>
+                        {Array.from({ length: numCols }).map((__, c) => {
+                          const isCurr = currentStep.matrixRow === r && currentStep.matrixCol === c;
+                          const oob = isPhantomRow || c >= numCols;
+                          const cellVal = !oob ? grid[r][c] : 'OOB!';
+                          return (
+                            <div
+                              key={c}
+                              className={`w-16 h-14 rounded-xl border-2 flex items-center justify-center text-base font-extrabold transition-all ${
+                                isCurr && oob
+                                  ? 'bg-rose-950/70 border-rose-500 ring-2 ring-rose-500 text-rose-200 animate-pulse'
+                                  : isCurr
+                                  ? 'bg-cyan-950/70 border-cyan-400 ring-2 ring-cyan-400 text-cyan-100'
+                                  : oob
+                                  ? 'bg-rose-950/20 border-dashed border-rose-500/40 text-rose-400 text-xs'
+                                  : 'bg-[#1c1f26] border-slate-600 text-white'
+                              }`}
+                            >
+                              {cellVal}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+          </div>
+        ) : challengeDef.layout === 'bst' ? (
+          <div className="py-3 flex flex-col items-center space-y-3 overflow-x-auto">
+            {!currentStep.bstNodes || currentStep.bstNodes.length === 0 ? (
+              <div className="px-6 py-4 rounded-xl border-2 border-dashed border-rose-500/50 bg-rose-950/20 font-mono text-sm text-rose-200">
+                root = <strong>NULL</strong> (Empty BST — target = {currentStep.bstTarget ?? 10})
+              </div>
+            ) : (
+              <div className="relative w-full max-w-[540px] h-[240px] bg-[#15171c] rounded-2xl border border-slate-700/80 p-3">
+                <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 540 240">
+                  {(currentStep.bstEdges || []).map((edge, idx) => {
+                    const from = currentStep.bstNodes!.find(n => n.val === edge.fromVal);
+                    const to = currentStep.bstNodes!.find(n => n.val === edge.toVal);
+                    if (!from || !to) return null;
+                    const x1 = 42 + from.col * 76;
+                    const y1 = 42 + from.row * 78;
+                    const x2 = 42 + to.col * 76;
+                    const y2 = 42 + to.row * 78;
+                    return (
+                      <line
+                        key={idx}
+                        x1={x1}
+                        y1={y1}
+                        x2={x2}
+                        y2={y2}
+                        stroke={to.state === 'active' || to.state === 'visited' ? '#22d3ee' : '#475569'}
+                        strokeWidth={to.state === 'active' || to.state === 'visited' ? '2.5' : '1.5'}
+                      />
+                    );
+                  })}
+                </svg>
+                {currentStep.bstNodes.map((node) => {
+                  const leftPx = 42 + node.col * 76;
+                  const topPx = 42 + node.row * 78;
+                  return (
+                    <div
+                      key={node.val}
+                      style={{ left: `${leftPx}px`, top: `${topPx}px` }}
+                      className={`absolute -translate-x-1/2 -translate-y-1/2 w-11 h-11 rounded-full border-2 flex flex-col items-center justify-center font-mono text-sm font-extrabold transition-all shadow-lg ${
+                        node.state === 'active'
+                          ? 'bg-cyan-500 text-black border-white ring-4 ring-cyan-400/50 scale-110'
+                          : node.state === 'visited'
+                          ? 'bg-emerald-900/80 text-emerald-200 border-emerald-400'
+                          : 'bg-[#1f242d] text-slate-200 border-slate-500'
+                      }`}
+                    >
+                      {node.val}
+                    </div>
+                  );
+                })}
+                <div className="absolute bottom-2.5 right-3 text-[11px] font-mono px-2.5 py-1 rounded-lg bg-[#1c1f26] border border-slate-700 text-slate-300">
+                  target = <strong className="text-amber-300">{currentStep.bstTarget}</strong> • curr ={' '}
+                  <strong className={currentStep.bstCurrVal === 'NULL' && currentStep.invariantType === 'violated' ? 'text-rose-400' : 'text-cyan-300'}>
+                    {String(currentStep.bstCurrVal ?? 'NULL')}
+                  </strong>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Consecutive Array Boxes with Pointers Above & Indices Below */
+          <div className="py-3 overflow-x-auto flex justify-center">
+            <div className="inline-flex flex-col items-center space-y-1">
+              {/* Pointers Row */}
+              <div className="flex items-end justify-center">
+                {arrToRender.map((_, i) => {
+                  const pointers: React.ReactNode[] = [];
+                  if (currentStep.activeIdx === i) {
+                    pointers.push(
+                      <div key="i" className="flex flex-col items-center">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-black bg-cyan-400 text-black shadow">i</span>
+                        <span className="text-cyan-400 font-extrabold text-xs leading-none">▼</span>
+                      </div>
+                    );
+                  }
+                  if (currentStep.currentMaxIdx === i) {
+                    pointers.push(
+                      <div key="max" className="flex flex-col items-center">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-black bg-amber-400 text-black shadow">max</span>
+                        <span className="text-amber-400 font-extrabold text-xs leading-none">▼</span>
+                      </div>
+                    );
+                  }
+                  if (currentStep.activeLow === i) {
+                    pointers.push(
+                      <div key="left" className="flex flex-col items-center">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-black bg-cyan-400 text-black shadow">left</span>
+                        <span className="text-cyan-400 font-extrabold text-xs leading-none">▼</span>
+                      </div>
+                    );
+                  }
+                  if (currentStep.activeMid === i) {
+                    pointers.push(
+                      <div key="mid" className="flex flex-col items-center">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-black bg-purple-400 text-black shadow">mid</span>
+                        <span className="text-purple-400 font-extrabold text-xs leading-none">▼</span>
+                      </div>
+                    );
+                  }
+                  if (currentStep.activeHigh === i) {
+                    pointers.push(
+                      <div key="right" className="flex flex-col items-center">
+                        <span className="px-2 py-0.5 rounded text-[11px] font-black bg-violet-400 text-black shadow">right</span>
+                        <span className="text-violet-400 font-extrabold text-xs leading-none">▼</span>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={i} className="w-20 sm:w-24 flex items-end justify-center gap-1 min-h-[2.4rem] pb-0.5">
+                      {pointers}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Consecutive Boxes */}
+              <div className="inline-flex rounded-xl overflow-hidden border-2 border-slate-600 bg-[#15171c] shadow-2xl">
+                {arrToRender.map((val, i) => {
+                  const isActive = currentStep.activeIdx === i;
+                  const isMax = currentStep.currentMaxIdx === i;
+                  const isMid = currentStep.activeMid === i;
+
+                  let cellBg = 'bg-[#1c1f26] text-white';
+                  if (isActive && isMax) {
+                    cellBg = 'bg-gradient-to-br from-[#0c4a6e] to-[#78350f] text-white ring-2 ring-inset ring-cyan-300';
+                  } else if (isActive) {
+                    cellBg = 'bg-[#0c4a6e] text-cyan-100 ring-2 ring-inset ring-cyan-400';
+                  } else if (isMax) {
+                    cellBg = 'bg-[#78350f] text-amber-100 ring-2 ring-inset ring-amber-400';
+                  } else if (isMid) {
+                    cellBg = 'bg-[#4c1d95] text-purple-100 ring-2 ring-inset ring-purple-400';
+                  }
+
+                  return (
+                    <div
+                      key={i}
+                      className={`w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center border-r-2 last:border-r-0 border-slate-600 transition-all duration-200 ${cellBg}`}
+                    >
+                      <span className="text-2xl sm:text-3xl font-extrabold font-mono tracking-tight">{String(val)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Indices Row */}
+              <div className="flex items-center justify-center pt-1">
+                {arrToRender.map((_, i) => {
+                  const isHighlighted =
+                    currentStep.activeIdx === i || currentStep.currentMaxIdx === i || currentStep.activeMid === i;
+                  return (
+                    <div key={i} className="w-20 sm:w-24 text-center">
+                      <span
+                        className={`text-xs sm:text-sm font-bold font-mono ${
+                          isHighlighted ? 'text-cyan-300' : 'text-slate-400'
+                        }`}
+                      >
+                        [{i}]
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Code Line + Plain English Explanation */}
         <div className="p-4 rounded-xl bg-[#151618] border border-white/[.07] space-y-2">

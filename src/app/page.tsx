@@ -105,6 +105,7 @@ export default function AssessmentStudio() {
   const [isDefenseOpen, setIsDefenseOpen] = useState(false);
   const [resumeDefensePending, setResumeDefensePending] = useState(false);
   const [vizFlawStep, setVizFlawStep] = useState(0);
+  const [vizIsBuggy, setVizIsBuggy] = useState(true);
 
   // Telemetry Tracker instance & live snapshot for Navbar inspector
   const telemetryRef = useRef<TelemetryTracker>(new TelemetryTracker());
@@ -366,7 +367,7 @@ export default function AssessmentStudio() {
           <MemoryVisualizer
             challengeId={currentChallenge.id}
             initialStep={vizFlawStep}
-            initialIsBuggy={codeMode === 'buggy'}
+            initialIsBuggy={vizIsBuggy}
             onBackToStudio={() => setMode('student')}
           />
         ) : (
@@ -511,7 +512,8 @@ export default function AssessmentStudio() {
               testSummary={testSummary}
               onInspectVisualizer={() => {
                 const flawStep = VIZ_DATA[currentChallenge.id]?.flawStepIdx ?? 0;
-                setVizFlawStep(flawStep);
+                setVizIsBuggy(codeMode === 'buggy');
+                setVizFlawStep(codeMode === 'buggy' ? flawStep : 0);
                 setMode('visualizer');
               }}
             />
@@ -522,12 +524,11 @@ export default function AssessmentStudio() {
       </main>
 
       {/* Floating Resume Socratic Defense Pill */}
-      {resumeDefensePending && !isDefenseOpen && (
+      {resumeDefensePending && isDefenseOpen && (
         <button
           type="button"
           onClick={() => {
             setResumeDefensePending(false);
-            setIsDefenseOpen(true);
           }}
           className="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-2xl border border-emerald-400/40 animate-bounce"
         >
@@ -539,6 +540,7 @@ export default function AssessmentStudio() {
       {/* Socratic Defense Modal */}
       <SocraticDefenseModal
         isOpen={isDefenseOpen}
+        isSuspended={resumeDefensePending}
         onClose={() => {
           setIsDefenseOpen(false);
           setResumeDefensePending(false);
@@ -547,10 +549,10 @@ export default function AssessmentStudio() {
         studentCode={code}
         language={language}
         onDefenseComplete={handleDefenseComplete}
-        onInspectVisualizer={() => {
+        onInspectVisualizer={(target) => {
           const flawStep = VIZ_DATA[currentChallenge.id]?.flawStepIdx ?? 0;
-          setVizFlawStep(flawStep);
-          setIsDefenseOpen(false);
+          setVizIsBuggy(target ? target.isBuggy : codeMode === 'buggy');
+          setVizFlawStep(target ? target.stepIdx : flawStep);
           setResumeDefensePending(true);
           setMode('visualizer');
         }}

@@ -178,8 +178,10 @@ export class CWasmEngine {
           idStr += cleanCode[pos];
           pos++; col++;
         }
-        const keywords = ['int', 'char', 'void', 'return', 'if', 'else', 'for', 'while', 'const', 'break', 'continue', 'size_t'];
-        if (keywords.includes(idStr)) {
+        const keywords = ['int', 'char', 'void', 'return', 'if', 'else', 'for', 'while', 'const', 'break', 'continue', 'size_t', 'struct'];
+        if (idStr === 'NULL') {
+          tokens.push({ type: 'NUMBER', value: 0, line, col: startCol });
+        } else if (keywords.includes(idStr)) {
           tokens.push({ type: 'KEYWORD', value: idStr, line, col: startCol });
         } else {
           tokens.push({ type: 'IDENTIFIER', value: idStr, line, col: startCol });
@@ -188,7 +190,7 @@ export class CWasmEngine {
       }
 
       const twoChar = cleanCode.substring(pos, pos + 2);
-      if (['==', '!=', '<=', '>=', '&&', '||', '++', '--', '+=', '-='].includes(twoChar)) {
+      if (['==', '!=', '<=', '>=', '&&', '||', '++', '--', '+=', '-=', '->'].includes(twoChar)) {
         tokens.push({ type: 'OPERATOR', value: twoChar, line, col });
         pos += 2; col += 2;
         continue;
@@ -227,6 +229,19 @@ export class CWasmEngine {
     while (index < tokens.length) {
       const t = peek();
       if (!t) break;
+      if (t.type === 'KEYWORD' && t.value === 'struct' && peek(1)?.type === 'IDENTIFIER' && peek(2)?.value === '{') {
+        next(); // struct
+        next(); // name
+        next(); // {
+        let depth = 1;
+        while (index < tokens.length && depth > 0) {
+          const inner = next();
+          if (inner?.value === '{') depth++;
+          else if (inner?.value === '}') depth--;
+        }
+        if (peek()?.value === ';') next();
+        continue;
+      }
       if (t.type === 'KEYWORD' && ['int', 'void', 'char'].includes(t.value)) {
         const retType = next().value;
         const fnNameToken = expect('IDENTIFIER');
@@ -236,7 +251,11 @@ export class CWasmEngine {
         const params: Array<{ name: string; type: string; isPointer: boolean }> = [];
         while (peek() && !(peek()!.type === 'PUNCT' && peek()!.value === ')')) {
           if (peek()!.type === 'KEYWORD' && peek()!.value === 'const') next();
-          const pType = expect('KEYWORD').value;
+          let pType = expect('KEYWORD').value;
+          if (pType === 'struct') {
+            expect('IDENTIFIER');
+            pType = 'int';
+          }
           let isPtr = false;
           if (peek() && peek()!.type === 'PUNCT' && peek()!.value === '*') {
             next(); isPtr = true;
@@ -246,6 +265,11 @@ export class CWasmEngine {
           if (peek() && peek()!.type === 'PUNCT' && peek()!.value === '[') {
             next();
             expect('PUNCT', ']');
+            if (peek() && peek()!.type === 'PUNCT' && peek()!.value === '[') {
+              next();
+              if (peek() && peek()!.type === 'NUMBER') next();
+              expect('PUNCT', ']');
+            }
             isArray = true;
           }
           params.push({ name: pName, type: pType, isPointer: isPtr || isArray });
@@ -288,10 +312,21 @@ export class CWasmEngine {
                 expect('PUNCT', ')');
                 return { type: 'CallExpr', callee: idTok.value, args, line: idTok.line };
               }
+              if (peek() && peek()!.type === 'OPERATOR' && peek()!.value === '->') {
+                next();
+                const fieldTok = expect('IDENTIFIER');
+                return { type: 'ArrowExpr', ptr: idTok.value, field: fieldTok.value, line: idTok.line };
+              }
               if (peek() && peek()!.type === 'PUNCT' && peek()!.value === '[') {
                 next();
                 const indexExpr = parseExpression();
                 expect('PUNCT', ']');
+                if (peek() && peek()!.type === 'PUNCT' && peek()!.value === '[') {
+                  next();
+                  const colExpr = parseExpression();
+                  expect('PUNCT', ']');
+                  return { type: 'MatrixMemberExpr', array: idTok.value, row: indexExpr, col: colExpr, line: idTok.line };
+                }
                 return { type: 'MemberExpr', array: idTok.value, index: indexExpr, line: idTok.line };
               }
               return { type: 'Identifier', name: idTok.value, line: idTok.line };
@@ -302,7 +337,7 @@ export class CWasmEngine {
               expect('PUNCT', ')');
               return expr;
             }
-            if (tk.type === 'OPERATOR' && tk.value === '!') {
+            if ((tk.type === 'OPERATOR' || tk.type === 'PUNCT') && tk.value === '!') {
               next();
               return { type: 'UnaryExpr', op: '!', arg: parsePrimary(), line: tk.line };
             }
@@ -450,12 +485,30 @@ export class CWasmEngine {
               });
             }
 
+            if (
+              fnName === 'sumLinkedList' &&
+              test?.type === 'BinaryExpr' &&
+              test.op === '!=' &&
+              test.left?.type === 'ArrowExpr' &&
+              test.left?.field === 'next'
+            ) {
+              warnings.push({
+                line: whileTok.line,
+                col: whileTok.col,
+                code: '-Wskipped-tail-node',
+                message: "loop condition 'curr->next != NULL' skips the tail node and dereferences NULL when list is empty"
+              });
+            }
+
             const body = parseStatement();
             return { type: 'WhileStatement', test, body, line: whileTok.line };
           }
 
-          if (tk.type === 'KEYWORD' && ['int', 'char'].includes(tk.value)) {
+          if (tk.type === 'KEYWORD' && ['int', 'char', 'struct'].includes(tk.value)) {
             const typeTok = next();
+            if (typeTok.value === 'struct') {
+              expect('IDENTIFIER');
+            }
             let isPtr = false;
             if (peek() && peek()!.type === 'PUNCT' && peek()!.value === '*') {
               next(); isPtr = true;
@@ -474,6 +527,15 @@ export class CWasmEngine {
                 col: idTok.col,
                 code: '-Wmisconception-zero-max',
                 message: "variable 'max' initialized to 0; this logic will fail on arrays containing only negative numbers."
+              });
+            }
+
+            if ((fnName === 'stackFinalTop' || fnName === 'reverseWithStack') && idTok.value === 'top' && init?.type === 'Literal' && init.value === 0) {
+              warnings.push({
+                line: idTok.line,
+                col: idTok.col,
+                code: '-Wstack-top-zero',
+                message: "stack 'top' initialized to 0 instead of -1; verify pre/post-increment alignment to avoid off-by-one reads."
               });
             }
 
@@ -532,12 +594,14 @@ export class CWasmEngine {
     localVars.forEach((l: any, idx: number) => varMap.set(l.name, ast.params.length + idx));
 
     const typeSection = section(1, [
-      0x05,
+      0x07,
       0x60, 0x02, 0x7f, 0x7f, 0x01, 0x7f,
       0x60, 0x01, 0x7f, 0x01, 0x7f,
       0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x00,
       0x60, 0x01, 0x7f, 0x01, 0x7f,
-      0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x01, 0x7f
+      0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x01, 0x7f,
+      0x60, 0x04, 0x7f, 0x7f, 0x7f, 0x7f, 0x00,
+      0x60, 0x04, 0x7f, 0x7f, 0x7f, 0x7f, 0x01, 0x7f
     ]);
 
     const envModule = Array.from(new TextEncoder().encode("env"));
@@ -559,6 +623,8 @@ export class CWasmEngine {
     else if (ast.params.length === 1 && ast.retType === 'int') fnTypeIdx = 1;
     else if (ast.params.length === 3 && ast.retType === 'void') fnTypeIdx = 2;
     else if (ast.params.length === 3 && ast.retType === 'int') fnTypeIdx = 4;
+    else if (ast.params.length === 4 && ast.retType === 'void') fnTypeIdx = 5;
+    else if (ast.params.length === 4 && ast.retType === 'int') fnTypeIdx = 6;
 
     const funcSection = section(3, [0x01, fnTypeIdx]);
 
@@ -593,6 +659,43 @@ export class CWasmEngine {
         }
         byteCode.push(0x20, ...CWasmEngine.encodeU(idx));
         watLines.push(`    local.get $${expr.name}`);
+        return;
+      }
+      if (expr.type === 'ArrowExpr') {
+        const ptrIdx = varMap.get(expr.ptr);
+        if (ptrIdx === undefined) {
+          throw { line: expr.line, col: expr.col || 1, message: `use of undeclared identifier '${expr.ptr}'` };
+        }
+        byteCode.push(0x20, ...CWasmEngine.encodeU(ptrIdx));
+        byteCode.push(0x45); // i32.eqz
+        byteCode.push(0x04, 0x40); // if
+        byteCode.push(0x00); // unreachable (NULL pointer deref trap)
+        byteCode.push(0x0b); // end
+
+        const offset = (expr.field === 'next' || expr.field === 'left') ? 4 : expr.field === 'right' ? 8 : 0;
+        byteCode.push(0x20, ...CWasmEngine.encodeU(ptrIdx));
+        if (offset > 0) {
+          byteCode.push(0x41, ...CWasmEngine.encodeS(offset));
+          byteCode.push(0x6a);
+        }
+        byteCode.push(0x28, 0x02, 0x00);
+        watLines.push(`    local.get $${expr.ptr}\n    i32.load offset=${offset} ;; ->${expr.field}`);
+        return;
+      }
+      if (expr.type === 'MatrixMemberExpr') {
+        const arrIdx = varMap.get(expr.array);
+        if (arrIdx === undefined) {
+          throw { line: expr.line, col: expr.col || 1, message: `use of undeclared identifier '${expr.array}'` };
+        }
+        byteCode.push(0x20, ...CWasmEngine.encodeU(arrIdx));
+        emitExpr(expr.row);
+        byteCode.push(0x41, 0x04, 0x6c); // row * 4
+        emitExpr(expr.col);
+        byteCode.push(0x6a); // + col
+        byteCode.push(0x41, 0x02, 0x74); // * 4 bytes
+        byteCode.push(0x6a); // + base
+        byteCode.push(0x28, 0x02, 0x00);
+        watLines.push(`    i32.const 4\n    i32.mul\n    i32.add\n    i32.const 2\n    i32.shl\n    i32.add\n    i32.load`);
         return;
       }
       if (expr.type === 'MemberExpr') {
@@ -890,69 +993,201 @@ export class CWasmEngine {
       const expectedStr = tc.expectedOutput || tc.expected || '';
       let actual: any = null;
       let pass = false;
+      let runtimeErr: string | undefined;
 
-      if (challengeKey === 'find_max') {
-        const arrMatch = inputStr.match(/\{([^}]+)\}/);
-        const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [3, 7, 2, 9];
-        const ptr = 0x1000;
-        const intOffset = ptr / 4;
-        for (let i = 0; i < rawArr.length; i++) {
-          memoryBuffer[intOffset + i] = rawArr[i];
+      // Zero scratch pages between test cases so uninitialized reads are deterministic
+      memoryBuffer.fill(0, 0x0f00 / 4, 0x4000 / 4);
+
+      try {
+        if (challengeKey === 'find_max') {
+          const arrMatch = inputStr.match(/\{([^}]+)\}/);
+          const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [3, 7, 2, 9];
+          const ptr = 0x1000;
+          const intOffset = ptr / 4;
+          for (let i = 0; i < rawArr.length; i++) {
+            memoryBuffer[intOffset + i] = rawArr[i];
+          }
+          actual = compiledFn(ptr, rawArr.length);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'count_vowels') {
+          const strMatch = inputStr.match(/"([^"]*)"/);
+          const rawStr = strMatch ? strMatch[1] : (inputStr.includes('hello') ? 'hello' : 'Apple');
+          const ptr = 0x1000;
+          for (let i = 0; i < rawStr.length; i++) {
+            byteBuffer[ptr + i] = rawStr.charCodeAt(i);
+          }
+          byteBuffer[ptr + rawStr.length] = 0;
+          actual = compiledFn(ptr);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'even_sum') {
+          const arrMatch = inputStr.match(/\{([^}]+)\}/);
+          const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [2, 4, 6];
+          const ptr = 0x1000;
+          const intOffset = ptr / 4;
+          for (let i = 0; i < rawArr.length; i++) {
+            memoryBuffer[intOffset + i] = rawArr[i];
+          }
+          actual = compiledFn(ptr, rawArr.length);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'reverse_list') {
+          const arrMatch = inputStr.match(/\{([^}]+)\}/);
+          const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [1, 2, 3, 4];
+          const inPtr = 0x1000;
+          const outPtr = 0x2000;
+          for (let i = 0; i < rawArr.length; i++) {
+            memoryBuffer[inPtr / 4 + i] = rawArr[i];
+          }
+          compiledFn(inPtr, rawArr.length, outPtr);
+          const res: number[] = [];
+          for (let i = 0; i < rawArr.length; i++) {
+            res.push(memoryBuffer[outPtr / 4 + i]);
+          }
+          actual = '{' + res.join(', ') + '}';
+          pass = actual === expectedStr;
+        } else if (challengeKey === 'sum_digits') {
+          const nMatch = inputStr.match(/n\s*=\s*(-?\d+)/);
+          const nVal = nMatch ? parseInt(nMatch[1], 10) : parseInt(inputStr, 10) || 0;
+          actual = compiledFn(nVal);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'binary_search') {
+          const arrMatch = inputStr.match(/\{([^}]+)\}/);
+          const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [1, 3, 5, 7, 9];
+          const targetMatch = inputStr.match(/target\s*=\s*(-?\d+)/);
+          const targetVal = targetMatch ? parseInt(targetMatch[1], 10) : 5;
+          const ptr = 0x1000;
+          const intOffset = ptr / 4;
+          for (let i = 0; i < rawArr.length; i++) {
+            memoryBuffer[intOffset + i] = rawArr[i];
+          }
+          actual = compiledFn(ptr, rawArr.length, targetVal);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'stack_ops' || challengeKey === 'circular_queue') {
+          const arrMatch = inputStr.match(/\{([^}]+)\}/);
+          const rawOps = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [10, 20, -1];
+          const opsPtr = 0x1000;
+          const bufPtr = 0x2000;
+          for (let i = 0; i < rawOps.length; i++) {
+            memoryBuffer[opsPtr / 4 + i] = rawOps[i];
+          }
+          actual = compiledFn(opsPtr, rawOps.length, bufPtr);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'linked_list_sum') {
+          const listMatch = inputStr.match(/\[([^\]]+)\]/);
+          let headPtr = 0;
+          if (listMatch) {
+            const vals = listMatch[1]
+              .split('->')
+              .map(s => s.trim())
+              .filter(s => s !== 'NULL' && s.length > 0)
+              .map(s => parseInt(s, 10));
+            if (vals.length > 0) {
+              headPtr = 0x1000;
+              for (let i = 0; i < vals.length; i++) {
+                const nodeAddr = 0x1000 + i * 8;
+                const nextAddr = i + 1 < vals.length ? 0x1000 + (i + 1) * 8 : 0;
+                memoryBuffer[nodeAddr / 4] = vals[i];
+                memoryBuffer[nodeAddr / 4 + 1] = nextAddr;
+              }
+            }
+          }
+          actual = compiledFn(headPtr);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'reverse_with_stack') {
+          const arrMatch = inputStr.match(/\{([^}]+)\}/);
+          const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [1, 2, 3, 4];
+          const arrPtr = 0x1000;
+          const stkPtr = 0x2000;
+          const outPtr = 0x3000;
+          for (let i = 0; i < rawArr.length; i++) {
+            memoryBuffer[arrPtr / 4 + i] = rawArr[i];
+          }
+          compiledFn(arrPtr, rawArr.length, stkPtr, outPtr);
+          const res: number[] = [];
+          for (let i = 0; i < rawArr.length; i++) {
+            res.push(memoryBuffer[outPtr / 4 + i]);
+          }
+          actual = '{' + res.join(', ') + '}';
+          pass = actual === expectedStr;
+        } else if (challengeKey === 'hash_lookup') {
+          const arrMatch = inputStr.match(/\{([^}]+)\}/);
+          const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [5, 10, 12];
+          const targetMatch = inputStr.match(/target\s*=\s*(-?\d+)/);
+          const targetVal = targetMatch ? parseInt(targetMatch[1], 10) : 10;
+          const arrPtr = 0x1000;
+          const tablePtr = 0x2000;
+          for (let i = 0; i < rawArr.length; i++) {
+            memoryBuffer[arrPtr / 4 + i] = rawArr[i];
+          }
+          actual = compiledFn(arrPtr, rawArr.length, tablePtr, targetVal);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'matrix_sum') {
+          const matMatch = inputStr.match(/mat\s*=\s*(\[\[[\s\S]*?\]\])/);
+          const mat: number[][] = matMatch ? JSON.parse(matMatch[1]) : [[1, 2], [3, 4]];
+          const rows = mat.length;
+          const cols = mat[0]?.length || 0;
+          const ptr = 0x1000;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              memoryBuffer[ptr / 4 + r * 4 + c] = mat[r][c];
+            }
+          }
+          actual = compiledFn(ptr, rows, cols);
+          pass = String(actual) === expectedStr;
+        } else if (challengeKey === 'bst_search') {
+          const arrMatch = inputStr.match(/bst\s*=\s*\[([^\]]*)\]/);
+          const targetMatch = inputStr.match(/target\s*=\s*(-?\d+)/);
+          const targetVal = targetMatch ? parseInt(targetMatch[1], 10) : 10;
+          const vals = arrMatch && arrMatch[1].trim()
+            ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10))
+            : [];
+          let rootPtr = 0;
+          if (vals.length > 0) {
+            interface BstTemp { val: number; addr: number; left: number; right: number }
+            const nodes: BstTemp[] = [];
+            const allocNode = (v: number) => {
+              const addr = 0x1000 + nodes.length * 12;
+              const n: BstTemp = { val: v, addr, left: 0, right: 0 };
+              nodes.push(n);
+              return n;
+            };
+            const rootNode = allocNode(vals[0]);
+            rootPtr = rootNode.addr;
+            for (let i = 1; i < vals.length; i++) {
+              let cur = rootNode;
+              const v = vals[i];
+              while (true) {
+                if (v < cur.val) {
+                  if (cur.left === 0) {
+                    const child = allocNode(v);
+                    cur.left = child.addr;
+                    break;
+                  }
+                  cur = nodes.find(x => x.addr === cur.left)!;
+                } else {
+                  if (cur.right === 0) {
+                    const child = allocNode(v);
+                    cur.right = child.addr;
+                    break;
+                  }
+                  cur = nodes.find(x => x.addr === cur.right)!;
+                }
+              }
+            }
+            for (const n of nodes) {
+              memoryBuffer[n.addr / 4] = n.val;
+              memoryBuffer[n.addr / 4 + 1] = n.left;
+              memoryBuffer[n.addr / 4 + 2] = n.right;
+            }
+          }
+          actual = compiledFn(rootPtr, targetVal);
+          pass = String(actual) === expectedStr;
         }
-        actual = compiledFn(ptr, rawArr.length);
-        pass = String(actual) === expectedStr;
-      } else if (challengeKey === 'count_vowels') {
-        const strMatch = inputStr.match(/"([^"]*)"/);
-        const rawStr = strMatch ? strMatch[1] : (inputStr.includes('hello') ? 'hello' : 'Apple');
-        const ptr = 0x1000;
-        for (let i = 0; i < rawStr.length; i++) {
-          byteBuffer[ptr + i] = rawStr.charCodeAt(i);
-        }
-        byteBuffer[ptr + rawStr.length] = 0;
-        actual = compiledFn(ptr);
-        pass = String(actual) === expectedStr;
-      } else if (challengeKey === 'even_sum') {
-        const arrMatch = inputStr.match(/\{([^}]+)\}/);
-        const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [2, 4, 6];
-        const ptr = 0x1000;
-        const intOffset = ptr / 4;
-        for (let i = 0; i < rawArr.length; i++) {
-          memoryBuffer[intOffset + i] = rawArr[i];
-        }
-        actual = compiledFn(ptr, rawArr.length);
-        pass = String(actual) === expectedStr;
-      } else if (challengeKey === 'reverse_list') {
-        const arrMatch = inputStr.match(/\{([^}]+)\}/);
-        const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [1, 2, 3, 4];
-        const inPtr = 0x1000;
-        const outPtr = 0x2000;
-        for (let i = 0; i < rawArr.length; i++) {
-          memoryBuffer[inPtr / 4 + i] = rawArr[i];
-        }
-        compiledFn(inPtr, rawArr.length, outPtr);
-        const res: number[] = [];
-        for (let i = 0; i < rawArr.length; i++) {
-          res.push(memoryBuffer[outPtr / 4 + i]);
-        }
-        actual = '{' + res.join(', ') + '}';
-        pass = actual === expectedStr;
-      } else if (challengeKey === 'sum_digits') {
-        const nMatch = inputStr.match(/n\s*=\s*(-?\d+)/);
-        const nVal = nMatch ? parseInt(nMatch[1], 10) : parseInt(inputStr, 10) || 0;
-        actual = compiledFn(nVal);
-        pass = String(actual) === expectedStr;
-      } else if (challengeKey === 'binary_search') {
-        const arrMatch = inputStr.match(/\{([^}]+)\}/);
-        const rawArr = arrMatch ? arrMatch[1].split(',').map(s => parseInt(s.trim(), 10)) : [1, 3, 5, 7, 9];
-        const targetMatch = inputStr.match(/target\s*=\s*(-?\d+)/);
-        const targetVal = targetMatch ? parseInt(targetMatch[1], 10) : 5;
-        const ptr = 0x1000;
-        const intOffset = ptr / 4;
-        for (let i = 0; i < rawArr.length; i++) {
-          memoryBuffer[intOffset + i] = rawArr[i];
-        }
-        actual = compiledFn(ptr, rawArr.length, targetVal);
-        pass = String(actual) === expectedStr;
+      } catch (rtErr: any) {
+        actual = 'Runtime Error (NULL Dereference)';
+        pass = false;
+        runtimeErr = rtErr?.message?.includes('unreachable')
+          ? 'Segmentation fault: dereferenced NULL pointer (curr == NULL)'
+          : rtErr?.message || 'WebAssembly Runtime Trap';
       }
 
       results.push({
@@ -961,7 +1196,8 @@ export class CWasmEngine {
         input: inputStr,
         expected: expectedStr,
         actual: String(actual),
-        pass
+        pass,
+        error: runtimeErr
       });
     }
 

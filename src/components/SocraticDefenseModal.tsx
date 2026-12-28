@@ -20,16 +20,18 @@ import {
 
 interface SocraticDefenseModalProps {
   isOpen: boolean;
+  isSuspended?: boolean;
   onClose: () => void;
   challenge: AssessmentChallenge;
   studentCode: string;
   language: ProgrammingLanguage;
   onDefenseComplete: (finalScoreBonus: number) => void;
-  onInspectVisualizer?: () => void;
+  onInspectVisualizer?: (target?: { isBuggy: boolean; stepIdx: number }) => void;
 }
 
 export function SocraticDefenseModal({
   isOpen,
+  isSuspended = false,
   onClose,
   challenge,
   studentCode,
@@ -127,7 +129,7 @@ export function SocraticDefenseModal({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || isSuspended) return null;
 
   const currentQ = questions[currentIndex];
   const isCurrentEvaluated = Boolean(currentQ?.evaluation);
@@ -337,7 +339,7 @@ export function SocraticDefenseModal({
                   {onInspectVisualizer && (
                     <button
                       type="button"
-                      onClick={onInspectVisualizer}
+                      onClick={() => onInspectVisualizer()}
                       className="flex items-center gap-1 px-2.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold transition"
                     >
                       <Cpu className="h-3 w-3" />
@@ -378,6 +380,13 @@ export function SocraticDefenseModal({
                         reverse_list: ['size - 1 - i', 'mirror index', 'O(n) buffer', 'in-place O(1)'],
                         sum_digits: ['negative guard', 'modulo % 10', 'INT_MIN overflow', 'O(log10 n)'],
                         binary_search: ['left <= right', 'closed interval', 'overflow-safe mid', 'O(log n)'],
+                        stack_ops: ['top = -1', 'LIFO invariant', 'underflow guard', 'O(1) push/pop'],
+                        circular_queue: ['(rear + 1) % 4', 'false-full bug', 'count disambiguation', 'O(1) dequeue'],
+                        linked_list_sum: ['curr != NULL', 'tail node skipped', 'NULL dereference', 'cache locality'],
+                        reverse_with_stack: ['LIFO push/pop', 'top == size - 1', 'O(N) stack space', 'in-place O(1) swap'],
+                        hash_lookup: ['linear probing', '(idx + 1) % 8', 'collision overwrite', 'O(1) lookup'],
+                        matrix_sum: ['i < rows', 'j < cols', 'rectangular bounds', 'row-major cache'],
+                        bst_search: ['curr != NULL', 'else if branching', 'O(log N) balanced', 'skewed O(N)'],
                       };
                       const chips = chipMap[challenge.id] || ['invariant', 'edge cases', 'O(n) time', 'O(1) space'];
                       return chips.map((chip) => (
@@ -444,6 +453,8 @@ export function SocraticDefenseModal({
                         <span>
                           {currentQ.evaluation?.verifiedMastery
                             ? 'Verified Conceptual Mastery'
+                            : currentQ.evaluation?.isConfused
+                            ? 'Socratic Guidance Provided'
                             : 'Partial / Needs Clarification'}
                         </span>
                       </span>
@@ -451,10 +462,43 @@ export function SocraticDefenseModal({
                         {currentQ.evaluation?.confidenceScore}% Confidence
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-300">{currentQ.evaluation?.analysis}</p>
+                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                      <FormattedText text={currentQ.evaluation?.analysis || ''} />
+                    </p>
+
+                    {!currentQ.evaluation?.verifiedMastery && currentQ.evaluation?.visualizerHint && onInspectVisualizer && (
+                      <div className="pt-2 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onInspectVisualizer({
+                            isBuggy: currentQ.evaluation!.visualizerHint!.isBuggy,
+                            stepIdx: currentQ.evaluation!.visualizerHint!.stepIdx,
+                          })}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-[11px] shadow-md transition"
+                        >
+                          <Cpu className="h-3.5 w-3.5" />
+                          <span>Go to Corrected Step in Memory Visualizer ({currentQ.evaluation.visualizerHint.label})</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="flex justify-end pt-2">
+                  <div className="flex items-center justify-between pt-2 gap-2">
+                    {!currentQ.evaluation?.verifiedMastery ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const updated = [...questions];
+                          updated[currentIndex] = { ...currentQ, studentAnswer: undefined, evaluation: undefined };
+                          setQuestions(updated);
+                          setStudentAnswer('');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 font-semibold text-xs transition"
+                      >
+                        Try Answering Again
+                      </button>
+                    ) : <span />}
                     <button
                       onClick={handleNext}
                       className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition shadow-md"

@@ -99,13 +99,31 @@ export function Navbar({
             <select 
               value={currentChallengeId} 
               onChange={(e) => onSelectChallenge(e.target.value)} 
-              className="max-w-[200px] xl:max-w-[245px] bg-transparent text-[#e5e7e3] text-xs font-medium outline-none cursor-pointer truncate"
+              className="max-w-[210px] xl:max-w-[270px] bg-transparent text-[#e5e7e3] text-xs font-medium outline-none cursor-pointer truncate"
             >
-              {challenges.map((c) => (
-                <option key={c.id} value={c.id} className="bg-[#1b1c1e] text-slate-100">
-                  {masteredIds.includes(c.id) ? `✓ ${c.title}` : c.title}
-                </option>
-              ))}
+              {[
+                { label: 'Arrays, Strings & Basics', ids: ['find_max', 'count_vowels', 'even_sum', 'reverse_list', 'sum_digits', 'binary_search'] },
+                { label: 'Stack (LIFO)', match: (c: AssessmentChallenge) => c.dataStructure === 'stack' },
+                { label: 'Queue (FIFO)', match: (c: AssessmentChallenge) => c.dataStructure === 'queue' },
+                { label: 'Linked List', match: (c: AssessmentChallenge) => c.dataStructure === 'linked_list' },
+                { label: 'Hash Table', match: (c: AssessmentChallenge) => c.dataStructure === 'hash_table' },
+                { label: '2D Matrix', match: (c: AssessmentChallenge) => c.dataStructure === 'matrix' },
+                { label: 'Binary Search Tree', match: (c: AssessmentChallenge) => c.dataStructure === 'bst' },
+              ].map((group) => {
+                const items = challenges.filter((c) =>
+                  group.ids ? group.ids.includes(c.id) : group.match!(c)
+                );
+                if (items.length === 0) return null;
+                return (
+                  <optgroup key={group.label} label={group.label} className="bg-[#151618] text-[#7cdda6] font-bold">
+                    {items.map((c) => (
+                      <option key={c.id} value={c.id} className="bg-[#1b1c1e] text-slate-100 font-normal">
+                        {masteredIds.includes(c.id) ? `✓ ${c.title}` : c.title}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
             <ChevronDown className="h-3.5 w-3.5" />
           </label>

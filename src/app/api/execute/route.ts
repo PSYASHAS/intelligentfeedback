@@ -205,6 +205,125 @@ export async function POST(req: NextRequest) {
             actual = studentFn([10, 20, 30, 40], 4, 25);
             passed = actual === -1;
           }
+        } else if (challenge.id === 'stack_ops') {
+          const stk = new Array(8).fill(0);
+          if (tc.id === 'tc-stk-1') {
+            actual = studentFn([10, 20, -1], 3, stk);
+            passed = actual === 10;
+          } else if (tc.id === 'tc-stk-2') {
+            actual = studentFn([5, 12, 8], 3, stk);
+            passed = actual === 8;
+          } else if (tc.id === 'tc-stk-3') {
+            actual = studentFn([7, -1], 2, stk);
+            passed = actual === -1;
+          } else if (tc.id === 'tc-stk-4') {
+            actual = studentFn([-1, -1, 42], 3, stk);
+            passed = actual === 42;
+          }
+        } else if (challenge.id === 'circular_queue') {
+          const q = new Array(4).fill(0);
+          if (tc.id === 'tc-que-1') {
+            actual = studentFn([10, 20, -1], 3, q);
+            passed = actual === 20;
+          } else if (tc.id === 'tc-que-2') {
+            actual = studentFn([10, 20, 30, 40, -1, -1, -1, -1, 50], 9, q);
+            passed = actual === 50;
+          } else if (tc.id === 'tc-que-3') {
+            actual = studentFn([1, 2, 3, 4, -1, -1, 5, 6, -1, -1], 10, q);
+            passed = actual === 5;
+          } else if (tc.id === 'tc-que-4') {
+            actual = studentFn([-1, -1, 99], 3, q);
+            passed = actual === 99;
+          }
+        } else if (challenge.id === 'linked_list_sum') {
+          const buildList = (vals: number[]) => {
+            let head: { val: number; next: any } | null = null;
+            for (let i = vals.length - 1; i >= 0; i--) {
+              head = { val: vals[i], next: head };
+            }
+            return head;
+          };
+          if (tc.id === 'tc-ll-1') {
+            actual = studentFn(buildList([10, 20, 30]));
+            passed = actual === 60;
+          } else if (tc.id === 'tc-ll-2') {
+            actual = studentFn(buildList([5, 15]));
+            passed = actual === 20;
+          } else if (tc.id === 'tc-ll-3') {
+            actual = studentFn(buildList([42]));
+            passed = actual === 42;
+          } else if (tc.id === 'tc-ll-4') {
+            actual = studentFn(null);
+            passed = actual === 0;
+          }
+        } else if (challenge.id === 'reverse_with_stack') {
+          const resArr: number[] = [];
+          const stkArr: number[] = new Array(8).fill(0);
+          if (tc.id === 'tc-rstk-1') {
+            studentFn([1, 2, 3, 4], 4, stkArr, resArr);
+            passed = JSON.stringify(resArr) === JSON.stringify([4, 3, 2, 1]);
+            actual = `{${resArr.join(', ')}}`;
+          } else if (tc.id === 'tc-rstk-2') {
+            studentFn([10, 20, 30], 3, stkArr, resArr);
+            passed = JSON.stringify(resArr) === JSON.stringify([30, 20, 10]);
+            actual = `{${resArr.join(', ')}}`;
+          } else if (tc.id === 'tc-rstk-3') {
+            studentFn([100], 1, stkArr, resArr);
+            passed = JSON.stringify(resArr) === JSON.stringify([100]);
+            actual = `{${resArr.join(', ')}}`;
+          } else if (tc.id === 'tc-rstk-4') {
+            studentFn([5, 99], 2, stkArr, resArr);
+            passed = JSON.stringify(resArr) === JSON.stringify([99, 5]);
+            actual = `{${resArr.join(', ')}}`;
+          }
+        } else if (challenge.id === 'hash_lookup') {
+          const tbl = new Array(8).fill(-1);
+          if (tc.id === 'tc-hash-1') {
+            actual = studentFn([5, 10, 12], 3, tbl, 10);
+            passed = actual === 2;
+          } else if (tc.id === 'tc-hash-2') {
+            actual = studentFn([3, 11, 5], 3, tbl, 3);
+            passed = actual === 3;
+          } else if (tc.id === 'tc-hash-3') {
+            actual = studentFn([7, 15, 23], 3, tbl, 15);
+            passed = actual === 0;
+          } else if (tc.id === 'tc-hash-4') {
+            actual = studentFn([4, 12], 2, tbl, 20);
+            passed = actual === -1;
+          }
+        } else if (challenge.id === 'matrix_sum') {
+          if (tc.id === 'tc-mat-1') {
+            actual = studentFn([[1, 2], [3, 4]], 2, 2);
+            passed = actual === 10;
+          } else if (tc.id === 'tc-mat-2') {
+            actual = studentFn([[2, 2, 2], [1, 1, 1], [3, 3, 3]], 3, 3);
+            passed = actual === 18;
+          } else if (tc.id === 'tc-mat-3') {
+            actual = studentFn([[1, 2, 3], [4, 5, 6]], 2, 3);
+            passed = actual === 21;
+          } else if (tc.id === 'tc-mat-4') {
+            actual = studentFn([[10, 20], [30, 40], [50, 60]], 3, 2);
+            passed = actual === 210;
+          }
+        } else if (challenge.id === 'bst_search') {
+          const bstRoot = {
+            val: 15,
+            left: { val: 10, left: { val: 5, left: null, right: null }, right: { val: 12, left: null, right: null } },
+            right: { val: 25, left: { val: 20, left: null, right: null }, right: { val: 30, left: null, right: null } },
+          };
+          if (tc.id === 'tc-bst-1') {
+            actual = studentFn(bstRoot, 10);
+            passed = actual === 1;
+          } else if (tc.id === 'tc-bst-2') {
+            actual = studentFn(bstRoot, 25);
+            passed = actual === 1;
+          } else if (tc.id === 'tc-bst-3') {
+            actual = studentFn(bstRoot, 17);
+            passed = actual === 0;
+          } else if (tc.id === 'tc-bst-4') {
+            actual = studentFn(null, 10);
+            passed = actual === 0;
+          }
         }
 
         if (passed) passedCount++;

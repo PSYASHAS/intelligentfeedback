@@ -34,6 +34,8 @@ export type BloomLevel =
 
 export type MasteryStage = 'identified' | 'corrected' | 'practised' | 'mastered';
 
+export type DataStructureCategory = 'array' | 'string' | 'math' | 'stack' | 'queue' | 'linked_list' | 'hash_table' | 'matrix' | 'bst';
+
 export type AISolvabilityCategory = 
   | 'Low (<50%)' 
   | 'Medium (50–64%)' 
@@ -66,6 +68,7 @@ export interface AssessmentChallenge {
   id: string;
   title: string;
   targetTopic: string;
+  dataStructure?: DataStructureCategory;
   bloomLevel: BloomLevel;
   difficulty: string;
   aiSolvability: AISolvabilityMetadata;
@@ -146,5 +149,11 @@ export interface DefenseQuestion {
     verifiedMastery: boolean;
     confidenceScore: number;
     analysis: string;
+    isConfused?: boolean;
+    visualizerHint?: {
+      isBuggy: boolean;
+      stepIdx: number;
+      label: string;
+    };
   };
 }

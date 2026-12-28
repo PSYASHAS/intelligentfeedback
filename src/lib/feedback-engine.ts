@@ -50,6 +50,13 @@ interface CodeFeatures {
   usesStrictBinarySearch: boolean;
   hasWhilePositiveOnly: boolean;
   hasNegNormalize: boolean;
+  hasTopZeroInit: boolean;
+  hasModuloWrap: boolean;
+  usesTailNextLoop: boolean;
+  hasNullHeadGuard: boolean;
+  hasLinearProbing: boolean;
+  hasSwappedMatrixBounds: boolean;
+  usesUnsafeBstLoop: boolean;
 }
 
 export class IntelligentFeedbackEngine {
@@ -112,6 +119,13 @@ export class IntelligentFeedbackEngine {
     const usesStrictBinarySearch = /\b(?:while|for)\s*\(?\s*left\s*<\s*right\b/.test(cleanCode);
     const hasWhilePositiveOnly = /\b(?:while|for)\s*\(?\s*n\s*>\s*0\b/.test(cleanCode);
     const hasNegNormalize = /\bn\s*<\s*0\b/.test(cleanCode);
+    const hasTopZeroInit = /\btop\s*=\s*0\b/.test(cleanCode);
+    const hasModuloWrap = /%\s*4\b/.test(cleanCode);
+    const usesTailNextLoop = /\bcurr\s*(?:->|\.)\s*next\s*(?:!=|!==|is\s+not)\s*(?:NULL|nullptr|null|None)\b/.test(cleanCode);
+    const hasNullHeadGuard = /\bif\s*\(?\s*(?:!head|head\s*(?:==|===|is)\s*(?:NULL|nullptr|null|None))/.test(cleanCode);
+    const hasLinearProbing = /\(\s*\w+\s*\+\s*1\s*\)\s*%\s*8\b/.test(cleanCode);
+    const hasSwappedMatrixBounds = /for\s*\([^;]*\bi\b[^;]*<\s*cols\b|range\s*\(\s*cols\s*\)/.test(cleanCode);
+    const usesUnsafeBstLoop = /\bwhile\s*\(?\s*curr\s*(?:->|\.)\s*val\s*(?:!=|!==)/.test(cleanCode);
 
     return {
       lineCount: lines.length,
@@ -130,6 +144,13 @@ export class IntelligentFeedbackEngine {
       usesStrictBinarySearch,
       hasWhilePositiveOnly,
       hasNegNormalize,
+      hasTopZeroInit,
+      hasModuloWrap,
+      usesTailNextLoop,
+      hasNullHeadGuard,
+      hasLinearProbing,
+      hasSwappedMatrixBounds,
+      usesUnsafeBstLoop,
     };
   }
 
@@ -427,6 +448,34 @@ ${code}
       if (challenge.id === 'sum_digits' && features.hasWhilePositiveOnly && !features.hasNegNormalize) {
         reasons.push('Your loop condition `n > 0` is skipped whenever `n` is negative, returning `0` instead of summing its digits.');
         fixes.push('Normalize negative inputs before the loop (e.g., `if (n < 0) n = -n;`).');
+      }
+      if ((challenge.id === 'stack_ops' || challenge.id === 'reverse_with_stack') && features.hasTopZeroInit) {
+        reasons.push('Initializing `top = 0` with post-increment causes `top` to point to the *next free slot* instead of the last pushed element, leading to off-by-one reads (`stack[top]`) and underflow hazards.');
+        fixes.push('Initialize `top = -1`, increment *before* storing (`top++; stack[top] = val;`), guard pops with `top >= 0`, and check `top < 0` before peeking.');
+      }
+      if (challenge.id === 'circular_queue' && !features.hasModuloWrap) {
+        reasons.push('Your queue advances `rear` and `front` linearly without wrapping modulo `4`, causing the false-full bug once `rear` reaches capacity even after dequeues freed front slots.');
+        fixes.push('Maintain `count` (0..4) and wrap indices with `rear = (rear + 1) % 4` and `front = (front + 1) % 4`.');
+      }
+      if (challenge.id === 'linked_list_sum' && (features.usesTailNextLoop || !features.hasNullHeadGuard)) {
+        reasons.push(
+          features.usesTailNextLoop
+            ? 'Checking `curr->next != NULL` exits when `curr` reaches the last node, skipping the tail value completely and crashing if `head` is `NULL`.'
+            : 'Missing a `head == NULL` check or checking `curr->next` before validating `curr != NULL` triggers a NULL dereference on empty lists.'
+        );
+        fixes.push('Add `if (head == NULL) return 0;` and loop with `while (curr != NULL)` so every node including the tail is visited.');
+      }
+      if (challenge.id === 'hash_lookup' && !features.hasLinearProbing) {
+        reasons.push('Direct bucket assignment (`table[idx] = arr[i]`) overwrites earlier keys whenever two numbers hash to the same `key % 8` bucket (e.g., `3` and `11`).');
+        fixes.push('Use linear probing (`idx = (idx + 1) % 8`) during insertion until finding `-1`, and follow the matching probe chain during lookup.');
+      }
+      if (challenge.id === 'matrix_sum' && features.hasSwappedMatrixBounds) {
+        reasons.push('The outer loop checks `cols` and inner loop checks `rows` while indexing `mat[i][j]`, which passes square matrices (`rows == cols`) but fails or reads out of bounds on rectangular grids.');
+        fixes.push('Match the outer loop to `rows` (`i < rows`) and the inner loop to `cols` (`j < cols`).');
+      }
+      if (challenge.id === 'bst_search' && features.usesUnsafeBstLoop) {
+        reasons.push('Looping `while (curr->val != target)` dereferences `NULL` on absent keys or empty trees, and un-chained `if` statements advance `curr` twice in one iteration.');
+        fixes.push('Loop `while (curr != NULL)`, use `if (curr->val == target) return 1; else if (target < curr->val) ... else ...`, and return `0` after the loop.');
       }
       if (
         reasons.length === 0 &&

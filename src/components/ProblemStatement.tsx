@@ -47,6 +47,11 @@ export function ProblemStatement({ challenge }: ProblemStatementProps) {
           <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium">
             {challenge.difficulty}
           </span>
+          {challenge.dataStructure && (
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 font-semibold uppercase tracking-wide">
+              DS: {challenge.dataStructure.replace('_', ' ')}
+            </span>
+          )}
           <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-950/60 text-indigo-300 border border-indigo-500/30 font-medium">
             Topic: {challenge.targetTopic}
           </span>

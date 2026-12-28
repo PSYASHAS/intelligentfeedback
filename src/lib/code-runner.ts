@@ -8,6 +8,13 @@ const CHALLENGE_FN_MAP: Record<string, string> = {
   reverse_list: 'reverseArray',
   sum_digits: 'sumDigits',
   binary_search: 'binarySearch',
+  stack_ops: 'stackFinalTop',
+  circular_queue: 'circularQueueFront',
+  linked_list_sum: 'sumLinkedList',
+  reverse_with_stack: 'reverseWithStack',
+  hash_lookup: 'hashLookup',
+  matrix_sum: 'sumMatrix',
+  bst_search: 'bstSearch',
 };
 
 const PYTHON_FN_MAP: Record<string, string> = {
@@ -17,6 +24,13 @@ const PYTHON_FN_MAP: Record<string, string> = {
   reverse_list: 'reverseArray(arr, size, result)',
   sum_digits: 'sumDigits(n)',
   binary_search: 'binarySearch(arr, size, target)',
+  stack_ops: 'stackFinalTop(ops, size, stack)',
+  circular_queue: 'circularQueueFront(ops, size, queue)',
+  linked_list_sum: 'sumLinkedList(head)',
+  reverse_with_stack: 'reverseWithStack(arr, size, stack, result)',
+  hash_lookup: 'hashLookup(arr, size, table, target)',
+  matrix_sum: 'sumMatrix(mat, rows, cols)',
+  bst_search: 'bstSearch(root, target)',
 };
 
 function getTargetFnName(challengeId: string): string {
@@ -63,6 +77,34 @@ function replaceFunctionSignatures(code: string): string {
     .replace(
       /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:binarySearch|binary_search|BinarySearch)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
       'function binarySearch(arr, size, target) '
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:stackFinalTop|stack_final_top|StackFinalTop)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
+      'function stackFinalTop(ops, size, stack) '
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:circularQueueFront|circular_queue_front|CircularQueueFront)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
+      'function circularQueueFront(ops, size, queue) '
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:sumLinkedList|sum_linked_list|SumLinkedList)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
+      'function sumLinkedList(head) '
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:void|fn|func|fun|function)\s+(?:reverseWithStack|reverse_with_stack|ReverseWithStack)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
+      'function reverseWithStack(arr, size, stack, result) '
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:hashLookup|hash_lookup|HashLookup)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
+      'function hashLookup(arr, size, table, target) '
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:sumMatrix|sum_matrix|SumMatrix)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
+      'function sumMatrix(mat, rows, cols) '
+    )
+    .replace(
+      /(?:public\s+|private\s+|protected\s+)?(?:static\s+)?(?:pub\s+)?(?:export\s+)?(?:int|fn|func|fun|function)\s+(?:bstSearch|bst_search|BstSearch)\s*\([^)]*\)[^\{;\n]*(?=\{)/g,
+      'function bstSearch(root, target) '
     );
 }
 
@@ -178,7 +220,9 @@ function transpileCStyle(code: string, language: ProgrammingLanguage): string {
     .replace(/#include\s*".*?"/g, '')
     .replace(/using\s+namespace\s+\w+\s*;/g, '')
     .replace(/^\s*import\s+[^;]+;/gm, '')
-    .replace(/^\s*using\s+[^;]+;/gm, '');
+    .replace(/^\s*using\s+[^;]+;/gm, '')
+    .replace(/struct\s+(?:Node|TreeNode)\s*\{[\s\S]*?\}\s*;/g, '')
+    .replace(/public\s+static\s+class\s+(?:Node|TreeNode)\s*\{[\s\S]*?\}\s*\}/g, '');
 
   if (language === 'java') {
     const classRegex = /^\s*(?:public\s+|internal\s+)?class\s+\w+\s*\{/m;
@@ -188,6 +232,8 @@ function transpileCStyle(code: string, language: ProgrammingLanguage): string {
   }
 
   js = replaceFunctionSignatures(js)
+    .replace(/->/g, '.')
+    .replace(/\b(?:NULL|nullptr)\b/g, 'null')
     .replace(/std::tolower\s*\(/g, '__tolower(')
     .replace(/\btolower\s*\(/g, '__tolower(')
     .replace(/Character\.toLowerCase\s*\(/g, '__tolower(')
@@ -203,7 +249,7 @@ function transpileCStyle(code: string, language: ProgrammingLanguage): string {
     .replace(/\.length\s*\(\s*\)/g, '.length')
     .replace(/\.Length\b/g, '.length')
     .replace(/\bforeach\s*\(\s*(?:var|char|int|string|String)\s+(\w+)\s+in\s+([^)]+)\)/g, 'for (let $1 of $2)')
-    .replace(/\b(?:const\s+)?(?:std::)?(?:vector\s*<[^>]+>|string|String|int\[\]|size_t|int|char|float|double|long|boolean|bool|var)\s*&?\s+/g, 'let ');
+    .replace(/\b(?:const\s+)?(?:struct\s+(?:Node|TreeNode)\s*\*|(?:Node|TreeNode)\s*\*|(?:Node|TreeNode)\b|std::(?:vector\s*<[^>]+>|string)|vector\s*<[^>]+>|string|String|int\[\]\[\]|int\[\]|size_t|int|char|float|double|long|boolean|bool|var)\s*&?\s+/g, 'let ');
 
   return applyIntegerDivision(js);
 }
@@ -307,6 +353,8 @@ function transpilePhp(code: string): string {
 
 function transpilePythonExpr(expr: string): string {
   return expr
+    .replace(/\bis\s+not\s+None\b/g, '!== null')
+    .replace(/\bis\s+None\b/g, '=== null')
     .replace(/\bTrue\b/g, 'true')
     .replace(/\bFalse\b/g, 'false')
     .replace(/\bNone\b/g, 'null')
@@ -330,7 +378,7 @@ function transpilePython(code: string, challengeId: string): string {
   const rawLines = code.split('\n');
   const out: string[] = [];
   const indentStack: number[] = [0];
-  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result', 'n', 'target']);
+  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result', 'n', 'target', 'ops', 'stack', 'queue', 'head', 'table', 'mat', 'rows', 'cols', 'root']);
 
   for (const rawLine of rawLines) {
     const clean = stripLineComment(rawLine, '#').replace(/\s+$/, '');
@@ -425,7 +473,7 @@ function transpilePython(code: string, challengeId: string): string {
 function transpileRuby(code: string, challengeId: string): string {
   const rawLines = code.split('\n');
   const out: string[] = [];
-  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result', 'n', 'target']);
+  const declared = new Set<string>(['numbers', 'size', 'text', 'arr', 'result', 'n', 'target', 'ops', 'stack', 'queue', 'head', 'table', 'mat', 'rows', 'cols', 'root']);
 
   for (const rawLine of rawLines) {
     const clean = stripLineComment(rawLine, '#').trim();
