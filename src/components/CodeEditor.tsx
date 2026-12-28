@@ -69,17 +69,24 @@ export function CodeEditor({
               Draft saved
             </span>
           )}
-          <select
-            value={language}
-            onChange={(e) => onLanguageChange(e.target.value as ProgrammingLanguage)}
-            className="bg-slate-800 text-slate-200 border border-slate-700 rounded px-2 py-0.5 text-xs focus:outline-none cursor-pointer"
-          >
+          {/* Direct 5-Language Pill Selector */}
+          <div className="flex items-center bg-slate-800/90 p-0.5 rounded-lg border border-slate-700" role="group" aria-label="Programming language selector">
             {SUPPORTED_LANGUAGES.map((lang) => (
-              <option key={lang.id} value={lang.id}>
-                {lang.label}
-              </option>
+              <button
+                key={lang.id}
+                type="button"
+                onClick={() => onLanguageChange(lang.id)}
+                title={lang.label}
+                className={`px-2.5 py-1 rounded text-[11px] transition ${
+                  language === lang.id
+                    ? 'font-bold bg-[#65c994] text-[#132319] shadow-sm'
+                    : 'font-medium text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {lang.shortName}
+              </button>
             ))}
-          </select>
+          </div>
 
           {/* Solution Mode Toggle: Buggy Starter vs Predefined Correct Solution */}
           <div className="flex items-center bg-slate-800/90 p-0.5 rounded-lg border border-slate-700 ml-1">

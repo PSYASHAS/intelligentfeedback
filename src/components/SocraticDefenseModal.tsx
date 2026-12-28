@@ -210,6 +210,45 @@ export function SocraticDefenseModal({
           </button>
         </div>
 
+        {/* 3-Turn Progress Stepper (ported from standalone workbench) */}
+        <div className="px-5 py-2.5 bg-[#0f1115] border-b border-slate-800 flex items-center justify-between text-[11px] font-semibold">
+          {['Flaw Diagnosis', 'Memory & Bounds', 'Trade-offs'].map((label, idx) => {
+            const isActive = !sessionCompleted && idx === currentIndex;
+            const isDone = sessionCompleted || idx < currentIndex || (idx === currentIndex && isCurrentEvaluated);
+            return (
+              <React.Fragment key={label}>
+                <div
+                  className={`flex items-center gap-1.5 transition ${
+                    isActive
+                      ? 'text-emerald-400'
+                      : isDone
+                      ? 'text-emerald-300'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  <span
+                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold border ${
+                      isActive || isDone
+                        ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                        : 'bg-slate-900 border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span>{label}</span>
+                </div>
+                {idx < 2 && (
+                  <div
+                    className={`h-0.5 flex-1 mx-3 transition-colors ${
+                      idx < currentIndex || sessionCompleted ? 'bg-emerald-500/60' : 'bg-slate-800'
+                    }`}
+                  />
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {isLoadingQuestions ? (
@@ -325,6 +364,38 @@ export function SocraticDefenseModal({
                   <label className="text-[11px] text-slate-400 font-medium block">
                     Your Architectural Justification:
                   </label>
+                  {/* Key Concept Inspiration Chips */}
+                  <div className="flex items-center gap-1.5 flex-wrap pb-0.5">
+                    <span className="text-[10px] text-amber-300 font-semibold flex items-center gap-1">
+                      <Sparkles className="h-3 w-3" />
+                      Key Concepts:
+                    </span>
+                    {(() => {
+                      const chipMap: Record<string, string[]> = {
+                        find_max: ['numbers[0]', 'negative numbers', 'sentinel', 'O(n) time'],
+                        count_vowels: ['ASCII', 'tolower()', 'null terminator', 'case-insensitive'],
+                        even_sum: ['0-based indexing', 'i < size', 'out-of-bounds', 'modulo % 2'],
+                        reverse_list: ['size - 1 - i', 'mirror index', 'O(n) buffer', 'in-place O(1)'],
+                        sum_digits: ['negative guard', 'modulo % 10', 'INT_MIN overflow', 'O(log10 n)'],
+                        binary_search: ['left <= right', 'closed interval', 'overflow-safe mid', 'O(log n)'],
+                      };
+                      const chips = chipMap[challenge.id] || ['invariant', 'edge cases', 'O(n) time', 'O(1) space'];
+                      return chips.map((chip) => (
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() =>
+                            setStudentAnswer((prev) =>
+                              prev.trim() ? `${prev.trim()} ${chip}` : `Because of ${chip}, `
+                            )
+                          }
+                          className="px-2 py-0.5 rounded-full bg-slate-800/90 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-200 border border-slate-700 hover:border-emerald-500/40 text-[10px] font-medium transition"
+                        >
+                          + {chip}
+                        </button>
+                      ));
+                    })()}
+                  </div>
                   <textarea
                     value={studentAnswer}
                     onChange={(e) => setStudentAnswer(e.target.value)}

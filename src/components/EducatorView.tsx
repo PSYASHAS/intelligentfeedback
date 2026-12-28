@@ -449,6 +449,67 @@ export function EducatorView({
             </div>
           </div>
 
+          {/* Bloom's Cognitive Distribution Stacked Bar (ported from standalone workbench) */}
+          {(() => {
+            const bloomOrder: Array<{ key: BloomLevel; bar: string; dot: string }> = [
+              { key: 'remember', bar: 'bg-sky-500', dot: 'bg-sky-400' },
+              { key: 'understand', bar: 'bg-blue-500', dot: 'bg-blue-400' },
+              { key: 'apply', bar: 'bg-violet-500', dot: 'bg-violet-400' },
+              { key: 'analyse', bar: 'bg-amber-500', dot: 'bg-amber-400' },
+              { key: 'evaluate', bar: 'bg-orange-500', dot: 'bg-orange-400' },
+              { key: 'create', bar: 'bg-rose-500', dot: 'bg-rose-400' },
+            ];
+            const higherPct = Math.round((higherOrderCount / totalLabs) * 100);
+            return (
+              <div className="rounded-xl bg-[#151618] border border-white/[.06] p-4 space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#d6d9d5]">
+                    Assessment Cognitive Breakdown
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#8ae0b3]">
+                    {higherPct}% Higher-Order (Analyse / Evaluate / Create)
+                  </span>
+                </div>
+                <div className="h-3.5 w-full rounded-full bg-[#202124] flex overflow-hidden shadow-inner">
+                  {bloomOrder.map(({ key, bar }) => {
+                    const count = challenges.filter((c) => c.bloomLevel === key).length;
+                    if (!count) return null;
+                    const pct = (count / totalLabs) * 100;
+                    return (
+                      <div
+                        key={key}
+                        className={`${bar} transition-all duration-500`}
+                        style={{ width: `${pct}%` }}
+                        title={`${BLOOM_META[key].label}: ${count}/${challenges.length} (${Math.round(pct)}%)`}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#9ea39e]">
+                  {bloomOrder.map(({ key, dot }) => {
+                    const count = challenges.filter((c) => c.bloomLevel === key).length;
+                    const pct = Math.round((count / totalLabs) * 100);
+                    return (
+                      <span key={key} className="inline-flex items-center gap-1.5">
+                        <span className={`w-2 h-2 rounded-full ${dot}`} />
+                        <span>{BLOOM_META[key].label}:</span>
+                        <strong className={count > 0 ? 'text-[#e5e7e3] font-mono' : 'text-[#5b605a] font-mono'}>
+                          {pct}% ({count})
+                        </strong>
+                      </span>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-[#929691] border-t border-white/[.05] pt-2">
+                  <strong className="text-[#8ae0b3]">Pedagogical Recommendation:</strong>{' '}
+                  {higherPct >= 50
+                    ? 'Over half of the curriculum targets higher-order debugging and trade-off evaluation, building authentic AI-resilient mastery.'
+                    : 'Consider shifting more labs from recall/apply into debugging (Analyse) and trade-off justification (Evaluate).'}
+                </p>
+              </div>
+            );
+          })()}
+
           {/* Search & Filter Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative flex-1 min-w-[200px] max-w-sm">

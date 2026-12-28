@@ -18,7 +18,19 @@ import { SocraticDefenseModal } from '@/components/SocraticDefenseModal';
 import { EducatorView } from '@/components/EducatorView';
 import { MemoryVisualizer } from '@/components/MemoryVisualizer';
 import { VIZ_DATA } from '@/lib/visualizer-data';
-import { ChevronUp, ChevronDown, Code2, Sparkles, ShieldCheck } from 'lucide-react';
+import {
+  ChevronUp,
+  ChevronDown,
+  Code2,
+  Sparkles,
+  ShieldCheck,
+  Compass,
+  Search,
+  Edit3,
+  CheckCircle2,
+  Award,
+  ArrowRight,
+} from 'lucide-react';
 
 export default function AssessmentStudio() {
   const [currentChallengeId, setCurrentChallengeId] = useState<string>(ASSESSMENT_CHALLENGES[0].id);
@@ -373,6 +385,66 @@ export default function AssessmentStudio() {
             </div>
           </div>
         </div>
+
+        {/* Mistake-to-Mastery 4-Stage Progression Stepper (ported from standalone workbench) */}
+        {(() => {
+          const isMastered = masteredIds.includes(currentChallenge.id) || feedbackReport?.masteryStage === 'mastered';
+          const activeStage = isMastered
+            ? 'mastered'
+            : feedbackReport?.masteryStage === 'practised' || (testSummary && testSummary.total > 0 && testSummary.passed === testSummary.total)
+            ? 'practised'
+            : feedbackReport?.masteryStage === 'corrected' || codeMode === 'correct' || hasSavedDraft
+            ? 'corrected'
+            : 'identified';
+          const stageOrder = ['identified', 'corrected', 'practised', 'mastered'] as const;
+          const activeIdx = stageOrder.indexOf(activeStage);
+          const steps = [
+            { id: 'identified', label: '1. Identified', Icon: Search },
+            { id: 'corrected', label: '2. Corrected', Icon: Edit3 },
+            { id: 'practised', label: '3. Practised', Icon: CheckCircle2 },
+            { id: 'mastered', label: '4. Mastered', Icon: Award },
+          ] as const;
+
+          return (
+            <div className="mb-4 bg-[#1b1c1e] border border-[#303236] rounded-2xl px-4 py-3 shadow-xl flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-[#243d30] text-[#8ae0b3]">
+                  <Compass className="w-4 h-4" />
+                </div>
+                <div>
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-[#9a9e99] block">Progression Workflow</span>
+                  <h2 className="text-xs sm:text-sm font-bold text-white leading-tight">Mistake-to-Mastery Stepper</h2>
+                </div>
+              </div>
+              <div className="flex items-center flex-wrap gap-2 text-xs">
+                {steps.map((st, idx) => {
+                  const Icon = st.Icon;
+                  const isCurrent = idx === activeIdx;
+                  const isDone = idx < activeIdx;
+                  return (
+                    <React.Fragment key={st.id}>
+                      <div
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition ${
+                          isCurrent
+                            ? 'font-bold bg-[#65c994] text-[#132319] shadow-md ring-2 ring-[#65c994]/40'
+                            : isDone
+                            ? 'font-semibold bg-[#243d30] text-[#8ae0b3] border border-[#3b644b]'
+                            : 'text-slate-400 bg-[#202124] border border-[#343639]'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{st.label}</span>
+                      </div>
+                      {idx < steps.length - 1 && (
+                        <ArrowRight className={`w-3 h-3 ${isDone ? 'text-[#65c994]' : 'text-[#545b57]'}`} />
+                      )}
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
 
         <div className="workspace-label">
           <div><Code2 size={15}/><span>WORKSPACE</span></div>
