@@ -66,17 +66,20 @@ export function Navbar({
   const pastePct = Math.round((telemetry?.pasteRatio ?? 0) * 100);
 
   return (
-    <header className="border-b border-white/[.07] bg-[#151618]/90 backdrop-blur-xl sticky top-0 z-40 px-5 py-3">
-      <div className="max-w-[1740px] mx-auto flex flex-wrap xl:flex-nowrap items-center justify-between gap-3">
-        {/* Brand */}
-        <div className="flex items-center gap-3 min-w-0">
+    <header className="border-b border-white/[.07] bg-[#151618]/90 backdrop-blur-xl sticky top-0 z-40 px-5 py-2.5">
+      <div className="max-w-[1740px] mx-auto space-y-2.5">
+        {/* Top Row: Full Brand Heading & Subtitle */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-2.5">
-              <span className="font-bold text-[15px] tracking-tight text-[#f3f3ef] truncate">AI Resilient Assessment and Intelligent Feedback System<span className="text-[#7cdda6]">.</span></span>
-            </div>
-            <p className="text-[11px] text-[#929691] truncate">Grounded in Bloom's Taxonomy & AI-Resilient Assessment Design</p>
+            <h1 className="font-bold text-[15px] sm:text-[16px] tracking-tight text-[#f3f3ef] leading-snug">
+              Mistake-to-Mastery: AI-Resilient Coding Assessment Platform with Automated Formative Feedback<span className="text-[#7cdda6]">.</span>
+            </h1>
+            <p className="text-[11px] text-[#929691]">Grounded in Bloom&rsquo;s Taxonomy &amp; AI-Resilient Assessment Design</p>
           </div>
         </div>
+
+        {/* Bottom Row: Lab Selector, View Mode Toggle, Mastery & Integrity */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-white/[.05]">
 
         {/* Challenge Selector with Prev / Next Navigation */}
         <div className="flex items-center gap-1.5 shrink-0">
@@ -296,6 +299,7 @@ export function Navbar({
               </div>
             )}
           </div>
+        </div>
         </div>
       </div>
     </header>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'AI-Resilient Assessment & Intelligent Feedback Platform',
+  title: 'Mistake-to-Mastery: AI-Resilient Coding Assessment Platform with Automated Formative Feedback',
   description: 'Next-generation programming assessment with process telemetry, Socratic Viva Voce defense, and multi-tiered intelligent feedback.',
 };
 
